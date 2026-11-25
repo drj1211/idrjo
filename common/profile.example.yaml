@@ -1,0 +1,170 @@
+# Template for profile.yaml. Copy it, then replace every placeholder.
+#
+#     cp common/profile.example.yaml user/inputs/profile.yaml
+#
+# profile.yaml belongs only in your PRIVATE user repo (user/): it holds a tax ID, a phone
+# number and salary expectations.
+#
+# HOW THESE FACTS ARE USED
+#
+# Employers attach screening questions to a Naukri application, and the bot
+# answers them from this file plus the resume. It answers ONLY from what is
+# here: if a question cannot be grounded in a fact, the bot abandons that
+# application rather than guessing, because the answer goes to an employer
+# under your name. Every abandoned question is written to
+# unanswered_questions.md so you can add the missing fact and let the next run
+# through.
+#
+# So each fact is a statement you are prepared to stand behind in an
+# interview. A wrong one is worse than a missing one.
+#
+# The top-level fields below are read directly by the code. Anything under
+# extra_facts is free-form: the key is a label and the value is the fact, so
+# add your own as new questions appear.
+
+# --- identity and contact ---------------------------------------------------
+full_name: "Your Full Name"
+first_name: "Your"
+last_name: "Name"
+email: "you@example.com"
+phone: "+91 00000 00000"
+
+# --- where you are and where you will work ----------------------------------
+current_location: "Your City"
+preferred_locations:
+  - Bengaluru
+  - Hyderabad
+  - Pune
+  - Gurugram
+  - Remote
+
+# Experience the resume supports. Screening forms ask for this constantly, and
+# it must agree with the figure on your Naukri profile, which is also what
+# Naukri's own "Work Experience" match tick compares against.
+total_experience_years: 3
+highest_qualification: "B.Tech Computer Science, Your University (2024)"
+
+# --- what you are looking for -----------------------------------------------
+# titles feed the lexical ranking: a job title matching one of these earns a
+# bonus, so list the roles you actually want rather than every role you could do.
+titles:
+  - AI Engineer
+  - Machine Learning Engineer
+  - Data Scientist
+
+# skills are matched against the job text. Keep these to things you can be
+# questioned on. Note that a long list dilutes each individual match, so
+# precision beats quantity.
+skills:
+  - Python
+  - SQL
+  - PyTorch
+  - LLM evaluation
+  - agentic AI
+  - prompt engineering
+  - RAG
+  - embeddings
+  - vector search
+  - Docker
+  - Git
+
+work_authorization: "Indian citizen, no sponsorship required"
+
+# --- money and notice -------------------------------------------------------
+# Leave these null and the bot abstains on salary questions rather than
+# inventing a number. Fill them in only when you are ready to state them.
+current_ctc_lpa: null
+expected_ctc_lpa: null
+notice_period_days: 30
+serving_notice: false
+
+willing_to_relocate: true
+has_passport: true
+
+# --- everything else employers ask -----------------------------------------
+# Free-form. The key is only a label; the value is the fact the bot quotes.
+# These cover the questions seen most often in real runs.
+extra_facts:
+  # identity and background
+  gender: "Male"
+  date_of_birth: "YYYY-MM-DD"
+  marital_status: "Single"
+  languages_known: "English, Hindi"
+  differently_abled: false
+  pan_number: "AAAAA0000A"          # a tax ID: never commit this file
+
+  # education, as forms ask for it
+  tenth_standard: "00% (0.0 CGPA)"
+  twelfth_standard: "00% (0.0 CGPA)"
+  graduation_percentage: "00% (0.0 CGPA)"
+  degree_mode: "Full time regular degree, not distance or part time"
+  full_time_education_15_years: true
+
+  # current role and history. The bot never applies to, shares interest in or
+  # emails current_company, on any board or company site; add any other
+  # company you want left alone under never_apply_to.
+  current_company: "Your Employer"
+  never_apply_to: []
+  current_designation: "Your Job Title"
+  employment_history: >-
+    Your Employer since Month Year (current), and Previous Employer before
+    that. No other employer. Spell this out: asked whether you have worked at
+    a particular company, the bot can only answer from what is written here.
+  reason_for_change: "Seeking broader scope and scale in applied work"
+
+  # notice, joining, provident fund
+  earliest_joining: "30 days from the date of offer"
+  last_working_day: "Not serving notice, so there is no last working day"
+  notice_period_buyout_possible: true
+  pf_deduction: "Yes, PF is deducted in the current organisation"
+  pf_all_employments: "Yes, PF has been deducted in all employments"
+  offers_in_hand: 0
+
+  # availability and willingness
+  work_mode_preference: "Flexible - open to office, hybrid or fully remote"
+  willing_night_shifts: false
+  willing_rotational_shifts: false
+  timezone_shifts: "Not available for US time zone shifts"
+  # A fact can carry a condition, and the bot will apply it. Questions often
+  # name no city -- "Will you attend the walk-in?" -- so the bot also passes
+  # the posting's own location to the model, which resolves the question
+  # against it. Spell out both sides of a geographic limit, because an answer
+  # that cannot be grounded is abandoned rather than guessed.
+  willing_in_person_interview: >-
+    Yes only for a face-to-face or in-person interview in Your Region, meaning
+    City A, City B and City C. For an in-person round in any other city the
+    answer is No, but a virtual or online interview is available for a role in
+    any location. Willingness to relocate after joining is a separate matter
+    covered by relocation_scope and does not mean travelling to another city to
+    interview.
+  willing_virtual_interview: "Yes, available for a virtual or online interview"
+  attend_walk_in: >-
+    Yes only for a walk-in drive held in Your Region, meaning City A, City B
+    and City C. For a walk-in in any other city the answer is No, whatever the
+    date.
+  willing_to_sign_bond: false
+  open_to_startup: "Yes, open to working at a startup"
+  contract_roles: "Yes, comfortable with a 12 month contract role"
+  relocation_scope: >-
+    Currently in Your City and willing to relocate to any of the preferred
+    locations listed in this profile.
+
+  # links
+  github_url: "https://github.com/your-handle"
+  linkedin_url: "https://www.linkedin.com/in/your-handle"
+
+  # Answers "how did you hear about us", which usually offers a fixed list that
+  # does not include Naukri. Worded as permission, because the bot is told never
+  # to infer and would otherwise abstain rather than pick from the choices.
+  job_discovery_source: >-
+    Found this role on the Naukri.com job portal. If Naukri is not one of the
+    offered choices, any of Company Website or LinkedIn is acceptable - there
+    is no preference and this does not need to be exact.
+
+  # Answers "how many years of experience in X" for any X. Set
+  # DEFAULT_SKILL_EXPERIENCE_YEARS in .env to answer these from a rule instead;
+  # the model alone will not use this fact, because it is instructed never to
+  # infer and rightly refuses to claim experience the resume does not show.
+  skill_experience_years: >-
+    3 years of hands-on experience with any individual skill, technology, tool,
+    framework or role title named in a question.

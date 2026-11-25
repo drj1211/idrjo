@@ -1,0 +1,71 @@
+/* Active agent counts and the separate manual sign-in browser controls. */
+.console.activity-console { display: flex; flex-direction: column; }
+.activity-console .console-body:not([hidden]) { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.activity-agent-section { flex: none; padding: 12px 16px 0; }
+.activity-agent-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.activity-agent-heading h3 { margin: 0; color: var(--text-900); font-size: 12px; font-weight: 600; }
+.activity-agent-heading .btn { font-size: 11px; min-height: 36px; padding: 6px 10px; }
+.activity-agent-roster { max-height: min(24dvh, 190px); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.activity-agent-row { padding: 10px; margin-bottom: 6px; border: 1px solid #ffffff14; border-radius: 10px; background: #ffffff03; }
+.activity-agent-row[data-selected="true"] { border-color: #b9a5ff66; background: #b9a5ff09; }
+.activity-agent-row-head { display: flex; justify-content: space-between; gap: 10px; }
+.activity-agent-row strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.activity-agent-run-state { flex: none; color: #95d6b5; font-size: 11px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.activity-agent-row[data-stopping="true"] .activity-agent-run-state { color: #dfb878; }
+.activity-agent-row[data-uncertain="true"] .activity-agent-run-state { color: #dfb878; }
+.activity-console[data-state="unknown"] .activity-state { color: #dfb878; background: #dfb87818; }
+.activity-agent-browser-state { margin: 5px 0 0; color: var(--text-400); font-size: 11px; line-height: 1.5; }
+.activity-agent-row-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 7px; }
+.activity-agent-row-actions .btn { min-height: 32px; padding: 5px 9px; font-size: 11px; }
+.activity-agent-empty { margin: 7px 0 10px; color: var(--text-400); font-size: 11px; }
+.activity-console .activity-log-wrap { min-height: 105px; }
+.browser-catalog-tabs { flex: 1; min-width: 0; width: 100%; min-height: 44px; border: 1px solid #ffffff26; border-radius: 9px; padding: 7px 26px 7px 9px; color: var(--text-900); background: #292c36; color-scheme: dark; font: inherit; font-size: 12px; text-overflow: ellipsis; }
+.signin-browsers { min-width: 0; }
+.signin-browsers-heading, .signin-browser-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.signin-browsers-heading h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.signin-browsers-heading .btn { min-height: 36px; }
+.signin-browser-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; margin-left: 4px; border-radius: 6px; background: #b9a5ff16; color: #d6caff; font-size: 11px; }
+.signin-browsers-status, .signin-browsers-empty, .signin-browsers-help { margin: 9px 0; color: var(--text-400); font-size: 12px; line-height: 1.6; }
+.signin-browsers-status[data-state="error"] { color: #dfb878; }
+.signin-browser-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.signin-browser-card { min-width: 0; border: 1px solid #ffffff1c; border-radius: 13px; padding: 14px; background: #17191f; }
+.signin-browser-heading { align-items: flex-start; margin-bottom: 10px; }
+.signin-browser-heading h4 { margin: 0; font-size: 13px; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+.signin-browser-state { flex: none; font-size: 11px; line-height: 1.6; color: #95d6b5; }
+.signin-browser-detail, .signin-browser-account { margin: 9px 0 0; color: var(--text-600); font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.signin-browser-account { color: var(--text-400); }
+.signin-browser-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.signin-browser-actions .btn { min-height: 40px; font-size: 12px; }
+.signin-browser-card .field-error { margin-top: 9px; }
+.signin-browsers-help .text-link { display: inline; }
+.signin-browsers-compact { flex: none; padding: 12px 16px 0; }
+.signin-browsers-compact .signin-browser-list { grid-template-columns: 1fr; max-height: min(30dvh, 260px); overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.signin-browsers-compact .signin-browser-card { padding: 10px; border-radius: 10px; }
+.signin-browsers-compact .signin-browsers-heading h3 { font-size: 12px; }
+.signin-browsers-compact .signin-browsers-status, .signin-browsers-compact .signin-browsers-help, .signin-browsers-compact .signin-browsers-empty { font-size: 11px; }
+.signin-browsers-compact .signin-browser-detail, .signin-browsers-compact .signin-browser-account { font-size: 11px; }
+@media (max-width: 767px) {
+  .activity-agent-section { padding: 10px 12px 0; }
+  .activity-agent-roster { max-height: min(23dvh, 170px); }
+  .activity-agent-heading .btn, .activity-agent-row-actions .btn { min-height: 44px; }
+  .activity-agent-row-head { gap: 6px; }
+  .activity-agent-run-state { font-size: 10px; }
+  .browser-catalog-tabs { font-size: 16px; }
+  .signin-browsers-compact { padding: 10px 12px 0; }
+  .signin-browser-list { grid-template-columns: 1fr; }
+  .signin-browser-actions .btn, .signin-browsers-heading .btn { min-height: 44px; }
+}
+@media (max-height: 760px) {
+  .activity-console .activity-log-wrap { flex: none; height: 180px; }
+}
+
+.activity-browser-total, .activity-selected-browsers { color: var(--text-400); font-size: 11px; line-height: 1.5; }
+.activity-browser-total { text-align: right; }
+.activity-browser-overview-count { display: block; margin-top: 10px; color: var(--text-900); font-size: 18px; font-weight: 600; }
+.activity-selected-browsers { max-width: 145px; text-align: right; }
+
+/* Manual account choices follow the Activity sheet's light surface. */
+.activity-console .signin-browsers .browser-catalog-tabs { border-color: #d8cde2; background: #fff; color: #3d3146; color-scheme: light; }
+
+.activity-launch-control { position: relative; flex: none; width: 60px; height: 60px; }
+.activity-launch-control > .activity-launch-badge { pointer-events: none; }

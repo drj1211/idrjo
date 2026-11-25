@@ -1,0 +1,52 @@
+/* "Why no replies": the funnel audit view. */
+.diagnostics-page .diag-body { display: grid; gap: 18px; }
+.diag-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.diag-plain-list { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; line-height: 1.5; }
+.diag-plan { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.diag-plan-col h4, .diag-cause-body h4, .diag-board h4 { margin: 0 0 6px; font-size: 0.95rem; }
+.diag-list { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; line-height: 1.45; }
+.diag-list.small { font-size: 0.86rem; }
+.diag-causes { display: grid; gap: 10px; }
+.diag-cause { border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 10px; padding: 10px 14px; background: var(--panel-2, rgba(255,255,255,.03)); }
+.diag-cause.is-critical { border-left: 4px solid #e5484d; }
+.diag-cause.is-high { border-left: 4px solid #f5a524; }
+.diag-cause.is-medium { border-left: 4px solid #5b9bd5; }
+.diag-cause.is-low, .diag-cause.is-info { border-left: 4px solid rgba(255,255,255,.25); }
+.diag-cause-head { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+.diag-cause-head::-webkit-details-marker { display: none; }
+.diag-rank { font-variant-numeric: tabular-nums; opacity: .7; min-width: 1.4em; }
+.diag-cause-title { font-weight: 600; flex: 1; }
+.diag-confidence { white-space: nowrap; }
+.diag-severity { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.1); }
+.diag-severity.is-critical { background: rgba(229,72,77,.22); color: #ff8a8e; }
+.diag-severity.is-high { background: rgba(245,165,36,.22); color: #ffc46b; }
+.diag-severity.is-medium { background: rgba(91,155,213,.22); color: #9cc7ee; }
+.lead-state { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--slate-tint); color: var(--slate-ink); }
+.lead-state.is-answered { background: var(--teal-tint); color: var(--teal-ink); }
+.lead-state.is-needs_you { background: var(--amber-100); color: var(--amber-600); }
+.lead-state.is-new, .lead-state.is-deferred { background: var(--blue-100); color: var(--blue-600); }
+.lead-state.is-failed { background: var(--red-100); color: var(--red-600); }
+.lead-state.is-skipped { background: var(--slate-tint); color: var(--slate-ink); }
+.diagnostics-page .table td.lead-wrap { white-space: normal; }
+.diagnostics-page .table td.lead-role { min-width: 9em; }
+.diagnostics-page .table td.lead-from { min-width: 8em; overflow-wrap: anywhere; }
+.diagnostics-page .table td.lead-why { min-width: 13em; }
+.diag-plain { margin: 10px 0 0; line-height: 1.5; }
+.diag-model-note { margin: 6px 0 0; font-style: italic; opacity: .85; }
+.diag-cause-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+.diag-review .lead { margin: 0 0 8px; }
+.diag-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.diag-board { border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 10px; padding: 12px 14px; }
+.diag-board.is-locked, .diag-board.is-needs_sign_in, .diag-board.is-error { opacity: .75; }
+.diag-step-failed td { background: rgba(229,72,77,.08); }
+.diag-empty { display: grid; gap: 6px; }
+.diag-switcher { display: flex; justify-content: flex-start; }
+.diag-switcher .segmented { flex-wrap: wrap; }
+.diag-group-head { display: flex; align-items: center; gap: 8px; margin: 6px 0 4px; font-size: 0.95rem; text-transform: capitalize; }
+.diag-severity-group { display: grid; gap: 8px; }
+.diag-kind { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.18)); opacity: .8; white-space: nowrap; }
+.diag-model-line { margin: 10px 0 0; }
+.diag-pre { white-space: pre-wrap; font-size: 12px; max-height: 320px; overflow: auto; margin: 8px 0 0; }
+.diag-muted-row td { opacity: .6; }
+.diag-plain-list .diag-severity { vertical-align: middle; margin-right: 2px; }
+.diagnostics-page code { font-size: 0.82rem; word-break: break-word; }

@@ -1,0 +1,680 @@
+"""The morning pipeline: one command that does the whole day, and continues where it stopped.
+
+    python3 -m pipeline              # run (or continue) today
+    python3 -m pipeline continue     # the same thing
+    python3 -m pipeline status       # today's checkpoint
+    python3 -m pipeline learn [--done]
+    python3 -m pipeline onboard      # the first run: your resume and facts into user/ (common/onboard.py)
+
+A run that finds no user/inputs/profile.yaml starts with onboarding when a person
+is at the terminal, and stops with a pointer to it otherwise.
+
+Stages, in order. Each is recorded in user/memory/ the moment it ends; a second run
+the same day skips the done ones and retries the rest.
+
+0. inbox:<site>         yesterday's and today's recruiter threads in the site's own inbox (Naukri
+                        NVites, Hirist chats, Instahyre inbox, Cutshort conversations, Wellfound
+                        messages), recorded as leads and answered by the browser agent (leads.boards);
+   leads:mail           the same for hiring mail in Gmail, All Mail and Spam (leads.mail; IMAP with an
+                        app password, else the signed-in browser after the lanes finish)
+1. profile:naukri       the Naukri headline toggle, then the Playwright agent reviews the whole
+                        profile (naukri_bot.update_profile --review)
+2. profile:linkedin     the LinkedIn profile via the Playwright agent (linkedin_bot.update_profile)
+3. profile:<board>      each board's profile via its own bot (<board>_bot.update_profile, Playwright agent);
+                        creates the account and profile first when the board has none
+4. apply:naukri         the Naukri apply run (naukri_bot.cli)
+5. apply:<board>        each board's apply run via its own bot (<board>_bot.cli)
+6. research:resume      any missing user/research/resume-learning file, written by the AI CLI
+7. brief:<agent>        goal, system-design, papers, tech-news, companies, repositories
+
+Every site runs at the same time, each site's profile then apply stage in its own
+process and Chrome profile (pipeline/lanes.py). --bots N (or PIPELINE_BOTS=N) caps
+that at N sites at once; --bots 1 runs the browser stages one after another in this
+process. A site never runs twice at once: its stages share one account and one login.
+With --containers (or PIPELINE_CONTAINERS=1) every site runs in its own Docker
+container (docker-compose.yml), and a page showing all their screens opens
+(user/docker/watch.html).
+
+The browser stages start right away. `learn` (today's study day from the 90-day
+plan) runs next to them, and the briefing agents wait for it because they are told
+today's topics. The agents then run in parallel with each other and with the browser
+stages (--agents N at a time, default one worker per agent), each writing its file to
+user/research/daily/<date>/ as soon as it is done; see pipeline/briefing.py.
+
+A stage counts as done only when its tool exits 0 and the files it wrote are still
+there. When every stage is done the day is marked done in user/memory/ and another run
+that day only prints the checkpoint (--fresh starts over). Boards come from PLATFORMS
+in .env. Runs that include bots inherit DRY_RUN from settings; --dry-run always
+previews, and previews never complete a checkpoint. Study-only runs keep saving
+their lessons and progress independently of the application setting.
+The briefing agents ask claude and kiro-cli together and merge their answers;
+the other writing stages use claude (--cli claude|kiro or PIPELINE_AI_CLI picks one).
+"""
+
+import argparse
+import fcntl
+import importlib
+import logging
+import os
+import subprocess
+import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from pathlib import Path
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
+
+from common import memory as memory_module
+from common.browser_lanes import BOARD_LANES
+from common.pipeline_diagnostics import StageDiagnostics, sanitize_detail
+from common.run import (EXIT_BROWSER_LOCKED, EXIT_CONFIG, EXIT_FAILED, EXIT_OK, EXIT_QUOTA, configure_logging,
+                        outside_run_window)
+
+from . import briefing, content, lanes as lanes_module, learning
+from common import paths
+
+logger = logging.getLogger(__name__)
+
+MEMORY_DIR = memory_module.MEMORY_DIR
+WATCH_PAGE = paths.user_dir() / "docker" / "watch.html"
+AGENTS_AT_ONCE = 6  # cap concurrent research work; additional briefing stages queue
+
+
+class Stage(NamedTuple):
+    name: str
+    work: Callable[[], int]
+    parallel: bool = False  # an AI agent: runs in the pool, next to the browser stages
+    outputs: Sequence[Path] = ()  # files the stage writes; a done stage whose file is gone runs again
+    command: Sequence[str] = ()  # the same work as `python3 -m <command>`, for --bots N (pipeline/lanes.py)
+    final: bool = False  # runs after all browser and research workers have finished
+
+
+def _company_research(args):
+    from common import company_research, config
+    result = company_research.run(config.load_settings(args.env).db_path,
+                                  cli=args.cli, dry_run=args.dry_run)
+    # A company whose evidence could not be reached is already stored as failed and retried on the
+    # next run, so one of twenty must not fail the stage; only a round that researched nothing did.
+    return EXIT_FAILED if result['failed'] and not result['completed'] else EXIT_OK
+
+
+def _companies_left(args):
+    from common import company_store, config
+    return sum(row['status'] in ('pending', 'researching', 'failed')
+               for row in company_store.catalog(config.load_settings(args.env).db_path))
+
+
+def _bot(name: str, module: str, flags: List[str], work: Callable[[], int]) -> Stage:
+    return Stage(name, work, command=(module, *flags))
+
+
+def _naukri_profile(flags: List[str]) -> int:
+    from naukri_bot import update_profile
+
+    return update_profile.main(flags)
+
+
+def _linkedin_profile(flags: List[str]) -> int:
+    from linkedin_bot import update_profile
+
+    return update_profile.main(flags)
+
+
+def _naukri_apply(flags: List[str]) -> int:
+    from naukri_bot import cli
+
+    return cli.main(flags)
+
+
+def _startup_jobs_on(env: Optional[str]) -> bool:
+    from common import config
+
+    return config.load_settings(env).startup_jobs
+
+
+def _startup_bot(flags: List[str]) -> int:
+    from startup_bot import cli
+
+    return cli.main(flags)
+
+
+def _replies_on(env: Optional[str]) -> str:
+    """How Gmail can be read: "imap" with an app password, "browser" through a signed-in profile, "" neither."""
+    from common import config
+    from sites_bot.accounts import account_email
+    from sites_bot.replies import inboxes
+
+    settings = config.load_settings(env)
+    if settings.gmail_app_password or any(password for _, password in inboxes(settings, account_email(settings))):
+        return "imap"
+    from diagnose import gmail_browser
+
+    return "browser" if gmail_browser.candidate_profiles(settings) else ""
+
+
+def _employer_replies(flags: List[str]) -> int:
+    from sites_bot import replies
+
+    return replies.main(flags)
+
+
+def _mail_leads(flags: List[str]) -> int:
+    from leads import mail
+
+    return mail.main(flags)
+
+
+def _board_inbox(flags: List[str]) -> int:
+    from leads import boards
+
+    return boards.main(flags)
+
+
+def _board_bot(name: str, tool: str, flags: List[str]) -> int:
+    """Run one board's own bot: <name>_bot.cli (apply) or <name>_bot.update_profile."""
+    return importlib.import_module("%s_bot.%s" % (name, tool)).main(flags)
+
+
+def base_profile(env: Optional[str] = None) -> str:
+    from common import config
+
+    return config.load_settings(env).browser_profile_dir
+
+
+def isolated_lanes(args: argparse.Namespace, browser: List[Stage]) -> List[List[Stage]]:
+    """The browser stages as one lane per site, each stage run in its own process (see lanes.py)."""
+    containers = bool(getattr(args, "containers", False))
+    # In a container each site already has its own profile (docker-compose.yml).
+    base = "" if containers else base_profile(args.env)
+    lanes = []
+    for names in lanes_module.group([s.name for s in browser]):
+        lane = lanes_module.lane_of(names[0])
+        env = {} if containers else lanes_module.prepare(lane, base)
+        stages = []
+        for stage in (s for s in browser if s.name in names):
+            if stage.command:
+                stage = stage._replace(work=lambda lane=lane, command=stage.command, env=env:
+                                       lanes_module.run_isolated(lane, command, env, containers))
+            stages.append(stage)
+        lanes.append(stages)
+    return lanes
+
+
+def _in_lane_profile(env: Optional[str], lane: str, work: Callable[[], int]) -> int:
+    overrides = lanes_module.prepare(lane, base_profile(env))
+    previous = {key: os.environ.get(key) for key in overrides}
+    os.environ.update(overrides)
+    try:
+        return work()
+    finally:
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
+
+
+def own_profile_stages(args: argparse.Namespace, browser: List[Stage]) -> List[Stage]:
+    """--bots 1: the sites still run here one after another, but each board gets its own Chrome profile.
+
+    A single-process run used to open every board in the Naukri profile folder, so
+    two bots in one hour fought over one profile lock and a board's Google sign-in
+    changed what Naukri saw next morning. Only bot stages (those with a command)
+    for board lanes are redirected; Naukri and LinkedIn keep their own profiles.
+    """
+    stages = []
+    for stage in browser:
+        lane = lanes_module.lane_of(stage.name)
+        if stage.command and lane in BOARD_LANES:
+            stage = stage._replace(work=lambda lane=lane, work=stage.work: _in_lane_profile(args.env, lane, work))
+        stages.append(stage)
+    return stages
+
+
+def board_names(env: Optional[str] = None) -> List[str]:
+    from common import config
+    from sites_bot import platforms
+
+    # Raises on a bad .env: returning [] here planned a day without the boards
+    # and then marked it done.
+    settings = config.load_settings(env)
+    return [board.name for board in platforms.chosen_boards(None, settings)]
+
+
+QUOTA_DETAIL = ("The model is out of quota (session or usage limit); the lane paused here and "
+                "`python3 -m pipeline continue` picks it up once the window resets.")
+
+
+def _ai_stage(work: Callable[[], object]) -> int:
+    from common.ai_cli import AIError, QuotaError
+
+    try:
+        work()
+    except QuotaError as exc:
+        logger.warning("AI CLI: %s", exc)
+        return EXIT_QUOTA
+    except AIError as exc:
+        logger.error("AI CLI: %s", exc)
+        return EXIT_FAILED
+    return EXIT_OK
+
+
+def build_stages(args: argparse.Namespace, boards: List[str]) -> List[Stage]:
+    common = (["--env", args.env] if args.env else []) + (["-v"] if args.verbose else [])
+    dry = ["--dry-run"] if args.dry_run else []
+    team = learning.researchers(args.cli)
+    ask = next(iter(team.values()))
+    day = args.today or date.today()
+    stages = [Stage("learn", lambda: _ai_stage(lambda: learning.write_today(ask, today=day)), False,
+                    (learning.content_root(learning.LEARNING) / "daily" / ("%s.md" % day.isoformat()),))]
+    # Leads first: a recruiter's questionnaire or reply from yesterday is worth more than any new
+    # apply, and each site's inbox is read in that site's own lane before its profile and apply stages.
+    for name in ["naukri", *boards]:
+        inbox_flags = dry + common + ["--board", name]
+        stages.append(_bot("inbox:%s" % name, "leads.boards", inbox_flags,
+                           lambda inbox_flags=inbox_flags: _board_inbox(inbox_flags)))
+    naukri_flags = dry + common + ["--review"]
+    stages.append(_bot("profile:naukri", "naukri_bot.update_profile", naukri_flags,
+                       lambda: _naukri_profile(naukri_flags)))
+    stages.append(_bot("profile:linkedin", "linkedin_bot.update_profile", dry + common,
+                       lambda: _linkedin_profile(dry + common)))
+    board_flags = dry + common + ["--create-profile"]
+    for name in boards:
+        stages.append(_bot("profile:%s" % name, "%s_bot.update_profile" % name, board_flags,
+                           lambda name=name: _board_bot(name, "update_profile", board_flags)))
+    # --ignore-window reaches the bots too, or each would check the window again and stop.
+    apply_flags = dry + common + (["--ignore-window"] if getattr(args, "ignore_window", False) else [])
+    stages.append(_bot("apply:naukri", "naukri_bot.cli", apply_flags, lambda: _naukri_apply(apply_flags)))
+    for name in boards:
+        stages.append(_bot("apply:%s" % name, "%s_bot.cli" % name, apply_flags,
+                           lambda name=name: _board_bot(name, "cli", apply_flags)))
+    if _startup_jobs_on(args.env):
+        # Its own bot and browser lane: YC and Hacker News startup jobs only.
+        stages.append(_bot("apply:startups", "startup_bot", apply_flags, lambda: _startup_bot(apply_flags)))
+    stages.append(Stage("research:resume", lambda: _ai_stage(lambda: learning.fill_resume_learning(ask)), True))
+    for agent in briefing.AGENTS:
+        stages.append(Stage(
+            "brief:%s" % agent.key,
+            lambda agent=agent: _ai_stage(lambda: briefing.run_agent(agent, team, day, briefing.context(day))),
+            True, (briefing.output_of(agent, day),)))
+    gmail_via = _replies_on(args.env)
+    if gmail_via == "imap":
+        # IMAP only, no browser: hiring mail in All Mail and Spam becomes leads and is answered
+        # (LEADS_AUTO_REPLY), then the older reader drafts answers to mail linked to applications.
+        stages.append(Stage("leads:mail", lambda: _mail_leads(dry + common), True))
+        stages.append(Stage("read:replies", lambda: _employer_replies(dry + common), True))
+    elif gmail_via == "browser":
+        # No app password: leads:mail reads Gmail through the signed-in browser profile, so it runs
+        # after the lanes have released the browser and before the audit counts what it answered.
+        stages.append(Stage("leads:mail", lambda: _mail_leads(dry + common), final=True))
+    # Read-only funnel audit; the lanes hold the browser profiles during a run, so pages are skipped here.
+    stages.append(Stage("diagnose", lambda: _diagnose(common + ["--skip-browser"]), final=True))
+    # Applies the audit's settings and answer fixes and hands its code fixes to a local coding CLI
+    # (opencode, else claude, else kiro). AUTOFIX=false turns it into a report of what would change.
+    stages.append(Stage("autofix", lambda: _autofix(common), final=True))
+    stages.append(Stage('research:companies', lambda: _company_research(args), final=True))
+    return stages
+
+
+def _diagnose(flags: List[str]) -> int:
+    from diagnose import cli
+
+    return cli.main(flags)
+
+
+def _autofix(flags: List[str]) -> int:
+    from diagnose import autofix
+
+    return autofix.main(flags)
+
+
+def selected(stages: List[Stage], only: List[str], skip: List[str]) -> List[Stage]:
+    """Stages named (or grouped, as 'apply' or 'profile') by --only, minus --skip."""
+    def hit(name: str, patterns: List[str]) -> bool:
+        study = ('learn', 'brief:papers', 'brief:tech-news', 'brief:repositories')
+        return any(name == p or name.split(":")[0] == p or p == 'study' and name in study for p in patterns)
+
+    return [s for s in stages if (not only or hit(s.name, only)) and not hit(s.name, skip)]
+
+
+def sync_applied(mem: memory_module.Memory, env: Optional[str]) -> None:
+    from common import config, ledger as ledger_module
+
+    try:
+        ledger = ledger_module.open_ledger(config.load_settings(env))
+    except Exception as exc:
+        logger.warning("Could not read the ledger for today's companies: %s", exc)
+        return
+    try:
+        mem.sync_applied(ledger.applications_between(*memory_module.day_bounds_utc(mem.day)))
+    finally:
+        ledger.close()
+
+
+def _run(name: str, work: Callable[[], int]) -> Tuple[int, str]:
+    with StageDiagnostics() as diagnostics:
+        try:
+            code = work()
+        except SystemExit as exc:
+            code = exc.code if isinstance(exc.code, int) else EXIT_FAILED
+            if exc.code and not isinstance(exc.code, int):
+                diagnostics.add(str(exc.code), logging.ERROR)
+        except Exception as exc:  # one broken stage must not stop the rest of the day
+            logger.exception("[pipeline] %s crashed", name)
+            return EXIT_FAILED, sanitize_detail("crashed: %s" % exc)
+        code = code or EXIT_OK
+        return code, "" if code == EXIT_OK else diagnostics.summary(code)
+
+
+def write_index(mem: memory_module.Memory) -> None:
+    try:
+        # Different dashboard runs can finish different agents together. Hold
+        # the checkpoint lock only while publishing the small derived index,
+        # and reload under it so a late writer cannot restore older statuses.
+        mem.folder.mkdir(parents=True, exist_ok=True)
+        with (mem.folder / ".lock").open("a") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            try:
+                current = memory_module.Memory(mem.folder, mem.day)
+                briefing.write_index(current.day, {name: current.stage(name) for name in current.planned()},
+                                     current.history(), current.today["applied"])
+            finally:
+                fcntl.flock(handle, fcntl.LOCK_UN)
+    except OSError as exc:
+        logger.warning("Could not write the briefing index: %s", exc)
+
+
+def run_day(args: argparse.Namespace, stages: List[Stage], mem: memory_module.Memory,
+            planned: Optional[List[str]] = None) -> int:
+    """Run the selected stages not done yet and retain a continued workflow's scope.
+
+    `planned` remains accepted for older callers, but the full stage catalogue
+    must never add unselected work to a new workflow's resumable checkpoint.
+    """
+    if args.fresh and not args.dry_run:
+        mem.reset_day()
+    run_options = {"cli": getattr(args, "cli", None) or os.getenv("PIPELINE_AI_CLI") or "both",
+                   "agents": args.agents, "bots": args.bots,
+                   "containers": bool(getattr(args, "containers", False))}
+    if not args.dry_run:
+        names = [s.name for s in stages]
+        saved_plan = mem.planned()
+        continuing = getattr(args, "command", None) in ("continue", "study") and bool(saved_plan)
+        # A dashboard resume selects the unfinished stages of an existing
+        # workflow. Do not silently add today's entire stage catalogue to that
+        # historical plan when build_stages() contains additional stages.
+        day_plan = list(dict.fromkeys([*saved_plan, *names])) if continuing else names
+        mem.plan(day_plan, run_options,
+                 replace_options=not continuing)
+        if args.redo:
+            # Run these stages again; the rest of the day's checkpoint stays as it is.
+            for stage in stages:
+                mem.mark(stage.name, memory_module.PENDING, "redo")
+        # New jobs can appear after an earlier company batch completed on the same day.
+        if any(s.name == 'research:companies' for s in stages) and (
+                _companies_left(args) or any(s.name.startswith('apply:') and not mem.is_done(s.name) for s in stages)):
+            mem.mark('research:companies', memory_module.PENDING, 'Research remaining employers after applications')
+        if all(mem.is_done(s.name) for s in stages):
+            if mem.day_status() == memory_module.DAY_DONE:
+                logger.info("[pipeline] today is already done (finished %s); nothing to run. "
+                            "Use --fresh to run it again.", mem.today.get("completed_at", "?"))
+            else:
+                logger.info("[pipeline] those stages are already done today; left: %s.", ", ".join(mem.left()))
+            print(mem.markdown(), end="")
+            return EXIT_OK
+    failed = []
+    lock = threading.Lock()
+
+    def one(stage: Stage) -> int:
+        if not args.dry_run and mem.is_done(stage.name):
+            logger.info("[pipeline] %s already done today; skipping.", stage.name)
+            return EXIT_OK
+        logger.info("[pipeline] %s ...", stage.name)
+        if not args.dry_run:
+            mem.mark(stage.name, memory_module.RUNNING, run_options=run_options)
+        code, detail = _run(stage.name, stage.work)
+        if args.dry_run:
+            logger.info("[pipeline] %s (dry run): exit %s", stage.name, code)
+            return code
+        if code == EXIT_OK and not all(Path(p).exists() for p in stage.outputs):
+            code, detail = EXIT_FAILED, "exited 0 but wrote no %s" % ", ".join(str(p) for p in stage.outputs)
+        if code == EXIT_QUOTA:
+            mem.mark(stage.name, memory_module.PENDING, QUOTA_DETAIL, exit_code=code)
+            logger.warning("[pipeline] %s paused: %s", stage.name, QUOTA_DETAIL)
+            return code
+        mem.mark(stage.name, memory_module.DONE if code == EXIT_OK else memory_module.FAILED, detail,
+                 stage.outputs, exit_code=code)
+        logger.log(logging.INFO if code == EXIT_OK else logging.ERROR,
+                   "[pipeline] %s: %s", stage.name, "done" if code == EXIT_OK else "FAILED (%s)" % detail)
+        with lock:
+            if code != EXIT_OK:
+                failed.append(stage.name)
+            if stage.name.split(":")[0] == "apply":
+                sync_applied(mem, args.env)
+            if stage.parallel:
+                write_index(mem)
+        return code
+
+    # The browser lanes start at once. `learn` runs next to them; only the agents wait for
+    # it (they are told today's topics), then run in their pool next to the browser stages.
+    first = [s for s in stages if s.name == "learn"]
+    browser = [s for s in stages if not s.parallel and not s.final and s.name != "learn"]
+    agents = [s for s in stages if s.parallel and not s.final]
+    final = [s for s in stages if s.final]
+    learned = threading.Event()
+
+    def learn() -> None:
+        try:
+            for stage in first:
+                one(stage)
+        finally:
+            learned.set()
+
+    def agent(stage: Stage) -> None:
+        learned.wait()
+        one(stage)
+
+    # --bots N: up to N sites at once, each site's stages in order in its own process;
+    # unset (None) or 0: every site at once; 1: one after another in this process.
+    # --containers: every site at once, each in its own container.
+    containers = bool(getattr(args, "containers", False)) and bool(browser)
+    wanted = args.bots or 0
+    lanes = (isolated_lanes(args, browser) if (wanted != 1 or containers) and browser
+             else [own_profile_stages(args, browser)])
+    workers = len(lanes) if (containers or not wanted) else wanted
+    if containers:
+        show(args, [lanes_module.lane_of(stages[0].name) for stages in lanes if stages])
+
+    def lane(stages: List[Stage]) -> None:
+        paused: Dict[str, str] = {}
+        for stage in stages:
+            site = lanes_module.lane_of(stage.name)
+            if site in paused and not mem.is_done(stage.name):
+                logger.warning("[pipeline] %s deferred: %s", stage.name, paused[site])
+                if not args.dry_run:
+                    mem.mark(stage.name, memory_module.PENDING, paused[site])
+                continue
+            code = one(stage)
+            if code == EXIT_BROWSER_LOCKED:
+                paused[site] = "Browser profile is locked; resolve the earlier %s browser error, then continue." % site
+            elif code == EXIT_QUOTA:
+                paused[site] = QUOTA_DETAIL
+
+    with ThreadPoolExecutor(max_workers=max(1, args.agents) + 1, thread_name_prefix="agent") as pool, \
+            ThreadPoolExecutor(max_workers=max(1, workers), thread_name_prefix="bot") as bots:
+        # `learn` has its own seat in the pool, so a full set of waiting agents cannot block it.
+        futures = [bots.submit(lane, stages) for stages in lanes]
+        futures.append(pool.submit(learn))
+        futures += [pool.submit(agent, stage) for stage in agents]
+        for future in futures:
+            future.result()
+    for stage in final:
+        one(stage)
+        if not args.dry_run and stage.name == 'research:companies' and mem.is_done(stage.name):
+            left = _companies_left(args)
+            if left:
+                mem.mark(stage.name, memory_module.PENDING, '%d employers left; each continuation researches up to 10. Failed research can be retried in Companies.' % left)
+    if args.dry_run:
+        return EXIT_OK
+    if agents:
+        write_index(mem)
+    check_day(mem, [s.name for s in stages])
+    logger.info("[pipeline] checkpoint: %s (day %s)", mem.folder / ("%s.md" % mem.key), mem.day_status())
+    if failed:
+        logger.warning("[pipeline] not done: %s. Run `python3 -m pipeline continue` to retry them.",
+                       ", ".join(failed))
+        return EXIT_FAILED
+    if mem.day_status() != memory_module.DAY_DONE:
+        logger.info("[pipeline] those stages are done; the day still has: %s.", ", ".join(mem.left()))
+    else:
+        logger.info("[pipeline] the day is done: %d companies applied to.", len(mem.today["applied"]))
+    logger.info("[pipeline] briefing: %s", briefing.folder_for(mem.day) / "README.md")
+    return EXIT_OK
+
+
+def show(args: argparse.Namespace, sites: List[str]) -> None:
+    """Write the page with every site's container screen, and open it unless --no-watch."""
+    page = lanes_module.watch_page(sites, WATCH_PAGE)
+    for site in sites:
+        if site in lanes_module.WATCH_PORTS:
+            logger.info("[pipeline] %s runs in its own container; watch it at %s", site,
+                        lanes_module.watch_url(site))
+        else:
+            logger.warning("[pipeline] %s has no container in docker-compose.yml", site)
+    if not getattr(args, "no_watch", False) and sys.platform == "darwin":
+        subprocess.run(["open", str(page.resolve())], check=False)
+
+
+def check_day(mem: "memory_module.Memory", ran: List[str]) -> None:
+    """Report what is missing or broken in the day's study notes and briefing."""
+    if not any(name == "learn" or name.startswith("brief:") for name in ran):
+        return
+    required = {name[6:] for name in ran if name.startswith('brief:')}
+    problems = content.day_problems(mem.day, required_agents=required, require_lesson='learn' in ran)
+    for problem in problems:
+        logger.warning("[pipeline] content: %s", problem)
+    if not problems:
+        logger.info("[pipeline] content for %s checked: selected learning stages are saved.", mem.key)
+
+
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(prog="python3 -m pipeline",
+                                     description="Profiles, applications and the day's study material, resumable.")
+    parser.add_argument("command", nargs="?", default="run",
+                        choices=("run", "continue", "status", "learn", "study", "check", "onboard"))
+    parser.add_argument("--fresh", action="store_true", help="start today over instead of continuing")
+    parser.add_argument("--only", action="append", default=[], metavar="STAGE",
+                        help="run only this stage or group (profile, apply, research, learn, apply:naukri...)")
+    parser.add_argument("--redo", action="store_true",
+                        help="run the selected stages again even when done today (use with --only)")
+    parser.add_argument("--skip", action="append", default=[], metavar="STAGE", help="leave this stage or group out")
+    parser.add_argument("--dry-run", action="store_true", help="pass --dry-run to the bots and record nothing")
+    parser.add_argument("--cli", choices=("both", "claude", "kiro"),
+                        help="AI CLI(s): both (default) has the briefing agents ask claude and kiro and merge")
+    parser.add_argument("--done", action="store_true", help="with learn: mark today's study day finished")
+    parser.add_argument("--agents", type=int, default=AGENTS_AT_ONCE, metavar="N",
+                        help="briefing agents to run at the same time (default %d: all of them)" % AGENTS_AT_ONCE)
+    parser.add_argument("--bots", type=int, default=int(os.environ.get("PIPELINE_BOTS") or 0) or None,
+                        metavar="N",
+                        help="sites to run at the same time, each in its own process and Chrome profile "
+                             "(default: every site at once; 1: one after another; PIPELINE_BOTS sets it)")
+    parser.add_argument("--containers", action="store_true", default=os.environ.get("PIPELINE_CONTAINERS") == "1",
+                        help="run every site at the same time, each in its own Docker container "
+                             "(docker-compose.yml; PIPELINE_CONTAINERS=1 sets it)")
+    parser.add_argument("--no-watch", action="store_true",
+                        help="with --containers: do not open the page showing the bots' screens")
+    parser.add_argument("--ignore-window", action="store_true",
+                        help="run the bots now even outside RUN_WINDOW / RUN_DAYS (default 10:00-18:00 IST, "
+                             "weekdays); study and research stages never wait for the window")
+    parser.add_argument("--date", type=date.fromisoformat, metavar="YYYY-MM-DD",
+                        help="the day to run, check or show (default: today)")
+    parser.add_argument("--env", metavar="PATH", help="path to a .env file")
+    parser.add_argument("-v", "--verbose", action="store_true")
+    return parser.parse_args(argv)
+
+
+def main(argv: Optional[List[str]] = None, today: Optional[date] = None) -> int:
+    args = parse_args(argv)
+    today = args.today = args.date or today
+    configure_logging(args.verbose)
+    mem = memory_module.Memory(MEMORY_DIR, today)
+    if args.command == "status":
+        print(mem.markdown(), end="")
+        return EXIT_OK
+    if args.command == "check":
+        problems = content.all_problems(today)
+        print("\n".join(problems) if problems else "The study material is complete for %s."
+              % (today or date.today()).isoformat())
+        return EXIT_FAILED if problems else EXIT_OK
+    if args.command == "learn":
+        if args.done:
+            print("Day %d marked done." % learning.mark_done(today=today))
+            return EXIT_OK
+        args.only = ["learn"]
+    if args.command == 'study':
+        # This command is safe to schedule for learning alone: no applications,
+        # profile updates, outreach, or resume-dependent generation.
+        args.only = ['study']
+    onboard_args = ["--env", args.env] if args.env else []
+    if args.command == "onboard":
+        from common import onboard
+        return onboard.main(onboard_args)
+    if not args.only:
+        from common import onboard
+        if onboard.needs_onboarding():
+            if not sys.stdin.isatty():
+                logger.error("No profile at %s yet: run `python3 -m pipeline onboard` first.",
+                             paths.inputs_dir() / "profile.yaml")
+                return EXIT_CONFIG
+            logger.info("No profile yet: setting up first.")
+            if onboard.main(onboard_args) != 0:
+                return EXIT_CONFIG
+    try:
+        boards = board_names(args.env)
+    except Exception as exc:
+        if not args.only or any(name.split(":")[0] in ("profile", "apply") for name in args.only):
+            logger.error("Could not load settings: %s", exc)
+            return EXIT_CONFIG
+        boards = []
+    if args.containers:
+        # The containers and this process share the ledger across Docker's file sharing,
+        # where SQLite's WAL shared memory does not work; a rollback journal does.
+        os.environ.setdefault("LEDGER_JOURNAL_MODE", "DELETE")
+    every = build_stages(args, boards)
+    stages = selected(every, args.only, args.skip)
+    if not stages:
+        logger.error("No stage matches --only/--skip.")
+        return EXIT_CONFIG
+    if not args.dry_run and any(stage.command or stage.name == "read:replies" for stage in stages):
+        # The bot CLIs differ in whether they read DRY_RUN from settings or
+        # only from their flags. Resolve it here for the selected workflow so
+        # every bot gets the same mode, and a preview cannot mark work done.
+        # Pure study/research selections still save their normal checkpoints.
+        from common import config
+        try:
+            args.dry_run = config.load_settings(args.env).dry_run
+        except Exception as exc:
+            logger.error("Could not load settings: %s", exc)
+            return EXIT_CONFIG
+        if args.dry_run:
+            logger.info("[pipeline] DRY_RUN is enabled: previewing bots without completing checkpoints.")
+            # Stage construction has no side effects; rebuild the callbacks
+            # and isolated-process commands with the resolved --dry-run flag.
+            every = build_stages(args, boards)
+            stages = selected(every, args.only, args.skip)
+    if not args.dry_run and not getattr(args, "ignore_window", False) and any(stage.command for stage in stages):
+        from common import config
+        try:
+            closed = outside_run_window(config.load_settings(args.env))
+        except Exception as exc:
+            logger.error("Could not load settings: %s", exc)
+            return EXIT_CONFIG
+        if closed:
+            logger.info("[pipeline] Not running the bots now: %s. Pass --ignore-window to run anyway, or run "
+                        "`study` / `--only research` which never wait.", closed)
+            return EXIT_OK
+    return run_day(args, stages, mem, [s.name for s in every])
+
+
+if __name__ == "__main__":
+    sys.exit(main())

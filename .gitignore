@@ -1,0 +1,99 @@
+# Environment variables (contains sensitive credentials)
+.env
+..env.lock
+.runtime/
+backups/
+data/
+.memory/
+.research/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Output CSV files
+naukriapplied.csv
+
+# IDE/editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+application_answers.csv
+
+# Personal facts + local application history (naukri_bot v2)
+# profile.yaml holds salary, phone, optionally DOB — never commit it.
+# naukri_bot.db holds your applied-job history and cached screening answers.
+profile.yaml
+naukri_bot.db
+naukri_bot.db-wal
+naukri_bot.db-shm
+# Run outputs (job data, regenerated each run)
+external_jobs.md
+unanswered_questions.md
+
+# Persistent browser profile: holds the live Naukri login session
+.browser-profile/
+
+# Run lock, so two runbook.sh invocations cannot share one Chrome profile
+.runbook.lock/
+
+# Company-site worklist state
+external_archive.md
+external_opened.tsv
+
+# Profile updater: scheduled-run logs, slot memory, failure screenshots
+logs/
+screenshots/
+
+# Your resume source and compiled PDFs: they carry your phone number and email
+resume/
+# LinkedIn drafts, cards, state, and the LinkedIn browser session
+linkedin/
+.browser-profile-linkedin/
+# Daily reports with run logs (data/ itself is the Morrow-data submodule)
+reports/
+
+# Agent session continuation state (local tooling, not project code)
+.omo/
+
+# HOUND volatile scanner artifacts
+hunt/results/
+.kiro/agents/
+output/morrow-launch/
+brag-output/
+brag-output-2026-10-23-173739/
+brag-output-2026-10-27-164215/
+docs/
+
+# Playwright MCP scratch output (console logs, page snapshots)
+.playwright-mcp/
+
+# The user's private repo (scripts/setup_user.sh) and the shared Morrow-database
+# clone: separate repos, never part of Morrow itself.
+user/
+database/
+.env.*
+!.env.example
+brag-output-2026-11-04-142032/
+launch-kit/

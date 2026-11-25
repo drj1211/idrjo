@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#f7f3ed" />
+
+  <title>Launchpad · Morrow</title>
+  <meta name="description" content="Morrow — your personal career workspace. Track applications, run automations, manage your profile and prepare for what’s next." />
+  <link rel="icon" type="image/svg+xml" href="/assets/morrow-mark.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/assets/morrow-favicon.png" />
+  <link rel="stylesheet" href="./styles/index.css" />
+</head>
+<body class="auth-pending">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <div id="offline" class="offline-banner" role="alert" hidden>
+    Can&rsquo;t reach the site&rsquo;s server. Trying again&hellip;
+  </div>
+
+  <div class="shell">
+    <nav id="nav" class="sidebar" aria-label="Sections"></nav>
+
+    <div class="workspace-stage">
+    <header id="workspace-header" class="workspace-header" aria-label="Workspace tools"></header>
+    <main id="content" class="content" tabindex="-1">
+      <div class="state-loading boot-loading" role="status" aria-live="polite">
+        <span class="loading-visual" aria-hidden="true">
+          <img class="brand-mark loading-mark" src="/assets/morrow-mark.svg" width="48" height="48" alt="" decoding="async" />
+          <span class="loading-progress"><span></span><span></span><span></span></span>
+        </span>
+        <p>Opening your workspace…</p>
+      </div>
+    </main>
+    </div>
+  </div>
+
+  <aside id="console-dock" aria-label="Run console"></aside>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <dialog id="confirm" class="confirm-dialog"></dialog>
+  <dialog id="mobile-nav" class="confirm-dialog" aria-label="All sections"></dialog>
+  <noscript>This dashboard needs JavaScript to load your data and run controls.</noscript>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

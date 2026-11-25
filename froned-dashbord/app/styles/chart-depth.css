@@ -1,0 +1,76 @@
+/* Dimensional charts: the front faces encode the actual values. */
+.chart-motion-root .chart-motion,
+.chart-motion-root .chart-bars-motion,
+.dimensional-donut { animation: none; }
+.chart-canvas { position: relative; }
+.chart-prism.s-naukri { color: var(--success); }
+.chart-prism.s-boards { color: var(--blue-600); }
+.chart-prism.s-company { color: var(--peach); }
+.swatch.s-company { background: var(--peach); }
+.chart-prism.score-over { color: var(--emerald-600); }
+.chart-prism.score-under { color: #9a8978; }
+.swatch.score-under, .swatch.kind-skipped { background: #9a8978; }
+.chart-prism.score-mixed { color: var(--amber-600); }
+.chart-prism :is(.chart-col,.hist-bar) { fill: currentColor; }
+.chart-bar-side { fill: color-mix(in srgb, currentColor 72%, #342a23); }
+.chart-bar-top { fill: color-mix(in srgb, currentColor 66%, #fff8ed); }
+.chart-bar-shadow { fill: #6c4b2b; opacity: .09; }
+.chart-column { transition: filter 180ms var(--ease); }
+.chart-column.is-inspected { filter: drop-shadow(0 2px 3px #6c4b2b20); }
+.chart-column.is-inspected .chart-col { stroke: #fff9ee88; stroke-width: .7; }
+.chart-bars-motion { transform-box: fill-box; transform-origin: center bottom; }
+.chart-motion-root[data-chart-motion=pending] .chart-bars-motion { opacity: 0; transform: scaleY(.015); }
+.chart-motion-root[data-chart-motion=playing] .chart-bars-motion { animation: chart-depth-rise 820ms var(--ease) var(--bar-delay,0ms) both; }
+.chart-crosshair { stroke: var(--text-400); opacity: .35; stroke-dasharray: 3 5; }
+/* Keyboard focus follows the inspected value, without a frame around the plot. */
+.interactive-chart [role=slider]:focus, .score-chart [role=slider]:focus { outline: none; }
+.activity-explorer:has([role=slider]:focus-visible) .chart-day > span,
+.score-explorer:has([role=slider]:focus-visible) .score-readout > span:first-child {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.interactive-chart:has([role=slider]:focus-visible) .chart-crosshair { stroke: var(--accent); opacity: 1; }
+.score-chart:has([role=slider]:focus-visible) .score-selection { fill: var(--accent-soft); stroke: var(--accent); }
+.chart-series.s-company { color: var(--peach); }
+.chart-series .chart-line { stroke-width: 2.7; stroke-dasharray: 1; stroke-dashoffset: 0; filter: drop-shadow(0 2px 2px #6c4b2b18); }
+.chart-series .chart-area { transform-origin: center bottom; }
+.chart-motion-root[data-chart-motion=pending] .chart-line { stroke-dashoffset: 1; }
+.chart-motion-root[data-chart-motion=pending] :is(.chart-area,.chart-point) { opacity: 0; }
+.chart-motion-root[data-chart-motion=playing] .chart-line { animation: chart-line-draw 900ms cubic-bezier(.3,.05,.25,1) var(--series-delay,0ms) both; }
+.chart-motion-root[data-chart-motion=playing] .chart-area { animation: chart-area-rise 900ms var(--ease) var(--series-delay,0ms) both; }
+.chart-motion-root[data-chart-motion=playing] .chart-point { animation: chart-point-appear 240ms var(--ease) calc(var(--series-delay,0ms) + 700ms) both; }
+.chart-mode { min-height: 36px; }
+.chart-mode[aria-pressed=true] { box-shadow: inset 0 1px 0 #fff8ed, 0 2px 4px #6c4b2b0c; }
+.dimensional-donut { width: 148px; height: 154px; }
+.dimensional-donut svg { overflow: visible; stroke-width: 13; filter: drop-shadow(0 5px 4px #6c4b2b16); }
+.dimensional-donut .donut-track { stroke: var(--canvas-sunken); }
+.dimensional-donut .donut-depth .donut-track { stroke: var(--border); }
+.dimensional-donut .donut-segment.kind-sent { color: var(--success); }
+.dimensional-donut .donut-segment.kind-waiting { color: var(--amber-600); }
+.dimensional-donut .donut-segment.kind-skipped { color: #9a8978; }
+.dimensional-donut .donut-segment.kind-failed { color: var(--red-600); }
+.dimensional-donut .donut-segment { stroke: currentColor; }
+.dimensional-donut .donut-depth .donut-segment { stroke: color-mix(in srgb, currentColor 65%, #342a23); }
+.dimensional-donut .donut-bevel { stroke: color-mix(in srgb, currentColor 58%, #fffaf1); stroke-width: 2; }
+.dimensional-donut > div { inset: 36px 34px 42px; background: var(--canvas-raised); }
+.dimensional-donut strong { font-family: var(--font-display); font-size: 29px; }
+.dimensional-donut[data-chart-motion=pending] .donut-segment { stroke-dasharray: 0 var(--ring-circumference); }
+.dimensional-donut[data-chart-motion=playing] .donut-segment { animation: chart-ring-draw var(--arc-duration) cubic-bezier(.25,.4,.35,1) var(--arc-delay) both; }
+@keyframes chart-depth-rise { from { opacity: 0; transform: scaleY(.015); } 30% { opacity: 1; } to { opacity: 1; transform: scaleY(1); } }
+@keyframes chart-line-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes chart-area-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes chart-point-appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chart-ring-draw { from { stroke-dasharray: 0 var(--ring-circumference); } to { stroke-dasharray: var(--arc-length) var(--ring-circumference); } }
+@media (max-width: 767px) { .chart-mode { min-height: 40px; }.dimensional-donut { width: 140px; height: 146px; } }
+@media (prefers-reduced-motion: reduce) {
+  .chart-motion-root .chart-bars-motion { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .chart-motion-root :is(.chart-area,.chart-point) { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .chart-motion-root .chart-line { stroke-dashoffset: 0 !important; animation: none !important; }
+  .dimensional-donut .donut-segment { stroke-dasharray: var(--arc-length) var(--ring-circumference) !important; animation: none !important; }
+  .chart-column { transition: none; }
+}
+
+.chart-prism.s-startups, .chart-series.s-startups { color: var(--violet-ink); }
+.swatch.s-startups { background: var(--violet-ink); }
