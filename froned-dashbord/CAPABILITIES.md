@@ -1,4 +1,4 @@
-# Morrow control and data coverage
+# Idrjo control and data coverage
 
 The dashboard lives in `froned-dashbord`. Display names changed; existing route hashes,
 backend modules and stored data remain compatible. This inventory describes implemented
@@ -45,7 +45,7 @@ controls, not a claim that remote platform operations have succeeded.
 
 ## Product boundary
 
-Morrow is a commercial visual direction for this existing personal local tool. It does not add
+Idrjo is a commercial visual direction for this existing personal local tool. It does not add
 public hosting, accounts, multi-user isolation, billing or distributed workers. Platform sessions
 are checked by the actual bots when launched. CLI-only environment-path/verbose switches are
 not arbitrary-command inputs in the UI. The two supported schedule controls use macOS launchd.

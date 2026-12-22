@@ -5,7 +5,7 @@ import { loadingState } from '../components/panel.js';
 import { accountRequestSignal } from '../api.js';
 import { prepareFirebase, runFirebaseAuth } from '../firebase-auth.js';
 import { openRazorpayCheckout, stripeDestination, waitForBilling } from '../billing-checkout.js';
-import markUrl from '../../assets/morrow-mark.svg';
+import markUrl from '../../assets/idrjo-mark.svg';
 import googleMarkUrl from '../../assets/google-g.png';
 
 // Account screens belong to the existing dashboard. Shared styling stays in
@@ -30,7 +30,7 @@ const MODULE_DETAILS = {
   analytics: { icon: 'chart', route: 'analytics', description: 'Understand your search over time.' },
 };
 const hashParams = () => new URLSearchParams(location.hash.split('?')[1] || '');
-const csrf = () => document.cookie.split('; ').find(value => value.startsWith('morrow_csrf='))?.split('=')[1] || '';
+const csrf = () => document.cookie.split('; ').find(value => value.startsWith('idrjo_csrf='))?.split('=')[1] || '';
 
 async function request(path, { body, method, reason, signal } = {}) {
   const scope = accountRequestSignal();
@@ -125,7 +125,7 @@ function AuthField({ label, id, error, onValidate, ...props }) {
 }
 
 function AuthScene() {
-  return <section className="account-auth-intro" aria-label="Your Morrow workspace">
+  return <section className="account-auth-intro" aria-label="Your Idrjo workspace">
     <div className="account-auth-kicker"><span className="account-kicker-mark" />A LITTLE SPACE FOR BIG PLANS</div>
     <h2>Your career.<br /><span>A clearer view.</span></h2>
     <p>Bring your profile, applications, and career tools into one personal workspace.</p>
@@ -170,7 +170,7 @@ function Auth({ page, onAuthenticated }) {
   const hasSuccess = Boolean(message && (isSignup || recovery));
   const complete = reset || verify || emailVerified;
   const title = isSignup ? 'Create your account.' : forgot ? 'Reset your password.' : reset ? 'Choose a new password.' : verify ? 'Verify your email.' : resend ? 'A fresh verification link.' : 'Welcome back.';
-  const description = isSignup ? 'Create your Morrow account and keep your career workspace in one place.'
+  const description = isSignup ? 'Create your Idrjo account and keep your career workspace in one place.'
     : forgot ? 'Enter your account email. We’ll send you a secure reset link.'
       : reset ? 'Choose a strong password to get back to your workspace.'
         : verify ? 'Confirm this email address to finish setting up your account.'
@@ -243,7 +243,7 @@ function Auth({ page, onAuthenticated }) {
     finally { setBusy(''); }
   }
   return <div className="account-auth">
-    <div className="account-auth-brand"><a href="#/login"><img src={markUrl} width="40" height="40" alt="" /><span>morrow</span></a>
+    <div className="account-auth-brand"><a href="#/login"><img src={markUrl} width="40" height="40" alt="" /><span>idrjo</span></a>
       <span className="account-auth-context">Your career workspace</span>
     </div>
     <div className="account-auth-grid">
@@ -273,12 +273,12 @@ function Auth({ page, onAuthenticated }) {
               {resend && managed && <p className="account-auth-small">Enter your password to request a new verification email.</p>}
               {!recovery && !isSignup && <div className="account-forgot"><a href="#/forgot">Forgot password?</a></div>}
               {!options && !optionsError && <p className="account-auth-small" role="status">Preparing secure sign-in…</p>}
-              <Button busy={busy === 'email'} disabled={!options || Boolean(busy)} type="submit" className="account-wide">{isSignup ? 'Create account' : forgot ? 'Send reset link' : reset ? 'Update password' : verify ? 'Verify email' : resend ? 'Send verification link' : 'Sign in to Morrow'}<Icon name="chevron-right" /></Button>
+              <Button busy={busy === 'email'} disabled={!options || Boolean(busy)} type="submit" className="account-wide">{isSignup ? 'Create account' : forgot ? 'Send reset link' : reset ? 'Update password' : verify ? 'Verify email' : resend ? 'Send verification link' : 'Sign in to Idrjo'}<Icon name="chevron-right" /></Button>
             </fieldset>
           </form>}
-        {!hasSuccess && !recovery && <div className="account-auth-bottom">{isSignup ? <p>Start with a free workspace.<br />No payment details needed.</p> : <><p>New to Morrow? <a href="#/signup">Create an account</a></p><a className="account-resend-link" href="#/resend">Resend verification email</a></>}</div>}
+        {!hasSuccess && !recovery && <div className="account-auth-bottom">{isSignup ? <p>Start with a free workspace.<br />No payment details needed.</p> : <><p>New to Idrjo? <a href="#/signup">Create an account</a></p><a className="account-resend-link" href="#/resend">Resend verification email</a></>}</div>}
       </section>
-    </div><footer className="account-auth-footer"><span>Morrow · Your next move.</span><span>Your workspace is private. Administrator access is recorded.</span></footer>
+    </div><footer className="account-auth-footer"><span>Idrjo · Your next move.</span><span>Your workspace is private. Administrator access is recorded.</span></footer>
   </div>;
 }
 
@@ -411,7 +411,7 @@ function Plans({ user, onRefresh }) {
     })}</div>
     {data && !administrator && !subscriptionsAvailable && <p className="account-checkout-note"><Icon name="alert-triangle" />Payments aren’t set up yet. The app owner needs to finish {data.billing_provider === 'razorpay' ? 'Razorpay' : 'Stripe'} setup before you can subscribe. Your current access remains available.</p>}
     {data?.items.length > 0 && <details className="account-comparison" ref={comparison}><summary><span className="account-comparison-symbol"><Icon name="grid" /></span><span><strong>Compare every module</strong><small>See exactly what’s included in each plan.</small></span><span className="account-comparison-toggle"><span>View comparison</span><Icon name="chevron-down" /></span></summary><div className="account-comparison-body"><p className="account-comparison-hint"><Icon name="chevron-right" />Swipe to compare all plans</p><div className="account-table-scroll" role="region" aria-label="Compare plan modules" tabIndex={0}><table className="account-table account-comparison-table"><thead><tr><th scope="col">Workspace module</th>{data.items.map(plan => <th key={plan.slug} scope="col">{plan.name}</th>)}</tr></thead><tbody>{Object.entries(MODULE_NAMES).map(([module, label]) => <tr key={module} className={requestedModule === module ? 'is-highlighted' : ''}><th scope="row">{label}</th>{data.items.map(plan => <td key={plan.slug}>{plan.modules.includes(module) ? <span className="account-comparison-value is-included"><Icon name="check" /><span className="visually-hidden">Included</span></span> : <span className="account-comparison-value"><span aria-hidden="true">—</span><span className="visually-hidden">Not included</span></span>}</td>)}</tr>)}</tbody></table></div></div></details>}
-    <div className="account-plan-notes"><section className="account-byop"><Avatar index={35} className="account-byop-avatar" /><div><h2 className="panel-title">Your AI subscription stays yours.</h2><p className="panel-sub">Bring your own Claude or Kiro subscription. Morrow plans cover workspace tools, not AI credits.</p><a className="account-inline-link" href="#/account">Set your AI preference <Icon name="arrow-up-right" /></a></div></section>
+    <div className="account-plan-notes"><section className="account-byop"><Avatar index={35} className="account-byop-avatar" /><div><h2 className="panel-title">Your AI subscription stays yours.</h2><p className="panel-sub">Bring your own Claude or Kiro subscription. Idrjo plans cover workspace tools, not AI credits.</p><a className="account-inline-link" href="#/account">Set your AI preference <Icon name="arrow-up-right" /></a></div></section>
       <section className="account-billing-footer account-subscription" aria-label="Subscription and payments"><div><h2 className="panel-title">Your billing</h2>
         {!billing && !billingError ? <p className="panel-sub" role="status">Checking your subscription…</p> : <p className="panel-sub">{subscription ? <><strong>{subscription.plan_name || 'Your subscription'}</strong> · {subscriptionLabel}{periodLabel && <><br />{subscription.cancel_at_period_end ? 'Access until ' : 'Current period ends '}{periodLabel}</>}</> : 'No paid subscription on this account.'}</p>}
         {subscription?.cancel_at_period_end && !subscription.cancellation_pending && <p className="account-billing-detail">Renewal is cancelled. Your paid access continues until this period ends.</p>}

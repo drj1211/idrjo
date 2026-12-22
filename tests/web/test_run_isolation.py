@@ -57,6 +57,6 @@ def test_private_paths_take_effect_without_changing_saved_profile_or_resume(tmp_
     assert first["BROWSER_PROFILE_DIR"] == second["BROWSER_PROFILE_DIR"] == str(tmp_path / "lanes/hirist")
     for key in ("RESUME_OUT_DIR", "SCREENSHOT_DIR"):
         assert first[key] != second[key]
-    assert first["MORROW_RESUME_LIBRARY_DIR"] == second["MORROW_RESUME_LIBRARY_DIR"] == str(tmp_path / "resumes")
+    assert first["IDRJO_RESUME_LIBRARY_DIR"] == second["IDRJO_RESUME_LIBRARY_DIR"] == str(tmp_path / "resumes")
     assert all(first[key] == second[key] == value for key, value in source.items())
     assert set(source) == {"PROFILE_PATH", "RESUME_PATH"}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Idrjo mark: a lowercase "i" whose dot is a guiding star, on a red tile. -->
+  <defs>
+    <linearGradient id="ij-tile" x1="10" y1="4" x2="54" y2="62" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f4675c"/><stop offset=".55" stop-color="#E7473C"/><stop offset="1" stop-color="#bf2f25"/>
+    </linearGradient>
+    <linearGradient id="ij-gloss" x1="32" y1="3" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity=".22"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ij-star" x1="32" y1="6" x2="32" y2="26" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/><stop offset="1" stop-color="#ffe9c2"/>
+    </linearGradient>
+    <linearGradient id="ij-stem" x1="32" y1="28" x2="32" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fffbf3"/><stop offset="1" stop-color="#f3e3cc"/>
+    </linearGradient>
+    <radialGradient id="ij-glow" cx="32" cy="15.5" r="15" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff4dc" stop-opacity=".45"/><stop offset="1" stop-color="#fff4dc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="3" y="4.5" width="58" height="58" rx="17" fill="#7a1a13" fill-opacity=".25"/>
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#ij-tile)"/>
+  <rect x="3" y="3" width="58" height="29" rx="17" fill="url(#ij-gloss)"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="16.5" stroke="#ffffff" stroke-opacity=".14"/>
+  <circle cx="32" cy="15.5" r="15" fill="url(#ij-glow)"/>
+  <path d="M32 6.5c1.1 5.4 3.6 7.9 9 9-5.4 1.1-7.9 3.6-9 9-1.1-5.4-3.6-7.9-9-9 5.4-1.1 7.9-3.6 9-9z" fill="url(#ij-star)"/>
+  <rect x="25.5" y="29.5" width="13" height="25" rx="6.5" fill="#7a1a13" fill-opacity=".3" transform="translate(0 1.5)"/>
+  <rect x="25.5" y="29.5" width="13" height="25" rx="6.5" fill="url(#ij-stem)"/>
+</svg>

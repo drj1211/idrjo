@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Commit and push what the bots wrote into the user's private repo (user/, or
-# MORROW_USER_DIR). Everything personal lives there: inputs, resume, ledger,
-# reports, the pipeline's memory and the day's research. Morrow itself is
+# IDRJO_USER_DIR). Everything personal lives there: inputs, resume, ledger,
+# reports, the pipeline's memory and the day's research. Idrjo itself is
 # public and never holds any of it.
 #
 # Browser sessions and SQLite scratch files are never committed (see the user
@@ -12,9 +12,9 @@ export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 user_dir=""
 if [ -f .env ]; then
-  user_dir=$(grep -E '^MORROW_USER_DIR=' .env | tail -1 | cut -d= -f2- | tr -d '"' || true)
+  user_dir=$(grep -E '^IDRJO_USER_DIR=' .env | tail -1 | cut -d= -f2- | tr -d '"' || true)
 fi
-repo="${MORROW_USER_DIR:-${user_dir:-user}}"
+repo="${IDRJO_USER_DIR:-${user_dir:-user}}"
 case "$repo" in
   /*) ;;
   *) repo="$PWD/$repo" ;;

@@ -46,7 +46,7 @@ def test_one_failed_piece_does_not_stop_the_others(batch, tmp_path, monkeypatch,
 
 @pytest.fixture
 def api(monkeypatch, tmp_path):
-    monkeypatch.setenv("MORROW_STUDIO_JOBS", str(tmp_path / "jobs"))
+    monkeypatch.setenv("IDRJO_STUDIO_JOBS", str(tmp_path / "jobs"))
     spec = importlib.util.spec_from_file_location("studio_api_for_changes", ROOT / "studio" / "api" / "studio_api.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

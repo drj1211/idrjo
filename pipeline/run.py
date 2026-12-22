@@ -62,7 +62,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
-from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from common import memory as memory_module
 from common.browser_lanes import BOARD_LANES
@@ -136,6 +136,20 @@ def _startup_bot(flags: List[str]) -> int:
     from startup_bot import cli
 
     return cli.main(flags)
+
+
+def _company_boards(flags: List[str]) -> int:
+    from joblist import boards
+
+    return boards.main(flags)
+
+
+def _company_boards_on(env: Optional[str]) -> bool:
+    """Whether user/inputs/company_boards.txt lists a board (a missing file is filled from the starter list)."""
+    from common import config
+    from joblist import boards
+
+    return boards.configured(config.load_settings(env))
 
 
 def _replies_on(env: Optional[str]) -> str:
@@ -259,6 +273,19 @@ def _ai_stage(work: Callable[[], object]) -> int:
     return EXIT_OK
 
 
+def _closed_sites(env: Optional[str]) -> Tuple[str, ...]:
+    """The sites safe mode keeps closed (SAFE_MODE_SITES; all six when it names none), () when it is off."""
+    from common import config, safe_mode
+
+    return safe_mode.closed_sites(config.load_settings(env))
+
+
+def _job_alerts(flags: List[str]) -> int:
+    from joblist import cli
+
+    return cli.main(flags)
+
+
 def build_stages(args: argparse.Namespace, boards: List[str]) -> List[Stage]:
     common = (["--env", args.env] if args.env else []) + (["-v"] if args.verbose else [])
     dry = ["--dry-run"] if args.dry_run else []
@@ -267,6 +294,18 @@ def build_stages(args: argparse.Namespace, boards: List[str]) -> List[Stage]:
     day = args.today or date.today()
     stages = [Stage("learn", lambda: _ai_stage(lambda: learning.write_today(ask, today=day)), False,
                     (learning.content_root(learning.LEARNING) / "daily" / ("%s.md" % day.isoformat()),))]
+    gmail_via = _replies_on(args.env)
+    if gmail_via == "imap":
+        # The day's job-alert emails (LinkedIn, Naukri and the boards) become the Job list; IMAP only.
+        stages.append(Stage("alerts:mail", lambda: _job_alerts(common), True))
+    closed = _closed_sites(args.env)
+    if closed:
+        # Safe mode: nothing that opens a site it keeps closed. Their jobs reach the Job list through
+        # the alert emails above, and their profiles get drafts to paste (python3 -m drafts).
+        from common import safe_mode
+
+        logger.info("Safe mode: leaving out the inbox, profile and apply stages of %s.", safe_mode.names(closed))
+    first_site_stage = len(stages)
     # Leads first: a recruiter's questionnaire or reply from yesterday is worth more than any new
     # apply, and each site's inbox is read in that site's own lane before its profile and apply stages.
     for name in ["naukri", *boards]:
@@ -288,16 +327,33 @@ def build_stages(args: argparse.Namespace, boards: List[str]) -> List[Stage]:
     for name in boards:
         stages.append(_bot("apply:%s" % name, "%s_bot.cli" % name, apply_flags,
                            lambda name=name: _board_bot(name, "cli", apply_flags)))
-    if _startup_jobs_on(args.env):
-        # Its own bot and browser lane: YC and Hacker News startup jobs only.
-        stages.append(_bot("apply:startups", "startup_bot", apply_flags, lambda: _startup_bot(apply_flags)))
+    # Every stage of a closed site is left out ("apply:naukri" belongs to naukri); the open sites keep theirs.
+    stages[first_site_stage:] = [stage for stage in stages[first_site_stage:]
+                                 if stage.name.split(":", 1)[-1] not in closed]
+    return stages + _rest_of_day(args, common, dry, ask, team, day, gmail_via)
+
+
+def _rest_of_day(args: argparse.Namespace, common: List[str], dry: List[str], ask: Any, team: Any, day: date,
+                 gmail_via: str) -> List[Stage]:
+    """Startup jobs, research, briefs, mail and the audit: the stages safe mode keeps."""
+    apply_flags = dry + common + (["--ignore-window"] if getattr(args, "ignore_window", False) else [])
+    stages: List[Stage] = []
+    startups, company_boards = _startup_jobs_on(args.env), _company_boards_on(args.env)
+    if company_boards:
+        # Companies' own public job boards into the Job list: no browser, no account, no job site.
+        stages.append(Stage("boards:company", lambda: _company_boards(common), True))
+    if startups or company_boards:
+        # Its own bot and browser lane: YC and Hacker News startup jobs (STARTUP_JOBS), and the
+        # company boards' matches on the Job list, applied to on the companies' own pages. It reads
+        # the boards itself first when this run's boards:company stage has not got to them yet.
+        startup_flags = apply_flags + ([] if startups else ["--boards-only"])
+        stages.append(_bot("apply:startups", "startup_bot", startup_flags, lambda: _startup_bot(startup_flags)))
     stages.append(Stage("research:resume", lambda: _ai_stage(lambda: learning.fill_resume_learning(ask)), True))
     for agent in briefing.AGENTS:
         stages.append(Stage(
             "brief:%s" % agent.key,
             lambda agent=agent: _ai_stage(lambda: briefing.run_agent(agent, team, day, briefing.context(day))),
             True, (briefing.output_of(agent, day),)))
-    gmail_via = _replies_on(args.env)
     if gmail_via == "imap":
         # IMAP only, no browser: hiring mail in All Mail and Spam becomes leads and is answered
         # (LEADS_AUTO_REPLY), then the older reader drafts answers to mail linked to applications.

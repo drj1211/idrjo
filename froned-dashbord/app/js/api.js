@@ -36,13 +36,13 @@ function assertCurrent(scope) {
 async function request(path, body, { onOnline, signal, scope = accountRequestSignal() } = {}) {
   assertCurrent(scope);
   const options = {
-    signal: AbortSignal.any([scope, signal, AbortSignal.timeout(path === '/api/learning/code/execute' ? 60_000 : 20_000)].filter(Boolean)),
+    signal: AbortSignal.any([scope, signal, AbortSignal.timeout(['/api/learning/code/execute', '/api/jobs/gmail'].includes(path) ? 60_000 : 20_000)].filter(Boolean)),
   };
   if (body !== undefined) Object.assign(options, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'X-CSRF-Token': document.cookie.split('; ').find(row => row.startsWith('morrow_csrf='))?.split('=').slice(1).join('=') || '',
+      'X-CSRF-Token': document.cookie.split('; ').find(row => row.startsWith('idrjo_csrf='))?.split('=').slice(1).join('=') || '',
     },
     body: JSON.stringify(body),
   });

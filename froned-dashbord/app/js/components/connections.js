@@ -5,6 +5,7 @@ import { avatar } from './identity.js';
 import { field } from '../forms.js';
 import { confirmDialog } from './dialog.js';
 import { errorState, loadingState } from './panel.js';
+import { SAFE_MODE_REASON, safeModeDetail, connectionBlocked } from '../safe-mode.js';
 
 export const PROVIDERS = [
   ['naukri', 'Naukri', 0], ['linkedin', 'LinkedIn', 6], ['hirist', 'Hirist', 1],
@@ -80,6 +81,7 @@ export function connectionPanel({ providers, hints = {}, onUpdate = () => {}, on
   async function action(id, operation) {
     if (!current() || pending) return;
     const card = cards.get(id), row = card.row;
+    if (connectionBlocked(row, operation)) return;
     if (!card.emailField.validate()) { card.input.focus(); return; }
     let focusEmail = false;
     card.actionError.hidden = true; card.actionError.textContent = '';
@@ -125,10 +127,11 @@ export function connectionPanel({ providers, hints = {}, onUpdate = () => {}, on
     const checked = h('p', { class: 'connection-checked' });
     const buttons = h('div', { class: 'connection-actions' });
     const actionError = h('p', { class: 'field-error connection-action-error', role: 'status', hidden: true });
-    const card = { input, emailField, badge, detail, fix, browserNote, checked, buttons, actionError, row };
+    const siteNote = h('p', { class: 'connection-fix connection-provider-note', hidden: true });
+    const card = { input, emailField, badge, detail, fix, browserNote, checked, buttons, actionError, row, siteNote };
     card.node = h('article', { class: 'connection-card', dataset: { provider: id }, tabindex: '-1', 'aria-label': label + ' connection' },
       h('div', { class: 'connection-heading' }, avatar(art, 'connection-avatar'), h('h4', { text: label }), badge),
-      id === 'naukri' ? h('p', { class: 'connection-fix connection-provider-note', text: 'Google and Naukri use separate sign-ins. Connecting Google does not sign you in to Naukri.' }) : null,
+      siteNote,
       detail, fix, browserNote, emailField, buttons, actionError, checked);
     cards.set(id, card); list.append(card.node); return card;
   }
@@ -142,24 +145,39 @@ export function connectionPanel({ providers, hints = {}, onUpdate = () => {}, on
       const group = groups.get(row.browser_group || (selectedScope !== 'main' ? selectedScope : row.id === 'linkedin' ? 'linkedin' : 'main'));
       const browserActive = Boolean(row.browser_open && group?.provider === row.id);
       const busy = pending || group?.busy;
+      const blocked = Boolean(row.safe_mode_blocked);
       card.node.dataset.state = row.state;
+      card.node.dataset.safeMode = blocked ? 'blocked' : '';
       card.node.dataset.browserActive = String(browserActive);
-      card.badge.textContent = row.state === 'connected' && card.input.value.trim() !== (row.expected_account || '') ? 'Check changed email' : states[row.state] || 'Check needed';
-      card.detail.textContent = row.message || 'No sign-in has been checked for this browser yet.';
-      card.fix.textContent = row.fix || ''; card.fix.hidden = !row.fix;
+      card.badge.textContent = blocked ? SAFE_MODE_REASON : row.state === 'connected' && card.input.value.trim() !== (row.expected_account || '') ? 'Check changed email' : states[row.state] || 'Check needed';
+      card.detail.textContent = blocked ? safeModeDetail(row) : row.message || 'No sign-in has been checked for this browser yet.';
+      // In safe mode Gmail is connected with an app password on the Job list, never in the bot's browser.
+      const gmailElsewhere = blocked && row.id === 'google';
+      card.fix.textContent = row.fix || ''; card.fix.hidden = !row.fix || gmailElsewhere;
+      // Safe mode keeps Google sign-in out of the bot's browser, so a site's "Continue with Google" cannot work there.
+      card.siteNote.textContent = state.safe_mode && !blocked && row.id !== 'google'
+        ? 'Sign in with this site’s own password or OTP. “Continue with Google” can’t open in the bot’s browser.'
+        : row.id === 'naukri' ? 'Google and Naukri use separate sign-ins. Connecting Google does not sign you in to Naukri.' : '';
+      card.siteNote.hidden = !card.siteNote.textContent;
+      card.emailField.hidden = gmailElsewhere;
       const openedFor = PROVIDERS.find(([id]) => id === group?.provider)?.[1];
       card.browserNote.hidden = !group?.open || browserActive;
       card.browserNote.textContent = group?.open && !browserActive ? `${group.label} is open${openedFor ? ' for ' + openedFor : ''}. Open ${row.label} in that same window to sign in or check this account.` : '';
       card.checked.textContent = [row.session_scope, row.last_verified_at ? 'Last checked ' + new Date(row.last_verified_at).toLocaleString() : '', row.verified_account ? 'Account: ' + row.verified_account : ''].filter(Boolean).join(' · ');
-      card.input.disabled = busy;
-      const button = (text, op, enabled, primary = false) => h('button', { class: 'btn' + (primary ? ' btn-primary' : ''), type: 'button', disabled: busy || !enabled, onclick: () => action(row.id, op), 'aria-label': text + ': ' + row.label }, text);
+      card.input.disabled = busy || blocked;
+      // Safe mode keeps every control that opens the site closed; closing a window stays available.
+      const button = (text, op, enabled, primary = false) => h('button', { class: 'btn' + (primary ? ' btn-primary' : ''), type: 'button', disabled: busy || !enabled || connectionBlocked(row, op),
+        title: connectionBlocked(row, op) ? SAFE_MODE_REASON : null, onclick: () => action(row.id, op), 'aria-label': text + ': ' + row.label }, text);
       const focus = card.buttons.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null;
-      card.buttons.replaceChildren(...[
+      card.buttons.replaceChildren(...(gmailElsewhere ? [
+        h('a', { class: 'btn btn-primary', href: '#/jobs', 'aria-label': 'Go to Connect Gmail on the Job list' }, 'Go to Connect Gmail'),
+        browserActive ? button('Close browser', 'close', row.can_close) : null,
+      ] : [
         button(browserActive ? 'Check sign-in' : 'Open sign-in', browserActive ? 'check' : 'open', browserActive ? row.can_check : row.can_open, true),
         browserActive ? button('Close browser', 'close', row.can_close) : null,
         button('Change account', 'switch', row.can_open || row.can_check),
         row.state === 'connected' || row.last_verified_at ? button('Disconnect', 'disconnect', row.can_open || row.can_check) : null,
-      ].filter(Boolean));
+      ]).filter(Boolean));
       if (focus) [...card.buttons.children].find(button => button.getAttribute('aria-label') === focus)?.focus({ preventScroll: true });
     }
     for (const [id, card] of cards) if (!available.some(row => row.id === id)) { card.node.remove(); cards.delete(id); }

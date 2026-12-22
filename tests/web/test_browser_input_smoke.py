@@ -14,7 +14,7 @@ from common.models import Settings
 from web.browser_preview import BrowserInputError, control, snapshot
 
 
-@pytest.mark.skipif(not os.environ.get("MORROW_PREVIEW_SMOKE_CHROMEDRIVER"), reason="Opt-in local headless Chrome test")
+@pytest.mark.skipif(not os.environ.get("IDRJO_PREVIEW_SMOKE_CHROMEDRIVER"), reason="Opt-in local headless Chrome test")
 def test_real_input_uses_the_waiting_browser_and_lease_removal_revokes_it(tmp_path, monkeypatch):
     class Page(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -29,17 +29,17 @@ input{top:40px;width:300px;height:50px}button{top:110px;width:200px;height:50px}
             pass
 
     registry = tmp_path / "registry"; registry.mkdir(mode=0o700)
-    monkeypatch.setenv("MORROW_BROWSER_PREVIEW_DIR", str(registry))
-    monkeypatch.setenv("MORROW_BROWSER_INTERACTIVE", "true")
+    monkeypatch.setenv("IDRJO_BROWSER_PREVIEW_DIR", str(registry))
+    monkeypatch.setenv("IDRJO_BROWSER_INTERACTIVE", "true")
     server = ThreadingHTTPServer(("127.0.0.1", 0), Page)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     options = _chrome_options(Settings(headless=True), str(tmp_path / "temporary-profile"))
-    options.binary_location = os.environ.get("MORROW_PREVIEW_SMOKE_CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+    options.binary_location = os.environ.get("IDRJO_PREVIEW_SMOKE_CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
     options.add_argument("--disable-background-networking")
     options.add_argument("--no-first-run")
     driver = None
     try:
-        driver = _register_preview(webdriver.Chrome(service=Service(os.environ["MORROW_PREVIEW_SMOKE_CHROMEDRIVER"]), options=options))
+        driver = _register_preview(webdriver.Chrome(service=Service(os.environ["IDRJO_PREVIEW_SMOKE_CHROMEDRIVER"]), options=options))
         driver.get(f"http://127.0.0.1:{server.server_port}/fixture")
         handle = driver.current_window_handle
         frame = snapshot(registry)

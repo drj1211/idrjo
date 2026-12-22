@@ -7,6 +7,7 @@ import { icon } from '../icons.js';
 import { field } from '../forms.js';
 import { panel, loadingState, errorState } from '../components/panel.js';
 import { connectionPanel, PROVIDERS } from '../components/connections.js';
+import { SAFE_MODE_CONNECTIONS, safeModeConnectionsLine } from '../safe-mode.js';
 import { repoPanel } from '../components/user-repo.js';
 import { renderLocalOnboarding } from './local-onboarding.js';
 
@@ -269,7 +270,7 @@ export function renderOnboarding() {
     }
     drawConnections(); updateChoiceState();
     return panel('03 · Connect the accounts you use', { sub: 'Choose your job sites. Google / Gmail is optional for sites that use Google sign-in.' }, choicesNote, picker,
-      h('p', { class: 'onboarding-help', text: 'Passwords and verification codes are entered directly into each site in the automation browser. Morrow does not ask you to paste them here.' }), target,
+      h('p', { class: 'onboarding-help', text: 'Passwords and verification codes are entered directly into each site in the automation browser. Idrjo does not ask you to paste them here.' }), target,
       actions('Save connections & review', () => {
         if (!selectedPlatforms.length) { choicesError.textContent = 'Select at least one account to continue.'; choicesError.hidden = false; picker.setAttribute('aria-invalid', 'true'); picker.querySelector('input')?.focus(); return; }
         if (!activeConnection.validate()) return;
@@ -317,7 +318,7 @@ export function renderOnboarding() {
         if (!current()) return;
         activeConnection?.dispose(); activeConnection = null;
         content.replaceChildren(panel('Your setup is saved.', { cls: 'onboarding-complete', sub: 'You can update it whenever your resume, preferences or accounts change.' }, avatar(38, 'onboarding-avatar'),
-          h('p', { text: 'Connections stays in your sidebar for checking sign-ins, reconnecting and changing accounts. Your own Claude or Kiro subscription is separate from your Morrow plan.' }),
+          h('p', { text: 'Connections stays in your sidebar for checking sign-ins, reconnecting and changing accounts. Your own Claude or Kiro subscription is separate from your Idrjo plan.' }),
           h('div', { class: 'onboarding-actions' }, h('a', { class: 'btn', href: '#/connections', text: 'Manage connections' }), h('a', { class: 'btn btn-primary', href: connections?.automation_available ? '#/pipeline' : '#/overview', text: connections?.automation_available ? 'Open Flows' : 'Open workspace' }))));
         note('Setup saved.');
       }, cause => {
@@ -357,9 +358,10 @@ export function renderConnections() {
   const focusProvider = PROVIDERS.find(([id]) => id === S.route.arg)?.[0] || '';
   let manager, disposed = false;
   const content = h('div', {}, loadingState('Opening your connections…'));
+  const safeLine = h('p', { class: 'safe-mode-line', role: 'note', hidden: true }, icon('lock', 'icon icon-sm'), SAFE_MODE_CONNECTIONS);
   const page = h('div', { class: 'page connections-page' },
-    h('header', { class: 'page-head' }, h('div', {}, h('p', { class: 'eyebrow', text: 'READY FOR THE NEXT RUN' }), h('h1', { text: 'Connections' }), h('p', { class: 'lead', text: 'Keep your automation browser signed in. Reconnect or change an account here.' })), h('a', { class: 'btn', href: '#/onboarding', text: 'Review setup' })),
-    h('div', { class: 'connection-intro' }, avatar(31, 'connection-intro-art'), h('div', {}, h('h2', { text: 'One place for your saved sign-ins.' }), h('p', { text: 'These are the sessions used by the bot’s Chrome window on this computer. They are separate from signing in to Morrow.' }))), content);
+    h('header', { class: 'page-head' }, h('div', {}, h('p', { class: 'eyebrow', text: 'READY FOR THE NEXT RUN' }), h('h1', { text: 'Connections' }), h('p', { class: 'lead', text: 'Keep your automation browser signed in. Reconnect or change an account here.' }), safeLine), h('a', { class: 'btn', href: '#/onboarding', text: 'Review setup' })),
+    h('div', { class: 'connection-intro' }, avatar(31, 'connection-intro-art'), h('div', {}, h('h2', { text: 'One place for your saved sign-ins.' }), h('p', { text: 'These are the sessions used by the bot’s Chrome window on this computer. They are separate from signing in to Idrjo.' }))), content);
   const current = () => !disposed && !signal.aborted && page.isConnected;
   function dispose() { disposed = true; manager?.dispose(); signal.removeEventListener('abort', dispose); window.removeEventListener('hashchange', leave); }
   const leave = () => { if (!location.hash.startsWith('#/connections')) dispose(); };
@@ -368,7 +370,7 @@ export function renderConnections() {
     try {
       const saved = S.accountMode === 'local' ? { account_hints: {} } : await accountRequest('/onboarding');
       if (!current()) return;
-      manager = connectionPanel({ hints: saved.account_hints, focusProvider, scope: 'main' });
+      manager = connectionPanel({ hints: saved.account_hints, focusProvider, scope: 'main', onUpdate: value => { safeLine.hidden = !value?.safe_mode; if (value?.safe_mode) safeLine.replaceChildren(icon('lock', 'icon icon-sm'), safeModeConnectionsLine(value)); } });
       content.replaceChildren(manager);
     } catch (cause) { if (current() && cause.name !== 'AbortError') content.replaceChildren(errorState(cause.message, load)); }
   }

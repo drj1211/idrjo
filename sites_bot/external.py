@@ -2493,6 +2493,13 @@ def main(argv: Optional[List[str]] = None) -> int:
             return EXIT_OK
     keep_log(settings, "company-site")
 
+    from common import safe_mode
+    if args.google_login and safe_mode.refuse_google(settings, "the Google sign-in", logger):
+        return EXIT_OK
+    blocked = safe_mode.blocked(settings, args.url) if args.url else ""
+    if blocked and safe_mode.refuse(settings, "applying on %s" % blocked, logger, site=safe_mode.site_of(args.url)):
+        return EXIT_OK
+
     if args.google_login:
         from .accounts import google_login
 

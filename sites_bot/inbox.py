@@ -370,6 +370,9 @@ def verification(
     account = account_email(settings)
     if not account:
         return Verification(why="no email address for career-site accounts (set COMPANY_SITE_EMAIL in .env)")
+    from common import safe_mode
+    if driver is not None and safe_mode.enabled(settings):
+        driver = None  # Safe mode reads Gmail over IMAP only, never in the bot's browser.
     if not settings.gmail_app_password and driver is None:
         return Verification(why="no GMAIL_APP_PASSWORD and no browser to read Gmail in")
     deadline = time.monotonic() + max(wait_s, 0.0)

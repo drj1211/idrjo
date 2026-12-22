@@ -79,7 +79,7 @@ export function crewSetup(bots, onChange = () => {}, { forms = S.forms } = {}) {
   const boards = bots.filter(bot => (bot.action || bot.id) === 'boards' && bot.mode !== 'profile');
   if (hasAction('startups')) {
     optional.append(inputField('startups', 'limit', 'Startup job limit',
-      'How many YC and Hacker News jobs to consider. Leave blank to use 10.',
+      'How many jobs to apply to: YC, Hacker News and company-board jobs together. Leave blank to use 10.',
       { type:'number', min:1, max:50, step:1, inputmode:'numeric', placeholder:'10' }));
   }
   if (boards.length) {

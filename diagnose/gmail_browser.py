@@ -56,7 +56,10 @@ return body ? body.innerText : '';
 
 
 def candidate_profiles(settings: Settings) -> List[Tuple[str, Path]]:
-    """Profiles that may hold a Google session, most likely first."""
+    """Profiles that may hold a Google session, most likely first; none in safe mode (Gmail is IMAP only)."""
+    from common import safe_mode
+    if safe_mode.enabled(settings):
+        return []
     base = Path(settings.browser_profile_dir)
     found = [("naukri", base)]
     startups = browser_lanes.profile_dir("startups", settings.browser_profile_dir)

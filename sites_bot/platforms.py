@@ -1080,12 +1080,19 @@ def main(argv: Optional[List[str]] = None, only: Optional[Board] = None) -> int:
     except Exception as exc:
         logger.error("Could not load settings or profile: %s", exc)
         return EXIT_CONFIG
+    from common import safe_mode
+    boards = [only] if only else chosen_boards(args.site, settings)
+    # Safe mode closes only the boards SAFE_MODE_SITES names (all of them when it names none); the others run.
+    open_boards = [board for board in boards if not safe_mode.refuse(
+        settings, "the %s bot" % board.name.capitalize(), logger, site=board.name)]
+    if boards and not open_boards:
+        return EXIT_OK
+    boards = open_boards
     if not args.ignore_window and not settings.dry_run and not args.profile_only:
         closed = outside_run_window(settings)
         if closed:
             logger.info("Not applying now: %s. Pass --ignore-window to run anyway.", closed)
             return EXIT_OK
-    boards = [only] if only else chosen_boards(args.site, settings)
     if not boards:
         logger.error("No board chosen: pass --site (%s) or set PLATFORMS in .env.", ", ".join(sorted(BOARDS)))
         return EXIT_CONFIG

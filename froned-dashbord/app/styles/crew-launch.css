@@ -44,7 +44,7 @@
 .crew-launch-feedback { display: grid; gap: 6px; max-height: 160px; overflow-y: auto; }
 .crew-launch-feedback:has(p) { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
 .crew-launch-feedback p { margin: 0; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
-.crew-launch-error, .crew-launch-result.is-failed { color: #f0c090; }
+.crew-launch-error, .crew-launch-result.is-failed { color: #f09690; }
 .crew-launch-result.is-started { color: #a5dfc1; }
 .bot-card.is-selected { border-color: #b9a5ff88; background: linear-gradient(#b9a5ff08, #b9a5ff08), var(--glass); box-shadow: inset 0 0 0 1px #b9a5ff15; }
 .bot-page .bot-card { scroll-margin-top: 260px; }

@@ -21,8 +21,8 @@ def record(db, sender, company, phase, message='', job=None, issue=None):
     with connect(db) as con:
         row=con.execute(f'SELECT data_json FROM {TABLE} WHERE company_id=? AND sender=?',(company['company_id'],sender)).fetchone()
         data=json.loads(row[0]) if row and phase!='queued' else {'started_at':now,'history':[]}
-        if phase=='queued' and os.environ.get('MORROW_RUN_ID'):
-            data['run_id']=os.environ['MORROW_RUN_ID']
+        if phase=='queued' and os.environ.get('IDRJO_RUN_ID'):
+            data['run_id']=os.environ['IDRJO_RUN_ID']
         if job:
             data.update(job_id=job.get('job_id',''),title=job.get('title',''))
         if issue:

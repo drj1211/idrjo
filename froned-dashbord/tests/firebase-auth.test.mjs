@@ -22,7 +22,7 @@ function harness({ verified = true, sdkChanges = {}, transport } = {}) {
     calls.push(['fetch', path, request]);
     return { ok: true, status: 200, json: async () => path.endsWith('/options') ? { ...options, csrf_token: 'fresh-challenge' } : { authenticated: true } };
   });
-  const flow = createFirebaseFlows({ loadClient: async () => ({ auth: 'memory-only-auth', sdk }), fetcher, getScope: () => scope.signal, origin: () => 'https://morrow.example' });
+  const flow = createFirebaseFlows({ loadClient: async () => ({ auth: 'memory-only-auth', sdk }), fetcher, getScope: () => scope.signal, origin: () => 'https://idrjo.example' });
   return { ...flow, calls, scope };
 }
 
@@ -46,7 +46,7 @@ test('unverified email never opens a PostgreSQL account session', async () => {
 test('signup sends verification and returns to login without granting access', async () => {
   const h = harness();
   assert.match((await h.runFirebaseAuth(options, 'signup', values)).message, /Check your email/);
-  assert.deepEqual(h.calls.find(([name]) => name === 'verify-email')[2], { url: 'https://morrow.example/#/login', handleCodeInApp: false });
+  assert.deepEqual(h.calls.find(([name]) => name === 'verify-email')[2], { url: 'https://idrjo.example/#/login', handleCodeInApp: false });
   assert.equal(h.calls.some(([name]) => name === 'fetch'), false);
 });
 test('signup duplicate response does not reveal whether an account exists', async () => {

@@ -16,7 +16,7 @@ from tenant_api import TenantAPI, now
 
 class Handler:
     def __init__(self, body=None):
-        self.headers = {"Cookie": "morrow_session=alice", "X-CSRF-Token": "alice-csrf"}
+        self.headers = {"Cookie": "idrjo_session=alice", "X-CSRF-Token": "alice-csrf"}
         self.payload = body
         self.result = None
         self.status = None
@@ -54,7 +54,7 @@ class Bridge:
         self.calls = []
 
     def request(self, handler, path, method="GET", body=None, headers=None):
-        assert handler.headers["Cookie"] == "morrow_session=alice"
+        assert handler.headers["Cookie"] == "idrjo_session=alice"
         self.calls.append((path, method, body))
         url = urlsplit(path)
         query = parse_qs(url.query)

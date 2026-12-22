@@ -61,11 +61,11 @@ def test_force_stop_updates_terminal_state_without_stopping_another_agent(runner
 
 
 def test_dashboard_never_inherits_remote_browser_assistance(runner, monkeypatch):
-    monkeypatch.setenv("MORROW_BROWSER_INTERACTIVE", "true")
-    runner.environment_provider = lambda command, action: {"MORROW_BROWSER_INTERACTIVE": "true"}
+    monkeypatch.setenv("IDRJO_BROWSER_INTERACTIVE", "true")
+    runner.environment_provider = lambda command, action: {"IDRJO_BROWSER_INTERACTIVE": "true"}
     run_id = runner.start(Command("Browser policy", (sys.executable, "-c",
-        "import os; print('interactive=' + os.environ.get('MORROW_BROWSER_INTERACTIVE', 'missing'))"),
-        env=(("MORROW_BROWSER_INTERACTIVE", "true"),)), "synthetic")
+        "import os; print('interactive=' + os.environ.get('IDRJO_BROWSER_INTERACTIVE', 'missing'))"),
+        env=(("IDRJO_BROWSER_INTERACTIVE", "true"),)), "synthetic")
     result = wait_for(runner, lambda result: not result["running"])
     assert result["runs"][0]["status"] == "completed"
     assert any(line[1] == "interactive=false" and line[2] == run_id for line in result["lines"])

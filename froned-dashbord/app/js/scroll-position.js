@@ -1,7 +1,7 @@
 const MAX_PAGES = 48;
 const MAX_HOLD_MS = 30_000;
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
-const NAVIGATION_SCROLL = 'morrow-scroll-navigation';
+const NAVIGATION_SCROLL = 'idrjo-scroll-navigation';
 const activeScrolls = new WeakMap();
 
 /** An explicit reading destination takes precedence over route restoration. */

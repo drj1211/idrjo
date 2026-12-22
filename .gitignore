@@ -71,7 +71,7 @@ resume/
 # LinkedIn drafts, cards, state, and the LinkedIn browser session
 linkedin/
 .browser-profile-linkedin/
-# Daily reports with run logs (data/ itself is the Morrow-data submodule)
+# Daily reports with run logs (data/ itself is the Idrjo-data submodule)
 reports/
 
 # Agent session continuation state (local tooling, not project code)
@@ -80,7 +80,7 @@ reports/
 # HOUND volatile scanner artifacts
 hunt/results/
 .kiro/agents/
-output/morrow-launch/
+output/idrjo-launch/
 brag-output/
 brag-output-2026-10-23-173739/
 brag-output-2026-10-27-164215/
@@ -89,8 +89,8 @@ docs/
 # Playwright MCP scratch output (console logs, page snapshots)
 .playwright-mcp/
 
-# The user's private repo (scripts/setup_user.sh) and the shared Morrow-database
-# clone: separate repos, never part of Morrow itself.
+# The user's private repo (scripts/setup_user.sh) and the shared Idrjo-database
+# clone: separate repos, never part of Idrjo itself.
 user/
 database/
 .env.*

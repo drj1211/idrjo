@@ -1,6 +1,6 @@
 """Where a person's own files and the shared database live.
 
-Morrow is public, so nothing personal is in this repo. Every file the bots read
+Idrjo is public, so nothing personal is in this repo. Every file the bots read
 or write for one person lives in that person's private repo, cloned to user/:
 
     user/inputs/      profile.yaml, answers.txt, accounts.md, company_sites.md
@@ -13,9 +13,9 @@ or write for one person lives in that person's private repo, cloned to user/:
     user/browser/     Chrome sessions, never committed
 
 Material that is the same for everyone (the course site) lives in the shared
-public repo Morrow-database, cloned to database/.
+public repo Idrjo-database, cloned to database/.
 
-Both folders can be anywhere: MORROW_USER_DIR and MORROW_DATABASE_DIR in .env
+Both folders can be anywhere: IDRJO_USER_DIR and IDRJO_DATABASE_DIR in .env
 (or the environment) point at them. Unset, they are user/ and database/ next
 to this code, and the paths stay relative so a test that moves into a scratch
 folder gets its own user/ there, as the bots always did with data/.
@@ -38,14 +38,14 @@ logger = logging.getLogger(__name__)
 #: browser_home() keeps the profiles out of them.
 MAC_PROTECTED = ("Desktop", "Documents", "Downloads", "Library/Mobile Documents")
 
-USER_DIR_ENV = "MORROW_USER_DIR"
-DATABASE_DIR_ENV = "MORROW_DATABASE_DIR"
+USER_DIR_ENV = "IDRJO_USER_DIR"
+DATABASE_DIR_ENV = "IDRJO_DATABASE_DIR"
 DEFAULT_USER_DIR = "user"
 DEFAULT_DATABASE_DIR = "database"
 
 #: The two folder names a relative path in .env may begin with; load_settings
 #: swaps them for the folders above, so PROFILE_PATH=user/inputs/profile.yaml
-#: follows MORROW_USER_DIR wherever it points.
+#: follows IDRJO_USER_DIR wherever it points.
 PREFIXES = (DEFAULT_USER_DIR, DEFAULT_DATABASE_DIR)
 
 try:
@@ -54,7 +54,13 @@ try:
     # Module-level folders below are fixed at import, before any CLI loads
     # .env, so take the two variables from the repo's .env here. Never
     # overrides a variable already in the environment.
+    _safe_mode_given = {key for key in ("SAFE_MODE", "SAFE_MODE_SITES") if key in os.environ}
     load_dotenv(dotenv_path=ROOT / ".env", override=False)
+    for _key in ("SAFE_MODE", "SAFE_MODE_SITES"):
+        if _key not in _safe_mode_given:
+            # SAFE_MODE and SAFE_MODE_SITES are read from .env afresh each time (common/safe_mode.py),
+            # never kept in the environment, so a running dashboard and every run it starts see an edit at once.
+            os.environ.pop(_key, None)
 except ImportError:  # pragma: no cover - dotenv is a dependency
     pass
 
@@ -65,12 +71,12 @@ def _folder(variable: str, default: str) -> Path:
 
 
 def user_dir() -> Path:
-    """The person's private repo: user/ unless MORROW_USER_DIR says otherwise."""
+    """The person's private repo: user/ unless IDRJO_USER_DIR says otherwise."""
     return _folder(USER_DIR_ENV, DEFAULT_USER_DIR)
 
 
 def database_dir() -> Path:
-    """The shared Morrow-database clone: database/ unless MORROW_DATABASE_DIR says otherwise."""
+    """The shared Idrjo-database clone: database/ unless IDRJO_DATABASE_DIR says otherwise."""
     return _folder(DATABASE_DIR_ENV, DEFAULT_DATABASE_DIR)
 
 
@@ -137,7 +143,7 @@ def mac_protected(path: Path) -> bool:
 
 def private_support_dir(root: Path = ROOT) -> Path:
     key = hashlib.sha256(str(root.resolve()).encode()).hexdigest()[:16]
-    return Path.home() / "Library" / "Application Support" / "Morrow" / key
+    return Path.home() / "Library" / "Application Support" / "Idrjo" / key
 
 
 def private_browser_home(root: Path = ROOT) -> Path:
@@ -145,7 +151,7 @@ def private_browser_home(root: Path = ROOT) -> Path:
 
 
 def readable_upload(path: Path, root: Path = ROOT) -> Path:
-    """A copy of a file a Chrome started by Morrow can read; the file itself when it already can.
+    """A copy of a file a Chrome started by Idrjo can read; the file itself when it already can.
 
     macOS lets that Chrome see a file in a protected folder's name and size but not its bytes.
     The resume looked attached and the employer's own upload then failed with
@@ -202,5 +208,5 @@ def browser_home(root: Path = ROOT) -> Path:
     folder.parent.mkdir(parents=True, exist_ok=True)
     folder.symlink_to(target)
     logger.info("Browser sessions are kept in %s; %s links to it, because macOS would stop a Chrome started by "
-                "Morrow from opening a profile there.", target, folder)
+                "Idrjo from opening a profile there.", target, folder)
     return folder

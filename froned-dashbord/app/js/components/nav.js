@@ -58,7 +58,7 @@ export function renderNav() {
   const focusedKey=focused?.dataset.navKey,focusedPosition=focused?.dataset.navPosition;
   const sections=h('div',{class:'sidebar-scroll',tabIndex:0,'aria-label':'Navigation sections'},...groups.map(([title,keys],index)=>h('div',{class:'nav-group',role:'group','aria-labelledby':`sidebar-group-${index}`},h('p',{class:'nav-group-label',id:`sidebar-group-${index}`,text:title}),...keys.map(key=>navLink(key)))));
   root.replaceChildren(
-    h('a',{class:'sidebar-brand',href:'#/overview',title:'Morrow home','aria-label':'Morrow home'},brandMark('brand-mark sidebar-brand-mark'),h('strong',{class:'brand-wordmark',text:'morrow'})),
+    h('a',{class:'sidebar-brand',href:'#/overview',title:'Idrjo home','aria-label':'Idrjo home'},brandMark('brand-mark sidebar-brand-mark'),h('strong',{class:'brand-wordmark',text:'idrjo'})),
     sections,
     h('div',{class:'workspace-profile'},avatar(workspaceAvatar(),'profile-avatar'),h('div',{},h('strong',{text:S.status?.name || S.user?.name || 'Your workspace'}),h('span',{text:S.accountMode==='local'?'Personal workspace':S.user?.role==='admin'?'Administrator':S.user?`${S.user.plan_name} plan`:'Personal workspace'}))),
     h('div',{class:'sidebar-foot'},h('span',{class:`status-pin ${S.online ? 'connected' : ''}`}),h('span',{text:S.online?'Connected · private workspace':'Reconnecting to workspace…'})),

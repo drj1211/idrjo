@@ -298,7 +298,9 @@ def sign_in(driver: Any, settings: Settings, profile: Profile, dry_run: bool) ->
     """Get past the account wall on the current page; (signed in, how or why not)."""
     host = _host(driver)
     start = ext._current_url(driver)
-    if settings.google_email and _google_button_shown(driver):
+    from common import safe_mode
+    # Safe mode never signs in to Google in the bot's browser: the site gets an email account instead.
+    if settings.google_email and not safe_mode.enabled(settings) and _google_button_shown(driver):
         ok, how = ext.google_sign_in(driver, settings, GOOGLE_HUMAN_WAIT_S)
         if ok:
             record_account(settings, host, settings.google_email, "signed in with Google")
@@ -452,6 +454,9 @@ def google_refused_today(settings: Settings) -> bool:
 
 def google_login(driver: Any, settings: Settings, timeout_s: float) -> Tuple[bool, str]:
     """Sign the bot's browser in to GOOGLE_EMAIL; a passkey, phone prompt or code waits for a person."""
+    from common import safe_mode
+    if safe_mode.refuse_google(settings, "the Google sign-in", logger):
+        return False, "safe mode: Idrjo never signs in to Google in its own browser"
     if not settings.google_email and not settings.session_only:
         return False, "GOOGLE_EMAIL is not set"
     if not ext.safe_get(driver, GOOGLE_HOME):

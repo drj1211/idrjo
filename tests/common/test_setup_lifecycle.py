@@ -10,7 +10,7 @@ from dotenv import dotenv_values
 from common import ai_cli
 
 ROOT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('morrow_setup_defaults', ROOT / 'scripts/setup_defaults.py')
+spec = importlib.util.spec_from_file_location('idrjo_setup_defaults', ROOT / 'scripts/setup_defaults.py')
 defaults = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(defaults)
 

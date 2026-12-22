@@ -197,15 +197,15 @@ def classify_apply_button(driver: WebDriver) -> Tuple[Optional[WebElement], str]
 # whatever went wrong, while its own apply call says exactly what it refused:
 # 403 {"message": "Daily quota of jobs exceeded", ... "customErrorCode": 403009}.
 _WATCH_APPLY_SCRIPT = r"""
-if (!window.__morrowApplyWatch) {
-  window.__morrowApplyWatch = true;
-  window.__morrowApply = null;
+if (!window.__idrjoApplyWatch) {
+  window.__idrjoApplyWatch = true;
+  window.__idrjoApply = null;
   const mine = (url) => /apply-workflow|\/v1\/apply/.test(String(url || ''));
   const keep = (url, status, body) => {
     if (!mine(url)) return;
     let message = '';
     try { const data = JSON.parse(body); message = data.message || ((data.validationErrors || [{}])[0] || {}).message || ''; } catch (e) {}
-    window.__morrowApply = {status: status, message: message, body: String(body || '').slice(0, 300)};
+    window.__idrjoApply = {status: status, message: message, body: String(body || '').slice(0, 300)};
   };
   const fetched = window.fetch;
   window.fetch = function (...args) {
@@ -241,7 +241,7 @@ def _watch_apply_calls(driver: WebDriver) -> None:
 def _server_refusal(driver: WebDriver) -> Tuple[str, str]:
     """(status, Naukri's own words) for a refused apply call; ("", "") while none has failed."""
     try:
-        recorded = driver.execute_script("return window.__morrowApply")
+        recorded = driver.execute_script("return window.__idrjoApply")
     except WebDriverException:
         return "", ""
     if not isinstance(recorded, dict) or not recorded.get("status"):
@@ -264,7 +264,7 @@ def _server_accepted(driver: WebDriver) -> bool:
     opens, so an application that then stops at a question has still spent a slot.
     """
     try:
-        recorded = driver.execute_script("return window.__morrowApply")
+        recorded = driver.execute_script("return window.__idrjoApply")
     except WebDriverException:
         return False
     if not isinstance(recorded, dict) or not recorded.get("status"):

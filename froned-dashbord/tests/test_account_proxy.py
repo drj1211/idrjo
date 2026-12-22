@@ -51,7 +51,7 @@ class AccountHandler(BaseHTTPRequestHandler):
             }
         )
         path = urlsplit(self.path).path
-        cookie = SimpleCookie(self.headers.get("Cookie", "")).get("morrow_session")
+        cookie = SimpleCookie(self.headers.get("Cookie", "")).get("idrjo_session")
         token = cookie.value if cookie else ""
         user = self.server.users.get(token)
         if path == "/api/v1/auth/google":
@@ -73,9 +73,9 @@ class AccountHandler(BaseHTTPRequestHandler):
                 [
                     (
                         "Set-Cookie",
-                        "morrow_session=synthetic; HttpOnly; SameSite=Lax; Path=/",
+                        "idrjo_session=synthetic; HttpOnly; SameSite=Lax; Path=/",
                     ),
-                    ("Set-Cookie", "morrow_csrf=synthetic-csrf; SameSite=Lax; Path=/"),
+                    ("Set-Cookie", "idrjo_csrf=synthetic-csrf; SameSite=Lax; Path=/"),
                     ("Cache-Control", "no-store"),
                 ],
             )
@@ -129,7 +129,7 @@ def account_dashboard(monkeypatch, tmp_path):
     monkeypatch.setattr(dashboard.state, "APPLY", tmp_path)
     monkeypatch.setattr(dashboard.state, "REPORTS", tmp_path / "reports")
     monkeypatch.setattr(dashboard.state, "COURSE", tmp_path / "course")
-    monkeypatch.setenv("MORROW_WORKSPACE_OWNER_EMAIL", "owner@example.test")
+    monkeypatch.setenv("IDRJO_WORKSPACE_OWNER_EMAIL", "owner@example.test")
     backend = ThreadingHTTPServer(("127.0.0.1", 0), AccountHandler)
     backend.received, backend.oauth_followed = [], 0
     backend.origin = f"http://127.0.0.1:{backend.server_port}"
@@ -209,7 +209,7 @@ def account_dashboard(monkeypatch, tmp_path):
 def request(fixture, path, *, method="GET", token=None, body=None, headers=None):
     supplied = dict(headers or {})
     if token:
-        supplied["Cookie"] = "morrow_session=" + token
+        supplied["Cookie"] = "idrjo_session=" + token
     if isinstance(body, dict):
         body = json.dumps(body).encode()
         supplied.setdefault("Content-Type", "application/json")
@@ -297,10 +297,10 @@ def test_proxy_preserves_method_cookie_csrf_status_and_both_session_cookies(
         value for name, value in response_headers if name.lower() == "set-cookie"
     ]
     assert len(cookies) == 2
-    assert any("morrow_session=" in value and "HttpOnly" in value for value in cookies)
-    assert any("morrow_csrf=" in value for value in cookies)
+    assert any("idrjo_session=" in value and "HttpOnly" in value for value in cookies)
+    assert any("idrjo_csrf=" in value for value in cookies)
     captured = account_dashboard.backend.received[-1]
-    assert captured["headers"]["Cookie"] == "morrow_session=alice"
+    assert captured["headers"]["Cookie"] == "idrjo_session=alice"
     for key, value in headers.items():
         assert captured["headers"][key] == value
     assert captured["path"] == "/api/v1/echo?value=one"
@@ -573,7 +573,7 @@ def test_owner_imported_reading_uses_private_account_storage(
         assert write["method"] == "PUT" and write["path"].startswith(
             "/api/v1/records/learning/"
         )
-        assert write["headers"]["Cookie"] == "morrow_session=owner"
+        assert write["headers"]["Cookie"] == "idrjo_session=owner"
         assert json.loads(write["body"])["data"]["done"] is done
     # Another admin has no access to this owner's private artifact.
     assert (
@@ -681,7 +681,7 @@ def test_browser_input_requires_workspace_owner_and_current_csrf(account_dashboa
     payload = dict(id='owned-run', browser='registered-browser', tab='owned-tab', frame_id='opaque-frame',
                    viewport={'width': 800, 'height': 600}, action='click', x=50, y=60)
     def headers(token, csrf='synthetic-csrf'):
-        return {'Cookie': f'morrow_session={token}; morrow_csrf=synthetic-csrf', 'X-CSRF-Token': csrf}
+        return {'Cookie': f'idrjo_session={token}; idrjo_csrf=synthetic-csrf', 'X-CSRF-Token': csrf}
     for token in ('', 'alice', 'bob', 'admin'):
         code, _, _ = request(account_dashboard, '/api/run/browser/input', method='POST', body=payload, headers=headers(token))
         assert code in (401, 403)
@@ -711,7 +711,7 @@ def test_agent_answer_sheet_is_owner_only_and_separate_from_private_account_file
     assert code == 200 and 'Owner automation answer' not in private['text']
     payload = {'text': body['text'] + '# Reviewed\n', 'revision': body['revision']}
     assert request(account_dashboard, '/api/run/answers', method='POST', token='owner', body=payload)[0] == 403
-    headers = {'Cookie': 'morrow_session=owner; morrow_csrf=synthetic-csrf', 'X-CSRF-Token': 'synthetic-csrf'}
+    headers = {'Cookie': 'idrjo_session=owner; idrjo_csrf=synthetic-csrf', 'X-CSRF-Token': 'synthetic-csrf'}
     assert request(account_dashboard, '/api/run/answers', method='POST', body=payload, headers=headers)[0] == 200
     assert sheet.read_text().endswith('# Reviewed\n')
 

@@ -23,7 +23,7 @@ beforeEach(() => {
     location: { origin: 'http://127.0.0.1:8100' }, __orbitInitialRequests: new Map(),
   });
   globalThis.window = browser;
-  globalThis.document = { cookie: 'morrow_csrf=synthetic-csrf' };
+  globalThis.document = { cookie: 'idrjo_csrf=synthetic-csrf' };
   invalidateAccountRequests();
 });
 afterEach(() => invalidateAccountRequests());

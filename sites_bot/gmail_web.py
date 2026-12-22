@@ -47,8 +47,11 @@ def signed_in(driver: Any) -> bool:
 
 def read_recent(driver: Any, days: int = 21, limit: int = 60) -> List[Any]:
     """Inbox mail from the last `days` days, newest first, as replies.Mail; [] when Gmail is not signed in."""
+    from common import safe_mode
     from .replies import Mail
 
+    if safe_mode.gmail_web_off(None, "reading Gmail in the bot's browser", logger):
+        return []
     query = "in:inbox newer_than:%dd -category:promotions -category:social -category:forums" % days
     mails = []  # type: List[Any]
     try:
@@ -77,6 +80,9 @@ def read_recent(driver: Any, days: int = 21, limit: int = 60) -> List[Any]:
 
 def save_draft(driver: Any, to: str, subject: str, body: str, attachment: Optional[Path] = None) -> str:
     """Leave one draft in Gmail's Drafts; '' when saved, else what went wrong. Never sends."""
+    from common import safe_mode
+    if safe_mode.enabled():
+        return "safe mode keeps Gmail out of the bot's browser (set GMAIL_APP_PASSWORD to draft over IMAP)"
     try:
         start = driver.current_window_handle
         keep = list(driver.window_handles)

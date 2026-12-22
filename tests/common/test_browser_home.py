@@ -29,7 +29,7 @@ def test_sessions_under_the_desktop_move_to_the_library_and_a_link_stays_behind(
     assert folder == root / "user" / "browser" and folder.is_symlink()
     target = paths.private_browser_home(root)
     assert folder.resolve() == target.resolve()
-    assert target.is_relative_to(mac_home / "Library" / "Application Support" / "Morrow")
+    assert target.is_relative_to(mac_home / "Library" / "Application Support" / "Idrjo")
     assert (folder / "naukri" / "chrome" / "Cookies").read_text() == "session"
     assert not paths.mac_protected(folder)
 
@@ -79,7 +79,7 @@ def test_a_stale_lock_from_a_dead_browser_does_not_block_the_move(mac_home):
 
 
 def test_an_absolute_user_dir_is_honoured(mac_home, monkeypatch):
-    user = mac_home / "Downloads" / "morrow-user"
+    user = mac_home / "Downloads" / "idrjo-user"
     (user / "browser").mkdir(parents=True)
     monkeypatch.setenv(paths.USER_DIR_ENV, str(user))
     folder = paths.browser_home(mac_home / "src" / "apply")

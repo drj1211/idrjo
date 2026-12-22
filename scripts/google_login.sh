@@ -7,6 +7,12 @@
 # uses; without them the bot could not read the cookies saved here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+. scripts/safe_mode.sh
+if safe_mode_on .env; then
+  echo "Safe mode is on: Idrjo never signs in to Google in its own browser. Gmail is read with an" >&2
+  echo "app password (COMPANY_SITE_EMAIL and GMAIL_APP_PASSWORD in .env). Set SAFE_MODE=false to allow it." >&2
+  exit 0
+fi
 
 PROFILE_ROOT="$(grep -E '^BROWSER_PROFILE_DIR=' .env 2>/dev/null | tail -1 | cut -d= -f2- || true)"
 PROFILE_ROOT="${PROFILE_ROOT:-user/browser/naukri}"

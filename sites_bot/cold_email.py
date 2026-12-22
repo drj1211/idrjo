@@ -575,7 +575,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         leads = [Lead(args.to.lower(), args.company, args.title, args.url, "given by hand")]
     else:
         leads = leads_from_files(settings) + leads_from_contacts(settings)
-        if args.scan_naukri:
+        from common import safe_mode
+        if args.scan_naukri and not safe_mode.refuse(
+                settings, "scanning Naukri for recruiter addresses", logger, site="naukri"):
             from common import browser, ledger as ledger_module
 
             ledger = ledger_module.open_ledger(settings)

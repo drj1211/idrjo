@@ -36,7 +36,7 @@ function dayWord(day) {
 
 function explain(error, path = "/api/diagnostics") {
   if (error.status === 404) {
-    return `The dashboard server is running older code and has no ${path} yet. Restart the dashboard (scripts/morrow) and reload this page.`;
+    return `The dashboard server is running older code and has no ${path} yet. Restart the dashboard (scripts/idrjo) and reload this page.`;
   }
   return error.message;
 }
@@ -348,7 +348,7 @@ function fixesSection(data, day, today) {
   const runButton = quickButton("pipeline", "Fix it now", { group: "autofix", redo: true, date: day === today ? "" : day }, {
     tone: "primary",
     confirm: { title: "Apply the audit's fixes?", ok: "Fix it", tone: "primary",
-      body: "Settings in .env and the saved location answers are corrected by Morrow itself. The code changes are handed to a coding CLI on this machine: opencode, else Claude Code, else Kiro. Nothing is committed; if the tests get worse or a forbidden file is touched, the code changes are reverted." } });
+      body: "Settings in .env and the saved location answers are corrected by Idrjo itself. The code changes are handed to a coding CLI on this machine: opencode, else Claude Code, else Kiro. Nothing is committed; if the tests get worse or a forbidden file is touched, the code changes are reverted." } });
   if (!fix.generated_at) {
     return panel("Fixes applied", { sub: "Nothing has been applied for this audit yet." },
       h("p", { class: "muted", text: "Fix it now reads this audit, changes the settings and saved answers it names, and hands the code tasks to a local coding CLI. Every step is written down below, researched → verified → checked → executed." }),

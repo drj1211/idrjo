@@ -457,6 +457,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Exception as exc:
         logger.error("Could not load settings or profile: %s", exc)
         return EXIT_CONFIG
+    from common import safe_mode
+    if safe_mode.refuse(settings, "reading the %s inbox" % args.board.capitalize(), logger, site=args.board):
+        return EXIT_OK
     keep_log(settings, "inbox-%s" % args.board)
     browser_agent.reset()
     limit = args.limit if args.limit is not None else settings.leads_limit

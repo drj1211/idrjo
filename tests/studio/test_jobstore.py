@@ -143,7 +143,7 @@ def test_a_live_process_is_recognised_without_being_disturbed(store):
 
 @pytest.mark.skipif(not API.exists(), reason="the studio api is not checked out")
 def test_a_second_dashboard_picks_up_the_job_the_first_one_started(tmp_path, monkeypatch):
-    monkeypatch.setenv("MORROW_STUDIO_JOBS", str(tmp_path / "jobs"))
+    monkeypatch.setenv("IDRJO_STUDIO_JOBS", str(tmp_path / "jobs"))
     first = _module(API, "studio_api_first")
     assert first.jobstore.HOME == tmp_path / "jobs", "the test must not touch the real job folder"
     job = first._start_job("probe", "sleeper", "", kind="skills",

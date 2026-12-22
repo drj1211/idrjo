@@ -140,6 +140,6 @@ never a reference to the plan ("job profile as planned", "the planned descriptio
 "entered word for word"), never a field label the page does not print, and nothing the page never
 displays at all — a detail the board has no field for, or a value only its edit form holds. Quote a
 long text from its start; the first fifteen words of it are proof enough. Separate the items of a
-list with commas ("EvalAgentFlow, Morrow, RideMate"), because a board prints each with its own
+list with commas ("EvalAgentFlow, Idrjo, RideMate"), because a board prints each with its own
 description between them and a run of bare names is on no page. Anything you set or saw
 that the page does not show goes in `note`, which is never searched for on the page.

@@ -379,7 +379,7 @@ def test_automatic_settings_read_has_no_side_effects_and_invalid_settings_fail_c
 
 
 def test_stopped_worker_reconciles_immediately_and_stays_paused_next_day(workspace, monkeypatch):
-    monkeypatch.setenv('MORROW_RUN_ID', 'owned-run')
+    monkeypatch.setenv('IDRJO_RUN_ID', 'owned-run')
     first = practice.generate(workspace, COURSE, 'daily', today=DAY, ask=response)
     practice._transact(workspace, lambda data: data['jobs']['daily'].update(status='running'))
     practice.reconcile_jobs(workspace, {'runs': [{'id': 'owned-run', 'action': 'learning-practice',
@@ -406,7 +406,7 @@ def test_preclaim_worker_failure_is_remembered_but_unrelated_failures_are_ignore
 
 
 def test_restart_reconciles_a_dead_owned_worker_without_signalling_it(workspace, monkeypatch):
-    monkeypatch.setenv('MORROW_RUN_ID', 'old-server-run')
+    monkeypatch.setenv('IDRJO_RUN_ID', 'old-server-run')
     practice.generate(workspace, COURSE, 'daily', today=DAY, ask=response)
     practice._transact(workspace, lambda data: data['jobs']['daily'].update(status='running'))
     calls = []
@@ -436,13 +436,13 @@ def test_runner_cli_proxy_keeps_children_in_owned_group_and_restores_normal_call
     calls = []
     fake = SimpleNamespace(Popen=lambda *args, **kwargs: calls.append(kwargs))
     monkeypatch.setattr(practice.ai_cli, 'subprocess', fake)
-    monkeypatch.setenv('MORROW_RUN_ID', 'owned-run')
+    monkeypatch.setenv('IDRJO_RUN_ID', 'owned-run')
     monkeypatch.setattr(practice.os, 'getpgrp', os.getpid)
     with practice._runner_cli_group():
         practice.ai_cli.subprocess.Popen(['test'], start_new_session=True, text=True)
     assert calls == [{'start_new_session': False, 'text': True}]
     assert practice.ai_cli.subprocess is fake
-    monkeypatch.delenv('MORROW_RUN_ID')
+    monkeypatch.delenv('IDRJO_RUN_ID')
     with practice._runner_cli_group():
         assert practice.ai_cli.subprocess is fake
     assert original is not fake
@@ -474,7 +474,7 @@ def test_runner_proxy_preserves_ai_timeout_cleanup_and_explicit_retry(workspace,
     monkeypatch.setattr(practice.ai_cli, 'subprocess', fake)
     monkeypatch.setattr(practice.ai_cli, 'ask', REAL_ASK)
     monkeypatch.setattr(practice.ai_cli, 'chosen_cli', lambda wanted=None: 'claude')
-    monkeypatch.setenv('MORROW_RUN_ID', 'owned-run')
+    monkeypatch.setenv('IDRJO_RUN_ID', 'owned-run')
     monkeypatch.setattr(practice.os, 'getpgrp', os.getpid)
     def no_child_group(pid, sig):
         raise ProcessLookupError

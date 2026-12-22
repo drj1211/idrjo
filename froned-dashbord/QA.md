@@ -1,4 +1,4 @@
-# Morrow UX verification — October 23, 2026
+# Idrjo UX verification — October 23, 2026
 
 Local production dashboard: http://127.0.0.1:8100. This report supersedes the earlier Orbit scores and screen counts.
 
@@ -13,7 +13,7 @@ checks verified output isolation and forwarding private save events without addi
 them to ordinary logs. No external model or live application was invoked by these tests.
 
 After explicit user approval, the two active agents were stopped through graceful
-dashboard shutdown. Their process IDs and the old service exited. Morrow restarted
+dashboard shutdown. Their process IDs and the old service exited. Idrjo restarted
 with current backend sources, returned HTTP 200, and the answer-sheet endpoint
 returned HTTP 401 to an anonymous request. The agents were not restarted.
 
@@ -218,7 +218,7 @@ page itself was not inspected through the unavailable browser connector.
 
 ## Scope
 
-Morrow retains the approved charcoal/lavender direction, dimensional crew and glass shell. The latest Research Studio separates Today, Learning, Resume lab, Library and Progress. Today exposes the selected date’s README, Papers, Tech radar and Company radar, with real heading previews and direct fetch/refresh controls. Learning contains the next unfinished day, saved weekly plans, daily goal and system-design material. Resume lab has its own index and all numbered topics. Readers use the available width and preserve their return URL.
+Idrjo retains the approved charcoal/lavender direction, dimensional crew and glass shell. The latest Research Studio separates Today, Learning, Resume lab, Library and Progress. Today exposes the selected date’s README, Papers, Tech radar and Company radar, with real heading previews and direct fetch/refresh controls. Learning contains the next unfinished day, saved weekly plans, daily goal and system-design material. Resume lab has its own index and all numbered topics. Readers use the available width and preserve their return URL.
 
 Earlier refinements in this delivery include URL pagination, inline resume PDF preview, 32 selectable workspace avatars, a folded-M logo, local Space Grotesk headings, structured profile editing, grouped preferences, a centered loader and an independently scrolling sidebar. React owns lazy route boundaries and Suspense; TanStack Query caches and deduplicates read requests.
 
@@ -410,7 +410,7 @@ and Progress.
 - Local preview on port 8116 exposes the new endpoints. Its practice API reports an
   available CLI and automatic preparation disabled until enabled by the user.
 
-Automatic preparation is opt-in, checks once per minute while Morrow runs, and
+Automatic preparation is opt-in, checks once per minute while Idrjo runs, and
 catches up after restart. Unfinished daily papers and answers carry forward. Failed
 or stopped generation preserves partial results and pauses retries until requested.
 Weekly papers use completed saved sources in a fixed seven-day review window.
@@ -510,11 +510,11 @@ verified code scores while retaining self-review for written answers.
 - The mascot uses a 43.7kB transparent WebP plus a 7kB PNG favicon. Alpha and small-size legibility were verified. The 1.27MB original is retained as source and is not used by production markup.
 - QA blocked persistent API writes or used synthetic responses. No account, application, bot run or learning completion was changed. The full browser suite was not rerun.
 
-## Morrow sunrise coin — October 26, 2026
+## Idrjo sunrise coin — October 26, 2026
 
-- Replaced the rejected MRW tile with the single-letter sunrise coin (`app/assets/morrow-mark.svg`) everywhere the brand is referenced (sidebar, sign-in, 404, loaders, favicon). `scripts/build-monogram.py` was removed with the font-outline approach. Production build passes and both HTML entry points resolve the same hashed SVG URL.
+- Replaced the rejected MRW tile with the single-letter sunrise coin (`app/assets/idrjo-mark.svg`) everywhere the brand is referenced (sidebar, sign-in, 404, loaders, favicon). `scripts/build-monogram.py` was removed with the font-outline approach. Production build passes and both HTML entry points resolve the same hashed SVG URL.
 - The Learning sidebar disclosure uses a CSS-drawn chevron so the shell stays icon-free. `tests/studio-shell.spec.js` + `tests/breadcrumbs.spec.js` rerun against the rebuilt dist: 12 passed (375/768/1280/1440 fit with axe).
-- `scripts/render-brand.mjs` rasterized the 64px favicon; sampling confirmed transparent corners, the coin gradient (peach top, terracotta bottom), gold pixels at the sun and ivory pixels along the stems and valley. The live sidebar renders the hashed SVG at 48×48 with the wordmark 10px to its right. Captures: `artifacts/brand/morrow-mark-sizes.png`, `sidebar-desktop.png`, `sidebar-nav.png`, `not-found.png`, `login-phone.png`. No persistent API writes were made.
+- `scripts/render-brand.mjs` rasterized the 64px favicon; sampling confirmed transparent corners, the coin gradient (peach top, terracotta bottom), gold pixels at the sun and ivory pixels along the stems and valley. The live sidebar renders the hashed SVG at 48×48 with the wordmark 10px to its right. Captures: `artifacts/brand/idrjo-mark-sizes.png`, `sidebar-desktop.png`, `sidebar-nav.png`, `not-found.png`, `login-phone.png`. No persistent API writes were made.
 
 ## Completion marks and alert toasts — October 27, 2026
 

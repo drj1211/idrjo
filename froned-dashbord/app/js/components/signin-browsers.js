@@ -1,6 +1,7 @@
 /** Manual sign-in browser controls in Activity, separate from agent browser counts. */
 import {h} from '../dom.js';
 import {api, accountRequestSignal} from '../api.js';
+import {SAFE_MODE_REASON, connectionBlocked} from '../safe-mode.js';
 
 const SCOPES = new Set(['main', 'lane:hirist', 'lane:instahyre', 'lane:cutshort', 'lane:wellfound']);
 const PROVIDERS = {naukri: 'Naukri', linkedin: 'LinkedIn', hirist: 'Hirist', instahyre: 'Instahyre', cutshort: 'Cutshort', wellfound: 'Wellfound', google: 'Google / Gmail'};
@@ -109,6 +110,7 @@ async function act(id, operation) {
   if (!token || !current(token) || !group || token.mutation || failures.has(group.scope)) return;
   const row = group.rows.find(item => item.id === selections.get(id));
   if (!row || group.rows.some(item => item.pending || TRANSITIONAL.has(item.state) || item.profile_busy) || !row[operation === 'check' ? 'can_check' : 'can_close']) return;
+  if (connectionBlocked(row, operation)) return;
   cancelRead(token); actionErrors.delete(id); notice = ''; noticeError = false; closing = null; checking = null;
   token.mutation = {id, operation}; render();
   try {
@@ -159,7 +161,8 @@ function cardFor(view, group) {
   card.select.setAttribute('aria-label', `Account to check in ${group.label}`);
   setText(card.detail, (STATES[row.state] || 'Check needed') + ' · ' + (row.message || 'Finish signing in in the automation browser, then check here.'));
   setText(card.account, row.expected_account ? 'Expected account: ' + row.expected_account : 'Uses the sign-in saved in this browser.');
-  card.check.disabled = busy || !row.can_check;
+  card.check.disabled = busy || !row.can_check || connectionBlocked(row, 'check');
+  card.check.title = connectionBlocked(row, 'check') ? SAFE_MODE_REASON : '';
   card.close.disabled = busy || !row.can_close;
   card.check.setAttribute('aria-label', `Check sign-in in ${group.label}`);
   card.close.setAttribute('aria-label', `Close browser in ${group.label}`);

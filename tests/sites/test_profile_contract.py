@@ -83,11 +83,11 @@ def test_facts_are_checked_with_their_own_labels_and_units(field, target, page, 
 def test_facts_override_a_wrong_keep_plan_and_omitted_projects_are_restored():
     profile = Profile(current_ctc_lpa=16, current_location='Indore, India', total_experience_years=2.9)
     edits = [dict(name='Current salary', target='1.6 LPA', action='keep', current='1.6 LPA')]
-    plan = ProfilePlan(projects=[dict(name='Morrow', description='A project description')])
+    plan = ProfilePlan(projects=[dict(name='Idrjo', description='A project description')])
     result = contract.reconcile(edits, profile, 'naukri', plan)
     salary = next(e for e in result if e['name'] == 'Current salary')
     assert salary['target'] == '16 LPA' and salary['action'] == 'update'
-    assert any(e['name'] == 'Project: Morrow' for e in result)
+    assert any(e['name'] == 'Project: Idrjo' for e in result)
     assert any(e['name'] == 'Notice period' and e['action'] == 'skip' for e in result)
 
 
@@ -105,12 +105,12 @@ def test_decimal_experience_has_unambiguous_month_selectors():
 
 def test_matching_project_description_cannot_omit_supplied_dates():
     profile = Profile(extra_facts={'projects_detail': [
-        dict(name='Morrow', start='2026-08', end='2026-10', status='Completed')]})
-    edits = contract.reconcile([dict(name='Project: Morrow', action='keep', current='Existing description', target='')],
+        dict(name='Idrjo', start='2026-08', end='2026-10', status='Completed')]})
+    edits = contract.reconcile([dict(name='Project: Idrjo', action='keep', current='Existing description', target='')],
                                profile, 'linkedin', None)
-    dates = next(edit for edit in edits if edit['name'] == 'Project dates: Morrow')
+    dates = next(edit for edit in edits if edit['name'] == 'Project dates: Idrjo')
     assert dates['target'] == 'Aug 2026 - Oct 2026'
-    assert dates['project_dates'] == dict(name='Morrow', start='2026-08', end='2026-10')
+    assert dates['project_dates'] == dict(name='Idrjo', start='2026-08', end='2026-10')
     result = agent.ProfileCheck(False, '')
     agent.add_planned(result, [dates], '')
     assert result.sections[0].project_dates == dates['project_dates']
@@ -118,17 +118,17 @@ def test_matching_project_description_cannot_omit_supplied_dates():
 
 
 @pytest.mark.parametrize('body,expected', [
-    ('Morrow Aug 2026 - Oct 2026 A description', True),
-    ('Morrow August 2026 – October 2026 A description', True),
-    ('Morrow Aug 2026 - Present A description', False),
-    ('Morrow Sep 2026 - Oct 2026 A description', False),
-    ('Morrow Description says Aug 2026 - Oct 2026', False),
+    ('Idrjo Aug 2026 - Oct 2026 A description', True),
+    ('Idrjo August 2026 – October 2026 A description', True),
+    ('Idrjo Aug 2026 - Present A description', False),
+    ('Idrjo Sep 2026 - Oct 2026 A description', False),
+    ('Idrjo Description says Aug 2026 - Oct 2026', False),
     ('Another project Aug 2026 - Oct 2026', None),
-    ('Morrow Description https://www.linkedin.com/in/me/details/projects/edit/forms/2/ Another project Aug 2026 - Oct 2026', False),
+    ('Idrjo Description https://www.linkedin.com/in/me/details/projects/edit/forms/2/ Another project Aug 2026 - Oct 2026', False),
 ])
 def test_project_dates_require_the_correct_entry_and_date_fields(body, expected):
-    dates = dict(name='Morrow', start='2026-08', end='2026-10')
-    section = agent.Section('Project dates: Morrow', 'updated', project_dates=dates,
+    dates = dict(name='Idrjo', start='2026-08', end='2026-10')
+    section = agent.Section('Project dates: Idrjo', 'updated', project_dates=dates,
                             target='Aug 2026 - Oct 2026')
     page = 'https://www.linkedin.com/in/me/details/projects/edit/forms/1/ ' + body
     assert agent.confirm(section, page)[0] is expected
@@ -142,7 +142,7 @@ def test_invalid_project_timeline_is_never_sent_to_an_editor():
 
 
 def test_optional_missing_project_dates_do_not_get_invented():
-    profile = Profile(extra_facts={'projects_detail': [dict(name='Morrow', start='2026-08')]})
+    profile = Profile(extra_facts={'projects_detail': [dict(name='Idrjo', start='2026-08')]})
     assert contract.project_date_edits(profile, 'linkedin') == []
     assert contract.project_date_edits(profile, 'instahyre') == []
 
@@ -171,14 +171,14 @@ def test_duplicate_warning_blocks_even_with_every_value_present():
 
 
 def test_retries_have_stable_operation_ids_but_new_targets_do_not():
-    edit = dict(name='Project: Morrow', target='Description')
+    edit = dict(name='Project: Idrjo', target='Description')
     assert contract.operation_id('linkedin', edit) == contract.operation_id('linkedin', dict(edit))
     assert contract.operation_id('linkedin', edit) != contract.operation_id('linkedin', dict(edit, target='Changed'))
 
 
 def test_a_duplicate_audit_with_no_duplicates_is_not_a_warning():
     assert contract.report_issues({'sections': [dict(name='Projects', note='No duplicate entries found.')]}) == []
-    assert contract.report_issues({'sections': [dict(name='Projects', note='Morrow (two entries)')]})
+    assert contract.report_issues({'sections': [dict(name='Projects', note='Idrjo (two entries)')]})
 
 
 def test_a_company_alias_does_not_create_an_extra_employment_task():

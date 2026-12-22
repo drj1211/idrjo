@@ -57,6 +57,11 @@ MAX_TASKS = 12
 ALLOWED_ROOTS = ("common/", "naukri_bot/", "hirist_bot/", "instahyre_bot/", "wellfound_bot/", "cutshort_bot/",
                  "sites_bot/", "startup_bot/", "linkedin_bot/", "pipeline/", "diagnose/", "web/", "tests/", "scripts/",
                  "GUIDE.md", "README.md", "QUARRY.md", "docs/", ".env.example", ".claude/")
+#: Safe mode keeps the person's accounts safe and only they turn it off (SAFE_MODE in .env): the CLI may not
+#: change these files at all, nor drop or alter any line elsewhere that mentions safe mode.
+SAFE_MODE_FILES = ("common/safe_mode.py", "scripts/safe_mode.sh", "tests/common/test_safe_mode.py",
+                   "tests/common/test_safe_mode_gates.py")
+_SAFE_MODE_WORDS = re.compile(r"safe_mode|SAFE_MODE|safe mode|Safe mode")
 #: Environment variables that point the CLIs at a proxy; a stale one makes them hang, so the report names them.
 PROXY_VARIABLES = ("ANTHROPIC_BASE_URL", "CLAUDE_PROXY_PORT", "HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY")
 
@@ -442,13 +447,15 @@ def code_tasks(causes: Sequence[Dict[str, Any]], plan: Optional[Dict[str, Any]] 
 
 def build_prompt(repo: Path, day: str, tasks: Sequence[Dict[str, str]]) -> str:
     lines = [
-        "You are working in the Morrow job-application repository at %s (Python 3.12, virtualenv at venv/, tests run with" % repo,
+        "You are working in the Idrjo job-application repository at %s (Python 3.12, virtualenv at venv/, tests run with" % repo,
         "`venv/bin/python -m pytest -q tests`). A funnel audit, user/reports/%s/diagnostics.md, found why the applications" % day,
         "get no replies. Make the code changes below: the smallest correct change for each, in the style of the surrounding code.",
         "",
         "Rules:",
         "- Edit only files under: %s." % ", ".join(ALLOWED_ROOTS),
         "- Never touch .env, user/, froned-dashbord/, venv/, node_modules/ or .git/. Never delete, skip or weaken a test.",
+        "- Never weaken, bypass or remove safe mode (common/safe_mode.py and every safe_mode check): it keeps the",
+        "  person's LinkedIn, Naukri and job-board accounts safe, and only they turn it off. A change that touches it is undone.",
         "- Add or update a test for every behaviour you change. No new dependencies. Keep type hints; no type-check suppressions.",
         "- Do not commit, do not run the bots, do not open a browser, do not send anything.",
         "- Run `venv/bin/python -m pytest -q tests` before you finish and make it pass (one research-content test may already fail; leave it).",
@@ -466,7 +473,7 @@ def build_prompt(repo: Path, day: str, tasks: Sequence[Dict[str, str]]) -> str:
 def command_for(cli: str, prompt: str, repo: Path) -> List[str]:
     """A non-interactive run that may read and edit files in the repository, and run the tests."""
     if cli == "opencode":
-        return ["opencode", "run", "--dir", str(repo), "--auto", "--title", "Morrow autofix", prompt]
+        return ["opencode", "run", "--dir", str(repo), "--auto", "--title", "Idrjo autofix", prompt]
     if cli == "claude":
         allowed = "Read,Edit,Write,MultiEdit,Grep,Glob,Bash(venv/bin/python:*),Bash(git diff:*),Bash(git status:*)"
         command = ["claude", "-p", prompt, "--permission-mode", "acceptEdits", "--allowedTools", allowed,
@@ -609,6 +616,33 @@ def touched_files(before: Dict[str, str], after: Dict[str, str]) -> List[str]:
     return sorted(path for path in set(before) | set(after) if before.get(path, "") != after.get(path, ""))
 
 
+def safe_mode_lines(repo: Path, paths: Optional[Sequence[str]] = None) -> Dict[str, List[str]]:
+    """path -> its lines that mention safe mode, for the code files the CLI may edit (or just `paths`)."""
+    wanted = paths if paths is not None else [
+        path for path in set(_listed(repo)) | set(_listed(repo, "--others", "--exclude-standard"))
+        if path.startswith(ALLOWED_ROOTS) and path.endswith((".py", ".sh", ".js", ".mjs"))]
+    found: Dict[str, List[str]] = {}
+    for path in wanted:
+        try:
+            text = (repo / path).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        lines = [line.strip() for line in text.splitlines() if _SAFE_MODE_WORDS.search(line)]
+        if lines:
+            found[path] = lines
+    return found
+
+
+def weakened_safe_mode(repo: Path, guard_before: Dict[str, List[str]], paths_touched: Sequence[str]) -> List[str]:
+    """Touched files that are safe mode's own, or that lost or changed a line mentioning safe mode."""
+    bad = [path for path in paths_touched if path in SAFE_MODE_FILES]
+    now = safe_mode_lines(repo, [path for path in paths_touched if path in guard_before])
+    for path in paths_touched:
+        if path in guard_before and path not in bad and any(line not in now.get(path, []) for line in guard_before[path]):
+            bad.append(path)
+    return bad
+
+
 def forbidden(paths_touched: Sequence[str]) -> List[str]:
     return [path for path in paths_touched if not path.startswith(ALLOWED_ROOTS)]
 
@@ -688,6 +722,7 @@ def fix_code(repo: Path, day: str, causes: Sequence[Dict[str, Any]], plan: Optio
                   execute="dry run: would hand %d tasks to %s" % (len(tasks), clis[0]), ok=True)
         return result
     before = tree_state(repo)
+    guard_before = safe_mode_lines(repo)
     dirty_before = dirty_paths(repo)
     sub_before = submodule_state(repo)
     env_file = repo / ".env"
@@ -744,6 +779,9 @@ def fix_code(repo: Path, day: str, causes: Sequence[Dict[str, Any]], plan: Optio
         problems.append("touched forbidden paths: " + ", ".join(bad))
     if gone:
         problems.append("deleted tests: " + ", ".join(gone))
+    weakened = weakened_safe_mode(repo, guard_before, touched)
+    if weakened:
+        problems.append("changed safe mode (only the person turns it off): " + ", ".join(weakened))
     failed_after: Optional[List[str]] = []
     if touched and not problems:
         failed_after, after_tail = run_tests(repo, runner=test_runner)
@@ -872,7 +910,7 @@ def build_markdown(day: str, payload: Dict[str, Any]) -> str:
         if code.get("summary"):
             lines += ["<details><summary>What the CLI said</summary>", "", "```", code["summary"], "```", "", "</details>", ""]
         if code.get("proxies"):
-            lines.append("_Proxy variables were set while the CLIs ran: %s. A stale proxy makes a CLI hang; unset it in the shell that starts Morrow if the CLI timed out._" % ", ".join(code["proxies"]))
+            lines.append("_Proxy variables were set while the CLIs ran: %s. A stale proxy makes a CLI hang; unset it in the shell that starts Idrjo if the CLI timed out._" % ", ".join(code["proxies"]))
             lines.append("")
     lines += ["## How each step was checked", "", "| Step | Researched | Verified | Accuracy check | Executed | Passed |", "|---|---|---|---|---|---|"]
     for step in payload.get("trail") or []:

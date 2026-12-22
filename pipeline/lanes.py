@@ -61,10 +61,10 @@ def prepare(lane: str, base: str) -> Dict[str, str]:
 
     environment = _prepare_browser(lane, base)
     output = Path(os.environ.get("RESUME_OUT_DIR") or Settings().resume_out_dir).expanduser().resolve()
-    library = Path(os.environ.get("MORROW_RESUME_LIBRARY_DIR") or output).expanduser().resolve()
+    library = Path(os.environ.get("IDRJO_RESUME_LIBRARY_DIR") or output).expanduser().resolve()
     environment.update({
         "RESUME_OUT_DIR": str(output / "lanes" / lane),
-        "MORROW_RESUME_LIBRARY_DIR": str(library),
+        "IDRJO_RESUME_LIBRARY_DIR": str(library),
     })
     return environment
 

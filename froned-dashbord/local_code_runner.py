@@ -78,7 +78,7 @@ def _command(backend, workspace, command, *, compile=False):
     if backend == 'linux-bubblewrap':
         args = [shutil.which('bwrap'), '--unshare-all', '--die-with-parent', '--new-session']
         if not compile:
-            args += ['--seccomp', 'MORROW_SECCOMP_FD']
+            args += ['--seccomp', 'IDRJO_SECCOMP_FD']
         for directory in ('/usr', '/bin', '/sbin', '/lib', '/lib64'):
             if Path(directory).exists():
                 args += ['--ro-bind', directory, directory]
@@ -114,7 +114,7 @@ try:
         resource.setrlimit(resource.RLIMIT_AS, (1610612736, 1610612736))
     os.execv(sys.argv[2], sys.argv[2:])
 except (OSError, ValueError) as error:
-    sys.stderr.write('morrow-launcher: ' + str(error) + '\\n')
+    sys.stderr.write('idrjo-launcher: ' + str(error) + '\\n')
     sys.exit(78)
 '''
 
@@ -224,11 +224,11 @@ def _run(command, workspace, stdin='', *, compile=False):
     seccomp = None
     try:
         pass_fds = ()
-        if 'MORROW_SECCOMP_FD' in command:
+        if 'IDRJO_SECCOMP_FD' in command:
             seccomp = tempfile.TemporaryFile()
             seccomp.write(_seccomp_filter())
             seccomp.seek(0)
-            command = [str(seccomp.fileno()) if item == 'MORROW_SECCOMP_FD' else item for item in command]
+            command = [str(seccomp.fileno()) if item == 'IDRJO_SECCOMP_FD' else item for item in command]
             pass_fds = (seccomp.fileno(),)
         isolated_command = [str(Path(sys.executable).resolve()), '-I', '-S', '-B', '-c',
                             _LIMIT_LAUNCHER, '1' if compile else '0', *command]
@@ -296,7 +296,7 @@ def _run(command, workspace, stdin='', *, compile=False):
             stderr = streams['stderr'].decode('utf-8', errors='replace').lstrip()
             # These diagnostics come from the OS sandbox launcher, before the
             # submitted program can start. A broken sandbox is not a failed test.
-            launcher_failure = stderr.startswith(('morrow-launcher:', 'sandbox-exec:', 'bwrap:', 'dyld['))
+            launcher_failure = stderr.startswith(('idrjo-launcher:', 'sandbox-exec:', 'bwrap:', 'dyld['))
             result['status'] = ('unavailable' if launcher_failure else
                 'timeout' if process.returncode == -signal.SIGXCPU else 'runtime_error')
     except (OSError, RuntimeError, subprocess.SubprocessError) as error:
@@ -318,7 +318,7 @@ def _run(command, workspace, stdin='', *, compile=False):
 
 
 def _workspace():
-    return tempfile.TemporaryDirectory(prefix='morrow-code-', dir='/private/tmp' if platform.system() == 'Darwin' else '/tmp')
+    return tempfile.TemporaryDirectory(prefix='idrjo-code-', dir='/private/tmp' if platform.system() == 'Darwin' else '/tmp')
 
 
 @functools.lru_cache(maxsize=1)

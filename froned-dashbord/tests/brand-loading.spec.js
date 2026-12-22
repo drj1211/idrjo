@@ -69,9 +69,9 @@ for (const width of [375, 1280]) {
     coreGate.resolve();
     await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
     await expect(loading).toHaveCount(0);
-    await expect(page.locator('.account-auth-brand a')).toContainText('morrow');
+    await expect(page.locator('.account-auth-brand a')).toContainText('idrjo');
     await expect.poll(() => page.locator('.account-auth-brand img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect(page).toHaveTitle('Sign in · Morrow');
+    await expect(page).toHaveTitle('Sign in · Idrjo');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await capture(page, 'auth', width);
   });
@@ -90,7 +90,7 @@ for (const width of [375, 1280]) {
     moduleGate.resolve();
     await expect(page.locator('.data-file-list .state-empty')).toBeVisible();
     await expect(loading).toHaveCount(0);
-    await expect(page).toHaveTitle('Data hub · Morrow');
+    await expect(page).toHaveTitle('Data hub · Idrjo');
   });
 
   test(`compact account loader remains readable and clears at ${width}px`, async ({ page, fixture }) => {

@@ -1,4 +1,4 @@
-# Morrow artwork
+# Idrjo artwork
 
 ## Original generated crew
 
@@ -63,31 +63,31 @@ Final prompt:
 
 Both generated originals are also encoded at the same 1024×1024 dimensions as AVIF with FFmpeg/SVT-AV1 (CRF34). CSS `image-set` selects AVIF on supporting browsers and retains WebP fallback. `app/assets/orbit-crew.avif` is 61,463 bytes; `app/assets/orbit-world.avif` is 58,376 bytes. Combined image transfer drops from 208,654 to 119,839 bytes without removing graphics or changing layout/materials. Browser screenshots verify the rendered variants.
 
-## Morrow crew extension and identity — October 23, 2026
+## Idrjo crew extension and identity — October 23, 2026
 
 - Mode: built-in imagegen, using the approved original crew atlas as a viewed style reference.
 - Generated original: `/Users/apple/.codex/generated_images/01a16352-8bbc-7342-b7e3-a0c7e0ac8546/exec-0f63b1ce-07ef-405c-a167-58e9186014fd.png`.
-- Production: `app/assets/morrow-crew.webp` and `app/assets/morrow-crew.avif`, 1024×1024; WebP quality84 and AV1 CRF34. CSS selects a supported format and centrally crops each tile to avoid neighboring-cell bleed.
+- Production: `app/assets/idrjo-crew.webp` and `app/assets/idrjo-crew.avif`, 1024×1024; WebP quality84 and AV1 CRF34. CSS selects a supported format and centrally crops each tile to avoid neighboring-cell bleed.
 - Portrait indices32–39: lavender bunny, mint mushroom, peach pilot, pearl professor, slate bear, violet beanie, mint stargazer, cream earmuffs. Combined with existing atlases: **32 selectable portraits**.
 - Symbol indices40–47: folded M sculpture, calendar, filter, PDF document, folder, chart, shield/check, magnifier/document.
-- Primary brand mark: original code-native `app/assets/morrow-mark.svg`; raster M sculpture is supporting artwork. No platform affiliation implied; no trademark clearance claimed for the working name.
+- Primary brand mark: original code-native `app/assets/idrjo-mark.svg`; raster M sculpture is supporting artwork. No platform affiliation implied; no trademark clearance claimed for the working name.
 - Local display type: Space Grotesk variable, from Google Fonts, with OFL license at `app/fonts/space-grotesk-OFL.txt`. Body remains Source Sans3.
 
 Generation brief (recorded summary):
 
 > Create a precise four-by-four atlas on uniform charcoal #191b22. Use the original crew as a style reference for premium glossy vinyl/ceramic, soft studio rim lighting, friendly rounded robot faces and restrained lavender, mint, peach, cream and slate colors. The first eight cells contain the distinct robot portraits listed above; the final eight contain the dimensional utility symbols listed above. Center each object in an equal cell with safe margins, no overlaps, no text, no labels and no watermark. Preserve polished collectible-toy detail and legibility at small dashboard sizes. This is a production asset atlas, not a dashboard screenshot.
 
-## Morrow friends — October 26, 2026
+## Idrjo friends — October 26, 2026
 
 - Mode: built-in imagegen. The original `orbit-crew.webp` was visually inspected for material, framing, and expression; this is a new atlas, not a replacement.
 - Generated original: `/Users/apple/.codex/generated_images/01a17834-1d1e-7280-905d-44a8e971aea5/exec-8fc81ca0-4142-45b6-a7a9-ddb1cc0d4016.png` (1254×1254). Original retained.
-- Production: `app/assets/morrow-friends.avif` (156,276 bytes, quality70) and `app/assets/morrow-friends.webp` (236,000 bytes, quality88). Format conversion with Pillow preserves all pixels and full atlas dimensions; CSS `image-set` selects one format. A 430% CSS background size and optical row centers prevent neighboring portrait bleed; inspected in Chromium at 152px, recorded at `artifacts/refinement/friends-atlas-crops.png`.
+- Production: `app/assets/idrjo-friends.avif` (156,276 bytes, quality70) and `app/assets/idrjo-friends.webp` (236,000 bytes, quality88). Format conversion with Pillow preserves all pixels and full atlas dimensions; CSS `image-set` selects one format. A 430% CSS background size and optical row centers prevent neighboring portrait bleed; inspected in Chromium at 152px, recorded at `artifacts/refinement/friends-atlas-crops.png`.
 - Portrait indices48–63: Peach fox, Mint aviator, Buttercream reader, Pearl botanist, Blue penguin, Teal explorer, Coral headphones, Pearl owl, Mint frog, Cream navigator, Peach artist, Blue cloud, Sage turtle, Copper listener, Blue bunny, Mint astronaut. Existing indices remain unchanged. **48 selectable portraits** in total.
 - Picker includes an All characters / New friends filter, named selection preview, and a bounded scroll area so save controls remain reachable on laptops and phones.
 
 Final prompt:
 
-> Use case: stylized-concept. Asset type: one square 4-by-4 CSS avatar sprite atlas for the Morrow career workspace. Create exactly sixteen DIFFERENT charming premium glossy vinyl robot portrait busts, arranged as a perfectly regular 4-column 4-row grid with sixteen equal square cells, no gutters, same generous headroom and same bust scale in every cell. Each portrait must be isolated and completely contained in its own quarter-width/quarter-height cell, centered at x/y 12.5%,37.5%,62.5%,87.5%. Smooth studio 3D rendering, shiny porcelain/vinyl shells, gentle chrome joints, black oval eyes with catchlights, tiny friendly smiles, soft upper-left lighting, polished collectible-toy quality. Solid flat midnight blue backdrop #101a23 across entire image, no visible grid lines, no cell borders, no text, no labels, no props crossing cells. Predominantly pastel mint, warm peach, icy blue, buttercream, small copper details. Characters row order: 1 peach fox-eared robot with cream faceplate; 2 mint pilot with ivory flight goggles; 3 buttercream reader with thin round amber glasses; 4 pearl botanist with tiny mint leaf antenna; 5 icy-blue penguin robot with pearl belly; 6 teal explorer in soft peach knit beanie; 7 warm-coral robot with rounded headphones; 8 pearl owl-shaped robot with small blue brows; 9 mint frog-eared robot with round cheeks; 10 buttercream navigator with blue visor; 11 peach artist with teal beret; 12 blue cloud-headed robot with small ivory bowtie; 13 sage turtle-inspired rounded helmet robot; 14 copper robot with pearl earmuffs; 15 icy-blue bunny-eared robot; 16 mint astronaut with pearl collar and peach cheeks. Use only portrait busts, heads and short shoulders; no arms, hands or full bodies. Cohesive materials, identical soft lighting and framing, distinctive silhouettes legible at 64px. Square image, highest practical resolution. Avoid realistic people, flat vector art, illustrated outlines, excessive props, text and watermarks.
+> Use case: stylized-concept. Asset type: one square 4-by-4 CSS avatar sprite atlas for the Idrjo career workspace. Create exactly sixteen DIFFERENT charming premium glossy vinyl robot portrait busts, arranged as a perfectly regular 4-column 4-row grid with sixteen equal square cells, no gutters, same generous headroom and same bust scale in every cell. Each portrait must be isolated and completely contained in its own quarter-width/quarter-height cell, centered at x/y 12.5%,37.5%,62.5%,87.5%. Smooth studio 3D rendering, shiny porcelain/vinyl shells, gentle chrome joints, black oval eyes with catchlights, tiny friendly smiles, soft upper-left lighting, polished collectible-toy quality. Solid flat midnight blue backdrop #101a23 across entire image, no visible grid lines, no cell borders, no text, no labels, no props crossing cells. Predominantly pastel mint, warm peach, icy blue, buttercream, small copper details. Characters row order: 1 peach fox-eared robot with cream faceplate; 2 mint pilot with ivory flight goggles; 3 buttercream reader with thin round amber glasses; 4 pearl botanist with tiny mint leaf antenna; 5 icy-blue penguin robot with pearl belly; 6 teal explorer in soft peach knit beanie; 7 warm-coral robot with rounded headphones; 8 pearl owl-shaped robot with small blue brows; 9 mint frog-eared robot with round cheeks; 10 buttercream navigator with blue visor; 11 peach artist with teal beret; 12 blue cloud-headed robot with small ivory bowtie; 13 sage turtle-inspired rounded helmet robot; 14 copper robot with pearl earmuffs; 15 icy-blue bunny-eared robot; 16 mint astronaut with pearl collar and peach cheeks. Use only portrait busts, heads and short shoulders; no arms, hands or full bodies. Cohesive materials, identical soft lighting and framing, distinctive silhouettes legible at 64px. Square image, highest practical resolution. Avoid realistic people, flat vector art, illustrated outlines, excessive props, text and watermarks.
 
 ## Daylight transparent editions — October 26, 2026
 
@@ -99,15 +99,15 @@ Production files use AVIF quality75 and WebP quality90, encoded with Pillow with
 | --- | ---: | ---: | ---: |
 | `app/assets/orbit-crew-light` | 252,216 | 410,180 | 40.7% |
 | `app/assets/orbit-world-light` | 235,369 | 394,614 | 42.2% |
-| `app/assets/morrow-crew-light` | 214,481 | 355,490 | 43.6% |
-| `app/assets/morrow-friends-light` | 303,054 | 485,734 | 33.2% |
+| `app/assets/idrjo-crew-light` | 214,481 | 355,490 | 43.6% |
+| `app/assets/idrjo-friends-light` | 303,054 | 485,734 | 33.2% |
 
 Generated source PNGs (retained under `/Users/apple/.codex/generated_images/01a17834-1d1e-7280-905d-44a8e971aea5/`):
 
 - Orbit crew: `exec-a2870a41-e549-448c-8289-fb5fc6ba1bb3.png`
 - Orbit world: `exec-673df485-9b1a-4770-aff2-edc84519d5e9.png`
-- Morrow crew: `exec-8f10f65e-141d-4480-8f93-3b99908b2048.png`
-- Morrow friends: `exec-2c2cbe61-3b78-41f7-8131-b7acd19266e6.png`
+- Idrjo crew: `exec-8f10f65e-141d-4480-8f93-3b99908b2048.png`
+- Idrjo friends: `exec-2c2cbe61-3b78-41f7-8131-b7acd19266e6.png`
 
 Final prompt (same for all four edits, each with its corresponding original WebP as the edit target):
 
@@ -129,8 +129,8 @@ Palette: porcelain `#FFFDF9`, ivory `#FFF3DD`, sand `#D8BFA1`, peach `#F0AA75`, 
 | --- | ---: | ---: |
 | `orbit-crew-warm` | 283,264 | 429,058 |
 | `orbit-world-warm` | 242,152 | 449,568 |
-| `morrow-crew-warm` | 240,611 | 403,790 |
-| `morrow-friends-warm` | 345,614 | 552,690 |
+| `idrjo-crew-warm` | 240,611 | 403,790 |
+| `idrjo-friends-warm` | 345,614 | 552,690 |
 
 Detailed generation and transparency metadata is retained under `artifacts/warm-assets/`. Actual CSS crops and desktop/phone captures are in `artifacts/warm-artwork/`.
 
@@ -146,13 +146,13 @@ Retained generated source: `/Users/apple/.codex/generated_images/01a17834-1d1e-7
 
 > Use case: precise-object-edit. EDIT TARGET: this supplied transparent 1254×1254 four-by-four production CSS sprite atlas. Perform a MATERIAL COLOR EDIT ONLY. Preserve all sixteen existing subjects, their identities, expressions, exact silhouettes, shape geometry, proportions, exact X/Y positions, cell sizes, row/column order, camera angles, object scale and all alpha transparency. Do not move, resize, recenter, crop, redraw, replace or add any object. Preserve the exact square 4×4 layout for existing CSS crop compatibility. Recolor every purple, lilac, lavender, blue, icy-blue, mint, sage and green surface AND their colored reflections into this warm palette: warm ivory #FFF3DD, porcelain #FFFDF9, sand #D8BFA1, peach #F0AA75, burnt-orange/terracotta #B9572D, caramel #9B6747. Small eyes and deep detail can use cocoa #4C3426. Retain convincing glossy vinyl/porcelain/glass 3D material, warm highlights and depth, with varied cream-versus-peach-versus-terracotta material distribution across characters and symbols. Use ivory/cream for main face surfaces with peach/terracotta accents, and caramel metal detail. Keep the black-faced robot’s visor a dark cocoa faceplate. The ringed sphere, book/magnifier, database stack, tray, flow diagram, chart document, graduation cap/books and gear retain their exact original shapes but use coordinated warm ivory, peach, terracotta and caramel materials. No remaining purple, pink-purple, blue, cyan, mint or green glow/reflection. This must NOT be a flat sepia wash, grayscale tint, monochrome filter or uniformly orange image. Preserve all original artwork details and transparent cutout edges. Background remains real alpha transparency everywhere outside the original objects, including gaps and ring holes; no colored background, no painted checkerboard. Do not add shadows, text, labels, borders, new props, changed lighting directions, layout changes or margins.
 
-### morrow-crew: final built-in edit prompt
+### idrjo-crew: final built-in edit prompt
 
 Retained generated source: `/Users/apple/.codex/generated_images/01a17832-db0a-7021-b8d7-ee31cbba714d/exec-1c116e01-5a9f-4972-93f8-6c790d716693.png`.
 
 > Use case: precise-object-edit.
-> Asset type: transparent 4×4 CSS sprite atlas for the Morrow website.
-> Input image: the supplied morrow-crew-light.webp is the EDIT TARGET, not a loose style reference.
+> Asset type: transparent 4×4 CSS sprite atlas for the Idrjo website.
+> Input image: the supplied idrjo-crew-light.webp is the EDIT TARGET, not a loose style reference.
 >
 > Change ONLY the colors/material colors of this existing image. Preserve every one of the 16 subjects exactly: the eight character portraits in the first two rows and the eight emblems in the last two rows. Keep their identities, faces, poses, silhouettes, relative sizes, exact 4×4 cell positions, edge margins, camera angle, framing, and existing object geometry unchanged. Retain the square 1254×1254 canvas and exact atlas layout for CSS background-position cropping.
 >
@@ -162,7 +162,7 @@ Retained generated source: `/Users/apple/.codex/generated_images/01a17832-db0a-7
 >
 > Background MUST be genuinely transparent with a real alpha channel. Preserve clean antialiased object cutouts, no opaque backdrop, no checkerboard painted into the image. Do not add any objects, labels, text, border, ground plane, cast shadow, scene, or decoration. Do not move, rotate, resize, redesign, crop, merge, or rearrange any subject. The only intended change is the warm recoloring.
 
-### morrow-friends: final built-in edit prompt
+### idrjo-friends: final built-in edit prompt
 
 Retained generated source: `/Users/apple/.codex/generated_images/01a17832-f96a-72d0-840a-29519b1b1257/exec-6fe4b80d-a5aa-4e1e-9035-b994e5b8fdb8.png`.
 
@@ -174,31 +174,31 @@ Retained generated source: `/Users/apple/.codex/generated_images/01a17832-f96a-7
 > Retain polished dimensional ceramic, translucent warm-tinted glass and warm metal materials, detailed textures, bright soft studio lighting, smooth 3D volume and crisp edge detail. Maintain highlights and natural tonal variation within the warm palette. Do not apply a flat sepia filter or a monochrome brown wash.
 > Background must remain truly transparent with clean alpha edges. No opaque backdrop, checkerboard pattern, added objects, text, labels, borders, cast shadows, grid lines, tiles or halos. Do not change the atlas layout or geometry, add/remove subjects, crop, enlarge, shrink or reposition anything. Only recolor the existing materials.
 
-## Morrow sunrise identity — October 26, 2026
+## Idrjo sunrise identity — October 26, 2026
 
-- `app/assets/morrow-mark.svg`: original code-native vector, drawn for this project. An open double arch and sunrise dot use terracotta/peach gradients with a restrained highlight. It replaces the earlier folded mark and is shared by the sidebar, account pages, missing pages, favicon and loading states. No raster generation or third-party logo is used.
-- `app/fonts/morrow-wordmark.woff2`: 2,628-byte Google Fonts Fraunces subset containing only the letters in “morrow”; weight 700, optical size 32, softness 50, wonk 1. Served locally, exclusively for the brand wordmark. Source family: https://fonts.google.com/specimen/Fraunces . Its SIL Open Font License is retained in `app/fonts/fraunces-OFL.txt`.
+- `app/assets/idrjo-mark.svg`: original code-native vector, drawn for this project. An open double arch and sunrise dot use terracotta/peach gradients with a restrained highlight. It replaces the earlier folded mark and is shared by the sidebar, account pages, missing pages, favicon and loading states. No raster generation or third-party logo is used.
+- `app/fonts/idrjo-wordmark.woff2`: 2,628-byte Google Fonts Fraunces subset containing only the letters in “idrjo”; weight 700, optical size 32, softness 50, wonk 1. Served locally, exclusively for the brand wordmark. Source family: https://fonts.google.com/specimen/Fraunces . Its SIL Open Font License is retained in `app/fonts/fraunces-OFL.txt`.
 - Brand and loader styling: `app/styles/brand.css` and `app/styles/feedback.css`. Existing warm avatar atlases and saved avatar selections remain unchanged by this refresh.
 
-## Morrow mascot identity — October 26, 2026
+## Idrjo mascot identity — October 26, 2026
 
 The user explicitly chose a warm 3D mascot matching the avatars. This replaces the sunrise monogram as the active brand image. Generated with built-in `image_gen.imagegen`, one call, genuine transparency, no reference image passed to the generation. The warm avatar atlas was inspected for palette and material context.
 
-- `app/assets/morrow-mascot.png`: retained original 1254×1254 RGBA source, 1,270,504 bytes.
-- `app/assets/morrow-mascot.webp`: active 256×256 lossless WebP, 43,724 bytes; standard LANCZOS resizing only, original transparency preserved.
-- `app/assets/morrow-favicon.png`: 64×64 RGBA favicon, 6,994 bytes.
+- `app/assets/idrjo-mascot.png`: retained original 1254×1254 RGBA source, 1,270,504 bytes.
+- `app/assets/idrjo-mascot.webp`: active 256×256 lossless WebP, 43,724 bytes; standard LANCZOS resizing only, original transparency preserved.
+- `app/assets/idrjo-favicon.png`: 64×64 RGBA favicon, 6,994 bytes.
 - The mascot appears in navigation branding, account pages, missing pages and loading states. The lowercase wordmark now uses the existing locally hosted Manrope 800. Historical SVG and Fraunces assets are retained but no longer referenced by the brand.
 - Metadata, exact source path, alpha checks and size previews: `artifacts/mascot-brand/generation.json`. Transparent corners and alpha range 0–255 verified; decoded WebP/favicon alpha exactly matches the resized source.
 
 Final generation prompt:
 
-> Use case: stylized-concept. Asset type: original compact 3D mascot logo for the Morrow dashboard, rendered as one square transparent asset, designed to remain recognizable at 32–48 pixels. Create ONE friendly sunrise-robot HEAD ONLY. A large, clear warm-ivory porcelain face is inset into a soft peach sun-shaped head shell: five broad, softly rounded sunrise rays rise directly from the upper outline, with gently rounded sides and base. Keep this one integrated head silhouette, not a face placed over a separate sun, halo, badge or medallion. Two clear cocoa oval eyes and a tiny restrained curved smile, gently cheerful and confident. Very small terracotta/caramel seams at the sides can suggest a robot; no complicated mechanical detail. Bright polished ceramic/vinyl 3D material, softly beveled substantial forms, subtle warm studio highlights and pleasant depth, matching collectible glossy warm robot avatars. Palette: ivory #FFF3DD and porcelain #FFFDF9 dominate the face; peach #F0AA75 and sand #D8BFA1 for the shell; sparing terracotta #B9572D and caramel #9B6747 accents; eyes and smile cocoa #4C3426. Frontal, symmetric, compact and centered; artwork occupies about 88% of the square with clean generous edge clearance, fully visible with no cropping. Soft professional warmth rather than exaggerated cartoon excitement. Background must be genuine alpha transparency, including all exterior gaps. No torso, neck, shoulders, arms, feet, props, platform, backplate, badge, letters, letter M, wordmark, numbers, text, watermark, additional characters, contact sheet, borders, floor, background color, cast shadow, detached decorative pieces, blue, purple, green, mint, dark helmet, or dark faceplate. Deliver one beautifully finished production mascot, not a mockup.
+> Use case: stylized-concept. Asset type: original compact 3D mascot logo for the Idrjo dashboard, rendered as one square transparent asset, designed to remain recognizable at 32–48 pixels. Create ONE friendly sunrise-robot HEAD ONLY. A large, clear warm-ivory porcelain face is inset into a soft peach sun-shaped head shell: five broad, softly rounded sunrise rays rise directly from the upper outline, with gently rounded sides and base. Keep this one integrated head silhouette, not a face placed over a separate sun, halo, badge or medallion. Two clear cocoa oval eyes and a tiny restrained curved smile, gently cheerful and confident. Very small terracotta/caramel seams at the sides can suggest a robot; no complicated mechanical detail. Bright polished ceramic/vinyl 3D material, softly beveled substantial forms, subtle warm studio highlights and pleasant depth, matching collectible glossy warm robot avatars. Palette: ivory #FFF3DD and porcelain #FFFDF9 dominate the face; peach #F0AA75 and sand #D8BFA1 for the shell; sparing terracotta #B9572D and caramel #9B6747 accents; eyes and smile cocoa #4C3426. Frontal, symmetric, compact and centered; artwork occupies about 88% of the square with clean generous edge clearance, fully visible with no cropping. Soft professional warmth rather than exaggerated cartoon excitement. Background must be genuine alpha transparency, including all exterior gaps. No torso, neck, shoulders, arms, feet, props, platform, backplate, badge, letters, letter M, wordmark, numbers, text, watermark, additional characters, contact sheet, borders, floor, background color, cast shadow, detached decorative pieces, blue, purple, green, mint, dark helmet, or dark faceplate. Deliver one beautifully finished production mascot, not a mockup.
 
-## Morrow sunrise coin — October 26, 2026 (active)
+## Idrjo sunrise coin — October 26, 2026 (active)
 
-The three-letter MRW tile was rejected as cluttered, so the mark was redrawn as a single idea: a geometric capital M (the two stems and valley read as a horizon) with a gold sun rising behind its centre, set on a round glossy terracotta coin. The circle matches the round avatar portraits and reads as a dot at 16px; the one letter stays legible where three could not. `app/assets/morrow-mark.svg` is hand-drawn geometry (stroke-based M with round caps, three-stop peach-to-terracotta coin gradient, base depth, top gloss, thin rim, soft cast shadows under the sun and letter) in a 64-unit viewBox. No font outlines, raster generation, reference image or third-party artwork is involved.
+The three-letter MRW tile was rejected as cluttered, so the mark was redrawn as a single idea: a geometric capital M (the two stems and valley read as a horizon) with a gold sun rising behind its centre, set on a round glossy terracotta coin. The circle matches the round avatar portraits and reads as a dot at 16px; the one letter stays legible where three could not. `app/assets/idrjo-mark.svg` is hand-drawn geometry (stroke-based M with round caps, three-stop peach-to-terracotta coin gradient, base depth, top gloss, thin rim, soft cast shadows under the sun and letter) in a 64-unit viewBox. No font outlines, raster generation, reference image or third-party artwork is involved.
 
-- `app/assets/morrow-mark.svg`: ~2kB, transparent outside the coin. Shared by the sidebar, sign-in, missing pages, startup/route loaders and the SVG favicon.
-- `app/assets/morrow-favicon.png`: 64×64 RGBA fallback favicon rasterized from the SVG by `node scripts/render-brand.mjs`, which also writes the size sheet `artifacts/brand/morrow-mark-sizes.png` (16–160px on cream, white and dark).
+- `app/assets/idrjo-mark.svg`: ~2kB, transparent outside the coin. Shared by the sidebar, sign-in, missing pages, startup/route loaders and the SVG favicon.
+- `app/assets/idrjo-favicon.png`: 64×64 RGBA fallback favicon rasterized from the SVG by `node scripts/render-brand.mjs`, which also writes the size sheet `artifacts/brand/idrjo-mark-sizes.png` (16–160px on cream, white and dark).
 - Regenerate after design changes by editing the SVG and running `node scripts/render-brand.mjs`.
-- The mascot files (`morrow-mascot.png/.webp`) and the earlier sunrise/arch vectors are history only; no markup, script or style references them.
+- The mascot files (`idrjo-mascot.png/.webp`) and the earlier sunrise/arch vectors are history only; no markup, script or style references them.

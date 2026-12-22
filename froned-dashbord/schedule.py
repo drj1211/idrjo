@@ -30,6 +30,12 @@ def change_schedule(schedule, mode, run=subprocess.run, uid=None):
                 raise RuntimeError('Future launches are disabled, but the loaded job could not be stopped. Check schedule status.')
         print(f'{schedule.title()} schedule disabled. Manual dashboard runs are still available.')
     else:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+        from common import safe_mode
+        closed = safe_mode.env_file_sites(Path(__file__).resolve().parent.parent / '.env')
+        if ('naukri' if schedule == 'profile' else 'linkedin') in closed:
+            raise ValueError(safe_mode.message('the %s schedule' % ('Naukri profile' if schedule == 'profile'
+                                                                     else 'LinkedIn posting'), closed))
         run(['/bin/launchctl', 'enable', target], check=True)
         run(['/bin/zsh', str(Path(__file__).resolve().parent.parent / 'scripts' / installer)], check=True)
 

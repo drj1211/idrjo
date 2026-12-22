@@ -622,7 +622,7 @@ test('profile crew selects profile-only previews for all four new platforms',asy
 test('workspace avatar picker persists choice without changing platform profiles',async({page})=>{
   await page.goto('/#/files/profile');
   await page.getByRole('button',{name:'Change avatar',exact:true}).click();
-  const dialog=page.getByRole('dialog',{name:'Find your Morrow alter ego'});
+  const dialog=page.getByRole('dialog',{name:'Find your Idrjo alter ego'});
   await expect(dialog.locator('.avatar-choice')).toHaveCount(48);
   await dialog.getByRole('button',{name:'Lilac cat',exact:true}).click();
   for(const width of [375,768,1280]){
@@ -848,8 +848,8 @@ test('legacy course URL opens the real lesson and provides a safe progress contr
   test.setTimeout(60000);
   await page.goto('/course/01-system-design/');await expect(page).toHaveURL('/course/#/01-system-design/');
   await expect(page.locator('.markdown-section h1').first()).toBeVisible({timeout:30000});
-  await expect(page.locator('.morrow-progress button')).toBeVisible();await page.locator('.morrow-progress button').click();
-  await expect(page.locator('.morrow-progress [role=status]')).toContainText('Could not save');await expect(page.locator('.morrow-progress button')).toBeEnabled();
+  await expect(page.locator('.idrjo-progress button')).toBeVisible();await page.locator('.idrjo-progress button').click();
+  await expect(page.locator('.idrjo-progress [role=status]')).toContainText('Could not save');await expect(page.locator('.idrjo-progress button')).toBeEnabled();
   await page.screenshot({path:'artifacts/course-reader-progress.png',animations:'disabled'});
 });
 

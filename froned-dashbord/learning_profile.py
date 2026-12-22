@@ -63,7 +63,7 @@ def _mapping(path):
 
 
 def _path(value, default):
-    # paths.resolve follows MORROW_USER_DIR for user/... settings, while root is
+    # paths.resolve follows IDRJO_USER_DIR for user/... settings, while root is
     # explicit so tests and alternate workspaces cannot fall back to this repo.
     return paths.resolve(value or default, Path(state.APPLY))
 

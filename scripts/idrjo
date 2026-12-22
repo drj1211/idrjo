@@ -1,0 +1,10 @@
+#!/bin/zsh
+# One command for the local beta. :A follows the installed command's symlink.
+set -eu
+idrjo_root=${0:A:h:h}
+if [[ -x "$idrjo_root/venv/bin/python" ]]; then
+  idrjo_python="$idrjo_root/venv/bin/python"
+else
+  idrjo_python=$(command -v python3) || { print -u2 'Python 3 is required to run Idrjo.'; exit 1; }
+fi
+exec "$idrjo_python" "$idrjo_root/scripts/idrjo_launcher.py" "$@"

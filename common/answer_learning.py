@@ -9,7 +9,7 @@ import json
 import re
 import unicodedata
 
-PREFIX = "# Morrow learned: "
+PREFIX = "# Idrjo learned: "
 
 
 def key(text):

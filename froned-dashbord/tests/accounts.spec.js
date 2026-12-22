@@ -10,7 +10,7 @@ const ADMIN = 'preview.admin@example.com';
 const artifacts = 'artifacts/accounts';
 const fileName = `account-integration-${Date.now()}.txt`;
 let userState, adminState, userApi, originalProfile, uploadedFile, uploadedUiFile;
-const token = state => state.cookies.find(cookie => cookie.name === 'morrow_csrf')?.value || '';
+const token = state => state.cookies.find(cookie => cookie.name === 'idrjo_csrf')?.value || '';
 
 async function session(playwright, baseURL, email) {
   const api = await playwright.request.newContext({ baseURL });
@@ -68,7 +68,7 @@ test.afterAll(async () => {
   await userApi.dispose();
 });
 
-test('sign-in keeps the established Morrow theme and accessible controls', async ({ page }) => {
+test('sign-in keeps the established Idrjo theme and accessible controls', async ({ page }) => {
   await page.goto('/#/login');
   await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
   await expect(page.locator('#nav')).toBeHidden();
@@ -85,21 +85,21 @@ test('sign-in keeps the established Morrow theme and accessible controls', async
   for (const link of await page.locator('.account-access-tabs a, .account-forgot a, .account-resend-link').all()) {
     expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
   }
-  const buttonLayout = await page.getByRole('button', { name: 'Sign in to Morrow' }).evaluate(button => {
+  const buttonLayout = await page.getByRole('button', { name: 'Sign in to Idrjo' }).evaluate(button => {
     const range = document.createRange(); range.selectNodeContents([...button.childNodes].find(node => node.nodeType === Node.TEXT_NODE));
     return { label: button.textContent, color: getComputedStyle(button).color, button: button.getBoundingClientRect().toJSON(), text: range.getBoundingClientRect().toJSON() };
   });
   expect(buttonLayout.text.left).toBeGreaterThanOrEqual(buttonLayout.button.left);
   expect(buttonLayout.text.right).toBeLessThanOrEqual(buttonLayout.button.right);
   await screenshot(page, 'login-mobile');
-  await expect(page.locator('.account-form-character .crew-avatar.morrow-world')).toBeVisible();
+  await expect(page.locator('.account-form-character .crew-avatar.idrjo-world')).toBeVisible();
 });
 
 test('invalid credentials show inline feedback without opening protected views', async ({ page }) => {
   await page.goto('/#/login');
   await page.getByLabel('Email address', { exact: true }).fill(`absent-${Date.now()}@example.com`);
   await page.getByLabel('Password', { exact: true }).fill('Incorrect-only-password');
-  await page.getByRole('button', { name: 'Sign in to Morrow' }).click();
+  await page.getByRole('button', { name: 'Sign in to Idrjo' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.locator('#nav')).toBeHidden();
   await expect(page).toHaveURL(/#\/login/);
@@ -109,13 +109,13 @@ test('auth validation identifies the field and keeps incomplete data off the net
   const logins = [];
   page.on('request', request => { if (request.method() === 'POST' && request.url().includes('/api/v1/auth/login')) logins.push(request.url()); });
   await page.goto('/#/login');
-  await page.getByRole('button', { name: 'Sign in to Morrow' }).click();
+  await page.getByRole('button', { name: 'Sign in to Idrjo' }).click();
   await expect(page.getByLabel('Email address', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByLabel('Email address', { exact: true })).toBeFocused();
   await expect(page.getByText('Enter your email address.', { exact: true })).toBeVisible();
   await page.getByLabel('Email address', { exact: true }).fill('not-an-email');
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in to Morrow' }).click();
+  await page.getByRole('button', { name: 'Sign in to Idrjo' }).click();
   await expect(page.getByText('Enter a valid email, like you@example.com.', { exact: true })).toBeVisible();
   expect(logins).toEqual([]);
   await accessible(page); await screenshot(page, 'login-validation');
@@ -180,7 +180,7 @@ test('the real login form opens the existing dashboard and account navigation', 
   await page.goto('/#/login');
   await page.getByLabel('Email address', { exact: true }).fill(USER);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in to Morrow' }).click();
+  await page.getByRole('button', { name: 'Sign in to Idrjo' }).click();
   await expect(page).toHaveURL(/#\/overview/);
   await expect(page.locator('.tenant-overview')).toBeVisible();
   await expect(page.locator('#nav')).toBeVisible();
@@ -220,7 +220,7 @@ test('applications and data hub retain existing views and private artifact downl
   expect((await downloading).suggestedFilename()).toBe(fileName);
   const uiName = fileName.replace('integration', 'ui-upload');
   const uploadResponse = page.waitForResponse(response => response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/artifacts');
-  await page.getByLabel('Choose a private file', { exact: true }).setInputFiles({ name: uiName, mimeType: 'text/plain', buffer: Buffer.from('Uploaded through the original Morrow Data hub.') });
+  await page.getByLabel('Choose a private file', { exact: true }).setInputFiles({ name: uiName, mimeType: 'text/plain', buffer: Buffer.from('Uploaded through the original Idrjo Data hub.') });
   uploadedUiFile = await (await uploadResponse).json();
   expect(uploadedUiFile.id).toBeTruthy();
   await page.getByRole('searchbox', { name: 'Search workspace data' }).fill(uiName);

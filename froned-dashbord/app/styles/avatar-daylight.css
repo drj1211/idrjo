@@ -1,21 +1,21 @@
 /* Warm-material transparent editions. Saved indices and CSS crop geometry stay stable. */
 .crew-avatar {
   background-image: image-set(url('../assets/orbit-crew-warm.avif') type('image/avif'), url('../assets/orbit-crew-warm.webp') type('image/webp'));
-  background-color: var(--canvas-raised, #fffdf9);
+  background-color: var(--canvas-raised, #fcfcfc);
 }
 .crew-avatar.orbit-world {
   background-image: image-set(url('../assets/orbit-world-warm.avif') type('image/avif'), url('../assets/orbit-world-warm.webp') type('image/webp'));
-  background-color: var(--canvas-raised, #fffdf9);
+  background-color: var(--canvas-raised, #fcfcfc);
 }
-.crew-avatar.morrow-world {
-  background-image: image-set(url('../assets/morrow-crew-warm.avif') type('image/avif'), url('../assets/morrow-crew-warm.webp') type('image/webp'));
-  background-color: var(--canvas-raised, #fffdf9);
+.crew-avatar.idrjo-world {
+  background-image: image-set(url('../assets/idrjo-crew-warm.avif') type('image/avif'), url('../assets/idrjo-crew-warm.webp') type('image/webp'));
+  background-color: var(--canvas-raised, #fcfcfc);
 }
-.crew-avatar.morrow-friends {
-  background-image: image-set(url('../assets/morrow-friends-warm.avif') type('image/avif'), url('../assets/morrow-friends-warm.webp') type('image/webp'));
-  background-color: var(--canvas-raised, #fffdf9);
+.crew-avatar.idrjo-friends {
+  background-image: image-set(url('../assets/idrjo-friends-warm.avif') type('image/avif'), url('../assets/idrjo-friends-warm.webp') type('image/webp'));
+  background-color: var(--canvas-raised, #fcfcfc);
 }
-.avatar-choice { background: var(--canvas-raised, #fffdf9); }
+.avatar-choice { background: var(--canvas-raised, #fcfcfc); }
 .avatar-choice[aria-pressed=true] { background: var(--emerald-100); }
 .crew-avatar:is(.hero-avatar, .journey-avatar, .source-section-art, .research-intro-art, .data-hero-art, .portal-art, .navigation-art, .sidebar-brand-art, .learning-library-row-art, .file-tile-art, .profile-heading-avatar) {
   background-color: transparent;

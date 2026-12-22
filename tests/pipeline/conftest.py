@@ -1,7 +1,8 @@
 """The optional stages follow the user's real .env, so a test would plan whatever that file turns on.
 
-STARTUP_JOBS and GMAIL_APP_PASSWORD add the startup bot and the reply reader;
-each test starts with both off, and a test that wants one turns it on itself.
+STARTUP_JOBS and GMAIL_APP_PASSWORD add the startup bot and the reply reader, and
+user/inputs/company_boards.txt the company boards; each test starts with all of
+them off, and a test that wants one turns it on itself.
 """
 
 import pytest
@@ -13,4 +14,5 @@ def _optional_stages_off(monkeypatch):
 
     monkeypatch.setattr(run, "_startup_jobs_on", lambda env: False)
     monkeypatch.setattr(run, "_replies_on", lambda env: False)
+    monkeypatch.setattr(run, "_company_boards_on", lambda env: False)
     yield

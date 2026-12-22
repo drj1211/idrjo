@@ -157,7 +157,7 @@ def test_external_main_reservation_blocks_connections_and_runner_without_creatin
 
 
 @pytest.mark.parametrize("resources", [["browser:main"], ["workspace"]])
-def test_external_reservation_rejects_active_morrow_workflows(manager, resources):
+def test_external_reservation_rejects_active_idrjo_workflows(manager, resources):
     service, _ = manager
     service.runner.runs = {"active": SimpleNamespace(result=None, resources=resources)}
     with pytest.raises(service_module.ConnectionError, match="workflow") as error:
@@ -470,9 +470,9 @@ def test_symlink_cannot_import_personal_chrome(manager, tmp_path):
     assert opened == []
 
 
-def test_the_browser_folder_morrow_moved_out_of_a_protected_folder_is_accepted(manager, monkeypatch):
+def test_the_browser_folder_idrjo_moved_out_of_a_protected_folder_is_accepted(manager, monkeypatch):
     service, opened = manager
-    library = service.root / "Library" / "Morrow" / "browser"
+    library = service.root / "Library" / "Idrjo" / "browser"
     library.mkdir(parents=True)
     monkeypatch.setattr(paths, "private_browser_home", lambda root: library)
     (service.root / "user").mkdir()
@@ -484,7 +484,7 @@ def test_the_browser_folder_morrow_moved_out_of_a_protected_folder_is_accepted(m
 
 def test_a_browser_folder_linked_anywhere_else_is_still_refused(manager, monkeypatch):
     service, opened = manager
-    monkeypatch.setattr(paths, "private_browser_home", lambda root: service.root / "Library" / "Morrow" / "browser")
+    monkeypatch.setattr(paths, "private_browser_home", lambda root: service.root / "Library" / "Idrjo" / "browser")
     elsewhere = service.root / "elsewhere"
     elsewhere.mkdir()
     (service.root / "user").mkdir()
@@ -653,6 +653,59 @@ def test_disconnect_removes_session_and_closes_browser(manager):
     data = wait(service)
     assert row(data, "naukri")["state"] == "needs_sign_in"
     assert not row(data, "naukri")["browser_open"] and opened[0][1].closed
+
+
+def test_closing_right_after_signing_in_confirms_it_from_the_open_tab(manager):
+    service, opened = manager
+    service.action(USER, True, "naukri", "open")
+    assert row(wait(service), "naukri")["state"] == "needs_sign_in"
+    driver = opened[0][1]
+    service.action(USER, True, "naukri", "close")
+    closed = row(wait(service), "naukri")
+    assert closed["state"] == "connected" and closed["last_verified_at"] and not closed["browser_open"]
+    assert closed["message"] == service_module.CLOSED_SAVED
+    # The page was read as it was: nothing was reloaded or opened before closing.
+    assert driver.closed and driver.visits == [browser.PROVIDERS["naukri"].login]
+
+
+def test_closing_before_sign_in_finishes_says_how_to_finish(manager):
+    service, opened = manager
+    service.verifier = lambda driver, provider, expected: {"state": "needs_sign_in", "message": "Sign-in screen"}
+    service.action(USER, True, "naukri", "open")
+    wait(service)
+    service.action(USER, True, "naukri", "close")
+    closed = row(wait(service), "naukri")
+    assert closed["state"] == "needs_sign_in" and closed["message"] == service_module.CLOSED_UNCHECKED
+    assert closed["last_verified_at"] is None and opened[0][1].closed
+
+
+def test_a_page_that_cannot_be_read_never_blocks_closing(manager):
+    service, opened = manager
+
+    def unreadable(driver, provider, expected):
+        raise RuntimeError("page gone https://www.naukri.com/?token=never-expose-this")
+
+    service.verifier = unreadable
+    service.action(USER, True, "naukri", "open")
+    wait(service)
+    service.action(USER, True, "naukri", "close")
+    data = wait(service)
+    closed = row(data, "naukri")
+    assert closed["state"] == "needs_sign_in" and not closed["browser_open"] and opened[0][1].closed
+    assert closed["error_code"] == "" and "never-expose" not in json.dumps(data)
+
+
+def test_one_close_confirms_every_site_signed_in_in_that_window(manager):
+    service, opened = manager
+    service.action(USER, True, "naukri", "open")
+    wait(service)
+    service.action(USER, True, "hirist", "open")
+    wait(service)
+    assert len(opened) == 1
+    service.action(USER, True, "naukri", "close")
+    data = wait(service)
+    for site in ("naukri", "hirist"):
+        assert row(data, site)["state"] == "connected" and row(data, site)["message"] == service_module.CLOSED_SAVED
 
 
 def test_hint_change_invalidates_prior_identity_even_when_closing(manager):

@@ -86,7 +86,7 @@ def test_library_readers_find_legacy_direct_and_pipeline_runs(tmp_path, monkeypa
     _saved_posting(root / "runs" / "pipeline" / "lanes" / "instahyre", "instahyre:1", "careers@instahyre.org")
     current = root / "runs" / "emails"
     settings = Settings(resume_out_dir=str(current), report_dir=str(tmp_path / "reports"), data_dir=str(tmp_path / "inputs"))
-    monkeypatch.setenv("MORROW_RESUME_LIBRARY_DIR", str(root))
+    monkeypatch.setenv("IDRJO_RESUME_LIBRARY_DIR", str(root))
     assert len(resume.tailored_artifact_paths(settings, "posting.txt")) == 3
     assert {lead.email for lead in cold_email.leads_from_files(settings)} == {
         "careers@legacy.org", "careers@hirist.org", "careers@instahyre.org"}
@@ -99,7 +99,7 @@ def test_previous_resume_and_posting_are_matched_by_exact_job_id(tmp_path, monke
     _saved_posting(root / "runs" / "one", "hirist:1", "careers@one.org")
     expected = _saved_posting(root / "runs" / "two", "instahyre:1", "careers@two.org", url="https://instahyre.test/jobs/1")
     settings = Settings(resume_out_dir=str(root / "runs" / "emails"))
-    monkeypatch.setenv("MORROW_RESUME_LIBRARY_DIR", str(root))
+    monkeypatch.setenv("IDRJO_RESUME_LIBRARY_DIR", str(root))
     lead = cold_email.Lead("careers@two.org", "Same Company", "Same Role", "https://instahyre.test/jobs/1", "test")
     assert cold_email.attachment_for(settings, lead) == expected / "Resume.pdf"
     kept = cold_email.unique_leads(settings, Profile(), [lead])

@@ -128,9 +128,55 @@ ACTIONS: Dict[str, Callable[[Dict[str, Any], bool], Command]] = {
 BROWSER_ACTIONS = frozenset({"naukri", "boards", "startups", "profile", "external", "linkedin", "linkedin_profile", "cold_email", "resume", "assist", "pipeline"})
 
 
+#: Runs that would open one of the six sites (by its key), or sign in to Google in the bots' Chrome.
+SAFE_MODE_CLOSED = {
+    "naukri": ("naukri", "the Naukri bot"),
+    "profile": ("naukri", "the Naukri profile update"),
+    "profile_install": ("naukri", "the Naukri profile schedule"),
+    "linkedin_install": ("linkedin", "the LinkedIn posting schedule"),
+    "linkedin_profile": ("linkedin", "the LinkedIn profile update"),
+    "google": ("google", "signing in to Google in the bot's browser"),
+}
+#: The boards the "boards" run opens (sites_bot/platforms.py BOARDS); "all" runs the open ones only.
+JOB_BOARDS = ("hirist", "instahyre", "cutshort", "wellfound")
+
+
+def safe_mode_refusal(action: str, options: Dict[str, Any]) -> str:
+    """Why safe mode refuses this run ("" when it may run).
+
+    SAFE_MODE and SAFE_MODE_SITES are read from .env each time: a run is refused when it opens a
+    site safe mode keeps closed, and a Google sign-in in the bots' Chrome whenever safe mode is on.
+    """
+    from common import safe_mode
+
+    closed = safe_mode.env_file_sites(state.APPLY / ".env")
+    if not closed:
+        return ""
+    site, what = SAFE_MODE_CLOSED.get(action, ("", ""))
+    if action == "boards":
+        board = _text(options, "board") or "all"
+        if all(name in closed for name in (JOB_BOARDS if board == "all" else (board,))):
+            site, what = (board, "the %s bot" % safe_mode.site_name(board)) if board != "all" else (
+                JOB_BOARDS[0], "the job-board bots")
+    elif action == "linkedin" and (_text(options, "mode") or "dry-run") not in ("dry-run", "propose"):
+        site, what = "linkedin", "posting on LinkedIn"
+    elif action == "cold_email" and _on(options, "scan_naukri"):
+        site, what = "naukri", "scanning Naukri for recruiter addresses"
+    elif action == "external" and safe_mode.site_of(_text(options, "url")):
+        site = safe_mode.site_of(_text(options, "url"))
+        what = "applying on %s" % safe_mode.site_name(site)
+    if site == "google":
+        return ("Safe mode is on, so %s was skipped: Gmail is read with the app password (COMPANY_SITE_EMAIL "
+                "and GMAIL_APP_PASSWORD in .env), never in the bot's browser." % what)
+    return safe_mode.message(what, closed) if what and site in closed else ""
+
+
 def build(action: str, options: Dict[str, Any], save: bool = False) -> Command:
     if action not in ACTIONS:
         raise ValueError(f"unknown action {action!r}")
+    refusal = safe_mode_refusal(action, options)
+    if refusal:
+        raise ValueError(refusal)
     mode = options.get("browser_mode")
     if "browser_mode" in options:
         if mode not in ("background", "visible"):
@@ -584,7 +630,7 @@ class Handler(BaseHTTPRequestHandler):
         if getattr(self.server, "account_bridge", None) is not None:
             try:
                 cookies = SimpleCookie(self.headers.get("Cookie", ""))
-                cookie = cookies.get("morrow_csrf")
+                cookie = cookies.get("idrjo_csrf")
                 expected, supplied = cookie.value if cookie else "", self.headers.get("X-CSRF-Token", "")
                 valid = bool(expected and supplied and secrets.compare_digest(expected.encode(), supplied.encode()))
             except (CookieError, ValueError, TypeError):
@@ -615,7 +661,7 @@ class Handler(BaseHTTPRequestHandler):
         writing = self.command == "POST"
         if writing and getattr(self.server, "account_bridge", None) is not None:
             try:
-                cookie = SimpleCookie(self.headers.get("Cookie", "")).get("morrow_csrf")
+                cookie = SimpleCookie(self.headers.get("Cookie", "")).get("idrjo_csrf")
                 expected = cookie.value if cookie else ""
                 supplied = self.headers.get("X-CSRF-Token", "")
                 valid = bool(expected and supplied and secrets.compare_digest(expected.encode(), supplied.encode()))

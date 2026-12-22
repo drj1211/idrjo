@@ -369,7 +369,7 @@ class AnswerBook:
             self.reload()
         from .answer_events import answer_saved
         answer_saved(question, answer, source)
-        logger.info("Answer sheet updated: %s. Review the saved answer in Morrow.", question)
+        logger.info("Answer sheet updated: %s. Review the saved answer in Idrjo.", question)
         return True
 
     def blank_questions(self) -> List[str]:

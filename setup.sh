@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Install Morrow locally, connect an AI assistant, and open the dashboard.
+# Install Idrjo locally, connect an AI assistant, and open the dashboard.
 set -euo pipefail
 umask 077
-MORROW_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-cd "$MORROW_ROOT"
-export PATH="$MORROW_ROOT/.runtime/node/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+IDRJO_ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+cd "$IDRJO_ROOT"
+export PATH="$IDRJO_ROOT/.runtime/node/bin:$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 provider=""; login=1; start=1; browser=1; check=0
 usage() {
   cat <<'HELP'
@@ -16,7 +16,7 @@ Supported: macOS and Linux. Your saved profile and answers are kept on reruns.
 
 --provider     Choose the AI assistant to install/configure.
 --skip-login   Keep your existing AI login; do not open a sign-in flow.
---no-start     Install only. Later: morrow start
+--no-start     Install only. Later: idrjo start
 --no-open      Print the dashboard link without opening a browser.
 --check        Check prerequisites only; do not install or start anything.
 HELP
@@ -54,7 +54,7 @@ if [ "$check" -eq 1 ]; then
   if command -v claude >/dev/null || command -v kiro-cli >/dev/null; then echo 'Ready: AI assistant installed (sign-in checked when preparing answers)'; else echo 'Missing: Claude or Kiro CLI'; failed=1; fi
   exit "$failed"
 fi
-echo 'Morrow · local setup'
+echo 'Idrjo · local setup'
 echo '1/5 · Checking system tools'
 if ! find_python || ! command -v pdftotext >/dev/null || ! command -v git >/dev/null || ! command -v curl >/dev/null; then
   if [ "$platform" = darwin ]; then
@@ -139,19 +139,19 @@ if [ "$login" -eq 1 ]; then
   fi
 fi
 venv/bin/python scripts/setup_defaults.py "$provider"
-# Install the `morrow` command (a symlink in ~/.local/bin) so `morrow start` works from any directory.
-scripts/morrow install
-case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "Add ~/.local/bin to your PATH to use the morrow command, or run scripts/morrow start from this folder." ;; esac
+# Install the `idrjo` command (a symlink in ~/.local/bin) so `idrjo start` works from any directory.
+scripts/idrjo install
+case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) echo "Add ~/.local/bin to your PATH to use the idrjo command, or run scripts/idrjo start from this folder." ;; esac
 echo '4/5 · Building your dashboard'
 if [ "$start" -eq 0 ]; then npm --prefix froned-dashbord run build; fi
 echo '5/5 · Opening your workspace'
 if [ "$start" -eq 1 ]; then
-  if [ -n "${MORROW_PORT:-}" ]; then scripts/morrow start --port "$MORROW_PORT"; else scripts/morrow start; fi
+  if [ -n "${IDRJO_PORT:-}" ]; then scripts/idrjo start --port "$IDRJO_PORT"; else scripts/idrjo start; fi
   if [ "$browser" -eq 1 ]; then
-    if [ "$platform" = darwin ]; then open "http://127.0.0.1:${MORROW_PORT:-8100}/#/onboarding"
-    elif command -v xdg-open >/dev/null; then xdg-open "http://127.0.0.1:${MORROW_PORT:-8100}/#/onboarding" >/dev/null 2>&1 || true; fi
+    if [ "$platform" = darwin ]; then open "http://127.0.0.1:${IDRJO_PORT:-8100}/#/onboarding"
+    elif command -v xdg-open >/dev/null; then xdg-open "http://127.0.0.1:${IDRJO_PORT:-8100}/#/onboarding" >/dev/null 2>&1 || true; fi
   fi
 else
-  echo 'Installed. Start later with: morrow start'
+  echo 'Installed. Start later with: idrjo start'
 fi
-echo 'Finish the guided setup in your browser. Morrow will prepare answers.txt for you.'
+echo 'Finish the guided setup in your browser. Idrjo will prepare answers.txt for you.'

@@ -106,9 +106,9 @@ function mermaid() {
         'suppressErrorRendering', 'htmlLabels', 'flowchart', 'themeCSS', 'dompurifyConfig', 'layout'],
       flowchart: { htmlLabels: false, useMaxWidth: false, wrappingWidth: 180 },
       sequence: { useMaxWidth: false, wrap: true },
-      themeVariables: { primaryColor: '#f3eadb', primaryTextColor: '#382d23',
-        primaryBorderColor: '#9b7955', lineColor: '#78634e', secondaryColor: '#edf0e5',
-        tertiaryColor: '#fbf8f2', fontFamily: 'Arial, sans-serif' },
+      themeVariables: { primaryColor: '#e7e7e7', primaryTextColor: '#2e2e2e',
+        primaryBorderColor: '#787878', lineColor: '#636363', secondaryColor: '#edf0e5',
+        tertiaryColor: '#f6f6f6', fontFamily: 'Arial, sans-serif' },
       dompurifyConfig: { FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'img', 'image', 'a', 'foreignObject'] },
     });
     return renderer;

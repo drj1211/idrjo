@@ -844,7 +844,7 @@ test('preparing new research requires the preview confirmation and cancel starts
   let previews = 0, runs = 0;
   await page.route('**/api/preview', route => {
     previews++; expect(route.request().postDataJSON().action).toBe('pipeline');
-    return route.fulfill({ json: { shown: 'morrow research resume --date 2026-10-26', needed: null } });
+    return route.fulfill({ json: { shown: 'idrjo research resume --date 2026-10-26', needed: null } });
   });
   await page.route('**/api/run', route => {
     if (route.request().method() === 'GET') return route.fulfill({ json: idle });
@@ -856,7 +856,7 @@ test('preparing new research requires the preview confirmation and cancel starts
   await page.getByRole('button', { name: 'Update resume library', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('morrow research resume');
+  await expect(dialog).toContainText('idrjo research resume');
   expect(previews).toBe(1); expect(runs).toBe(0);
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(dialog).not.toBeVisible();

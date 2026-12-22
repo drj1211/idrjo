@@ -1,29 +1,29 @@
 #!/bin/zsh
 # Give this computer its user repo: the private GitHub repo that holds one
 # person's inputs, resume, ledger, reports, memory and research, cloned to
-# user/ (or wherever MORROW_USER_DIR points). Also clones the shared
-# Morrow-database into database/ if it is not there yet.
+# user/ (or wherever IDRJO_USER_DIR points). Also clones the shared
+# Idrjo-database into database/ if it is not there yet.
 #
-#   scripts/setup_user.sh                   # create <you>/Morrow-user-<you> from the template
+#   scripts/setup_user.sh                   # create <you>/Idrjo-user-<you> from the template
 #   scripts/setup_user.sh owner/repo        # use a user repo that already exists
 #
 # Needs the GitHub CLI signed in (gh auth login). The repo is created private
-# from the public template GuptaSoujanya/Morrow-user, so its layout and
+# from the public template drj1211/idrjo-user, so its layout and
 # .gitignore are right from the first commit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-template="GuptaSoujanya/Morrow-user"
-database="GuptaSoujanya/Morrow-database"
-user_dir="${MORROW_USER_DIR:-user}"
-database_dir="${MORROW_DATABASE_DIR:-database}"
+template="drj1211/idrjo-user"
+database="drj1211/idrjo-database"
+user_dir="${IDRJO_USER_DIR:-user}"
+database_dir="${IDRJO_DATABASE_DIR:-database}"
 
 if ! command -v gh >/dev/null; then
   echo "Install the GitHub CLI (brew install gh) and run gh auth login first." >&2
   exit 1
 fi
 login=$(gh api user --jq .login)
-repo="${1:-$login/Morrow-user-$login}"
+repo="${1:-$login/Idrjo-user-$login}"
 
 if [ -d "$user_dir/.git" ]; then
   echo "$user_dir is already a clone of $(git -C "$user_dir" remote get-url origin)"
@@ -39,7 +39,7 @@ if [ ! -d "$database_dir/.git" ]; then
 fi
 
 [ -f .env ] || cp .env.example .env
-for pair in "MORROW_USER_DIR=$user_dir" "MORROW_DATABASE_DIR=$database_dir"; do
+for pair in "IDRJO_USER_DIR=$user_dir" "IDRJO_DATABASE_DIR=$database_dir"; do
   key="${pair%%=*}"
   if grep -q "^$key=" .env; then
     sed -i '' "s#^$key=.*#$pair#" .env

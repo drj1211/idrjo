@@ -61,7 +61,7 @@ class _Response:
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("MORROW_COVER_TRENDS", str(tmp_path / "trends"))
+    monkeypatch.setenv("IDRJO_COVER_TRENDS", str(tmp_path / "trends"))
     return tmp_path / "trends"
 
 

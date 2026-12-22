@@ -302,7 +302,7 @@ class LocalSetup:
             original = self._read('.env')
             lines = [line for line in original.splitlines() if not re.match(r'^\s*(?:export\s+)?(' + '|'.join(updates) + r')\s*=', line)]
             if not original:
-                lines = ['# Local Morrow settings. Never commit this file.', 'DRY_RUN=true', 'ANSWER_MODE=auto']
+                lines = ['# Local Idrjo settings. Never commit this file.', 'DRY_RUN=true', 'ANSWER_MODE=auto']
             present = {line.split('=', 1)[0].strip().removeprefix('export ').strip() for line in lines if '=' in line}
             lines.extend(key + '=' + value for key, value in VOLUME_DEFAULTS.items() if key not in present)
             # Single-quoted dotenv values do not expand $VARIABLE or execute shell text.

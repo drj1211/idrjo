@@ -1,6 +1,6 @@
 ---
 name: job-search-diagnostics
-description: Use when a job seeker running Morrow asks why applications get no calls, shortlists or replies, or asks to audit the application funnel, the mailbox, or a job board's applied/inbox pages. Runs the read-only `python3 -m diagnose` audit, reads its report, and turns each ranked cause into a concrete change (env value, code, saved answer, resume line, skill). Never applies, sends or edits accounts.
+description: Use when a job seeker running Idrjo asks why applications get no calls, shortlists or replies, or asks to audit the application funnel, the mailbox, or a job board's applied/inbox pages. Runs the read-only `python3 -m diagnose` audit, reads its report, and turns each ranked cause into a concrete change (env value, code, saved answer, resume line, skill). Never applies, sends or edits accounts.
 ---
 
 # Job-search funnel diagnostics
@@ -79,8 +79,8 @@ checked", JSON key `trail`). A step whose check fails keeps the rules' result.
 
 | Fix kind | Who applies it | Guard |
 |---|---|---|
-| `env` / `profile` settings the causes spell as `KEY=value` | Morrow itself, in `.env` | only to the stricter value; old value kept in a comment; copy under `autofix/` |
-| `answers` (location answers saying Others/Remote/Any) | Morrow itself, from `profile.yaml` | refuses when the profile has no city; cached rows deleted so the bot re-learns |
+| `env` / `profile` settings the causes spell as `KEY=value` | Idrjo itself, in `.env` | only to the stricter value; old value kept in a comment; copy under `autofix/` |
+| `answers` (location answers saying Others/Remote/Any) | Idrjo itself, from `profile.yaml` | refuses when the profile has no city; cached rows deleted so the bot re-learns |
 | `code` causes and the plan's code lines | a coding CLI: opencode → claude → kiro (`AUTOFIX_CLI`, `--cli`) | may edit bot packages and tests only; tests must not get worse; no test deleted; otherwise every change reverted; never committed |
 
 Dry run with `--dry-run` (or `AUTOFIX=false` in `.env`); it reads neither the tree nor the test baseline and writes `autofix.dry-run.md`, never `autofix.md`. A CLI that hangs usually has a stale proxy in its

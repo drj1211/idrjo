@@ -64,7 +64,7 @@ if __name__ == '__main__':
     (ROOT / 'artifacts').mkdir(exist_ok=True)
     (ROOT / 'artifacts/local-setup-resume.pdf').write_bytes(pdf_bytes('Example Candidate\ncandidate@example.com | +91 5555555555 | Pune\nSoftware Engineer at Example Ltd, Jan 2022 - Present\n4 years of experience\nPython, SQL, React\nBSc Computer Science\nlinkedin.com/in/example-candidate'))
     (ROOT / 'artifacts/local-setup-partial.pdf').write_bytes(pdf_bytes('Partial Candidate\npartial@example.com'))
-    with tempfile.TemporaryDirectory(prefix='morrow-onboarding-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='idrjo-onboarding-') as temporary:
         root = Path(temporary)
         dashboard.state.APPLY = root
         for name, relative in [('PROFILE', 'user/inputs/profile.yaml'), ('ANSWERS', 'user/inputs/answers.txt'),

@@ -3,7 +3,7 @@ import {avatar,workspaceAvatar,avatarStorageKey} from './identity.js';
 import {S,hooks} from '../state.js';
 import {icon} from '../icons.js';
 
-const names=['Studio headphones','Antenna scout','Peach explorer','Space helmet','Cream robot','Round-ear companion','Peach antenna','Scholar glasses','Caramel listener','Orbit antenna','Pearl blush','Clear visor','Little star','Round glasses','Pearl astronaut','Morrow planet','Sprout scout','Studio pilot','Spark antenna','Scholar','Cream bowtie','Cat companion','Orbit companion','Trail explorer'];
+const names=['Studio headphones','Antenna scout','Peach explorer','Space helmet','Cream robot','Round-ear companion','Peach antenna','Scholar glasses','Caramel listener','Orbit antenna','Pearl blush','Clear visor','Little star','Round glasses','Pearl astronaut','Idrjo planet','Sprout scout','Studio pilot','Spark antenna','Scholar','Cream bowtie','Cat companion','Orbit companion','Trail explorer'];
 const extras=['Bunny companion','Mushroom companion','Pilot helmet','Professor','Bear companion','Beanie listener','Stargazer','Earmuff explorer'];
 const friends=['Fox companion','Aviator','Bookworm','Botanist','Penguin companion','Knitted explorer','Music lover','Owl companion','Frog companion','Navigator','Artist','Cloud companion','Turtle companion','Studio listener','Bunny explorer','Space explorer'];
 const choices=[...names.map((name,index)=>({name,index})),...extras.map((name,i)=>({name,index:i+32})),...friends.map((name,i)=>({name,index:i+48}))];
@@ -28,8 +28,8 @@ export function openAvatarPicker(){
       grid.scrollTop=0;
     }}));
   }
-  dialog.append(h('div',{class:'confirm-body'},h('div',{class:'avatar-picker-heading'},preview,h('div',{},h('h2',{id:'avatar-title',text:'Find your Morrow alter ego'}),h('p',{class:'muted',text:'Your workspace, a little more you.'}),selectedName)),
-    collections,grid,h('p',{class:'small muted avatar-picker-note',text:'Only changes your avatar in Morrow on this browser. Your platform profile photos stay as they are.'}),feedback,
+  dialog.append(h('div',{class:'confirm-body'},h('div',{class:'avatar-picker-heading'},preview,h('div',{},h('h2',{id:'avatar-title',text:'Find your Idrjo alter ego'}),h('p',{class:'muted',text:'Your workspace, a little more you.'}),selectedName)),
+    collections,grid,h('p',{class:'small muted avatar-picker-note',text:'Only changes your avatar in Idrjo on this browser. Your platform profile photos stay as they are.'}),feedback,
     h('div',{class:'row end avatar-picker-actions'},h('button',{class:'btn',type:'button',text:'Cancel',onclick:()=>dialog.close()}),h('button',{class:'btn btn-primary',type:'button',text:'Use this avatar',onclick:()=>{
       try{localStorage.setItem(avatarStorageKey(),String(selected));}catch{feedback.hidden=false;feedback.textContent='Browser storage is unavailable. Allow local storage, then try again.';return;}
       S.pendingFocusKey='change-avatar';dialog.close();hooks.requestRender();

@@ -1,4 +1,4 @@
-"""Save and re-open drafts using Morrow's already signed-in Google browser.
+"""Save and re-open drafts using Idrjo's already signed-in Google browser.
 
 Only compose, upload, save/close and search are used. There is no send action.
 Unknown account, ambiguous matches and interrupted writes fail closed.
@@ -232,7 +232,7 @@ class GmailDrafts:
         self.visible('input[name=subjectbox]')[0].send_keys(subject)
         message = self.visible('[contenteditable=true][aria-label="Message Body"]')[0]
         body = self.insert_pitch(message, body)
-        with tempfile.TemporaryDirectory(prefix='morrow-resume-') as folder:
+        with tempfile.TemporaryDirectory(prefix='idrjo-resume-') as folder:
             attachment = Path(folder) / filename
             attachment.write_bytes(payload)
             attachment.chmod(0o600)

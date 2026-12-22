@@ -2,11 +2,14 @@
 
 import logging
 import os
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from .models import Settings
-from . import paths
+from . import paths, safe_mode
+
+_ENV_LOCK = threading.Lock()
 
 
 logger = logging.getLogger(__name__)
@@ -65,7 +68,7 @@ def _env_list(key: str, default: List[str]) -> List[str]:
 def _absolute_path(value: str, repo_root: Path) -> str:
     if not value:
         return value
-    # user/... and database/... follow MORROW_USER_DIR and MORROW_DATABASE_DIR.
+    # user/... and database/... follow IDRJO_USER_DIR and IDRJO_DATABASE_DIR.
     return str(paths.resolve(value, repo_root).resolve())
 
 
@@ -82,10 +85,18 @@ def load_settings(
             "`pip install python-dotenv`."
         ) from exc
 
-    if env_path is None:
-        load_dotenv()
-    else:
-        load_dotenv(dotenv_path=env_path)
+    with _ENV_LOCK:
+        safe_mode_given = "SAFE_MODE" in os.environ
+        sites_given = safe_mode.SITES_KEY in os.environ
+        if env_path is None:
+            load_dotenv()
+        else:
+            load_dotenv(dotenv_path=env_path)
+        # SAFE_MODE comes from the file on every load and is not left in the environment, so a
+        # long-running process (the dashboard) and the runs it starts never act on a stale value.
+        safe_mode_value = os.environ.get("SAFE_MODE") if safe_mode_given else os.environ.pop("SAFE_MODE", None)
+        sites_value = (os.environ.get(safe_mode.SITES_KEY) if sites_given
+                       else os.environ.pop(safe_mode.SITES_KEY, None))
 
     defaults = Settings()
     values: Dict[str, Any] = {
@@ -197,6 +208,9 @@ def load_settings(
         "platforms": os.getenv("PLATFORMS", defaults.platforms),
         "platform_limit": _env_int("PLATFORM_LIMIT", defaults.platform_limit),
         "startup_jobs": _env_bool("STARTUP_JOBS", defaults.startup_jobs),
+        # On unless .env clearly says off: a missing or misspelt line keeps every account safe.
+        "safe_mode": safe_mode.parse(safe_mode_value),
+        "safe_mode_sites": sites_value,
         "autofix": _env_bool("AUTOFIX", defaults.autofix),
         "leads_auto_reply": _env_bool("LEADS_AUTO_REPLY", defaults.leads_auto_reply),
         "leads_days": _env_int("LEADS_DAYS", defaults.leads_days),

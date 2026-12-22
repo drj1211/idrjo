@@ -18,8 +18,8 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 
-MARKER = ".morrow-managed.json"
-METADATA = ".morrow-connections.json"
+MARKER = ".idrjo-managed.json"
+METADATA = ".idrjo-connections.json"
 
 
 class BrowserProfileLocked(ValueError):
@@ -117,7 +117,7 @@ def managed_profile(base: str) -> bool:
 def local_hostnames() -> set:
     """Every name this machine writes into a Chrome SingletonLock, case-folded.
 
-    Chrome records the Bonjour name ("Soujanya-Mac.local") while gethostname() can answer
+    Chrome records the Bonjour name ("My-Mac.local") while gethostname() can answer
     with the computer name ("MacBookPro") once the network changes, so a lock left by a
     killed Chrome on this very machine looked like a live browser on another host and
     blocked every run until the file was deleted by hand.
@@ -424,7 +424,7 @@ def verify(driver, provider: Provider, expected: str = "") -> dict:
             return {"state": "needs_sign_in", "message": provider.label + " is showing its sign-in screen. Finish signing in in this browser, then check again."}
         if provider.id == "hirist":
             if re.match(r"^/registration(?:/|$)", urlsplit(driver.current_url).path):
-                return {"state": "needs_attention", "message": "Hirist is showing profile setup or editing. Finish or save the required details, then check again so Morrow can open your completed profile. You do not need to change your login."}
+                return {"state": "needs_attention", "message": "Hirist is showing profile setup or editing. Finish or save the required details, then check again so Idrjo can open your completed profile. You do not need to change your login."}
             if any(line.strip().casefold() in {"404", "page not found", "profile not found", "something went wrong"} for line in text.splitlines()):
                 return {"state": "needs_attention", "retryable": True,
                         "message": "Hirist could not load your profile. Retry the check after the page is available; this does not mean you are signed out."}

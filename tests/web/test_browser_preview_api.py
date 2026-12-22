@@ -68,7 +68,7 @@ def test_access_is_checked_again_before_delivering_a_captured_frame(site, monkey
 
 def start_synthetic(site):
     return site.runner.start(Command('Synthetic browser worker', (sys.executable, '-c',
-        'import os,time; print(os.environ["MORROW_BROWSER_PREVIEW_DIR"],flush=True); time.sleep(30)')), 'synthetic')
+        'import os,time; print(os.environ["IDRJO_BROWSER_PREVIEW_DIR"],flush=True); time.sleep(30)')), 'synthetic')
 
 
 def test_runner_creates_private_registry_and_cleans_it_after_stop(site):

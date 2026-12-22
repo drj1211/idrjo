@@ -25,7 +25,7 @@ class SetupError(ValueError):
 def private_root(root):
     root = Path(root).resolve()
     # Snapshots live inside the person's private user repo (user/ by default,
-    # MORROW_USER_DIR otherwise); private/runner/ is gitignored there.
+    # IDRJO_USER_DIR otherwise); private/runner/ is gitignored there.
     user = Path(paths.user_dir())
     current, parts = (Path(user.anchor), user.parts[1:]) if user.is_absolute() else (root, user.parts)
     for part in (*parts, 'private', 'runner'):

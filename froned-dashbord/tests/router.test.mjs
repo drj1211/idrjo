@@ -47,3 +47,9 @@ test('a missing route never preloads private workspace content for any identity'
     assert.equal(preloadRoute(route, context), null);
   }
 });
+
+test('the Job list route keeps its tab argument', () => {
+  assert.deepEqual(parseHash('#/jobs'), { name: 'jobs', arg: '' });
+  assert.deepEqual(parseHash('#/jobs/skipped'), { name: 'jobs', arg: 'skipped' });
+  assert.equal(routeHref('jobs', 'applied'), '#/jobs/applied');
+});

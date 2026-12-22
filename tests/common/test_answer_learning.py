@@ -44,7 +44,7 @@ def test_new_answer_is_saved_then_reused_for_a_paraphrase_without_model(tmp_path
     assert first.resolve("How soon can you join?").answer.text == "30 days"
     text = Path(first.book.path).read_text()
     assert "Q: How soon can you join?\nA: 30 days" in text
-    assert "# Morrow learned:" in text
+    assert "# Idrjo learned:" in text
     second = engine(tmp_path, client)
     result = second.resolve("What is your notice period?")
     assert result.answer.text == "30 days"
@@ -168,7 +168,7 @@ def test_user_value_arriving_during_model_request_is_not_overwritten(tmp_path):
 
 
 def test_saved_answer_event_emitted_once_after_successful_write(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("MORROW_ANSWER_EVENT_TOKEN", "test-token")
+    monkeypatch.setenv("IDRJO_ANSWER_EVENT_TOKEN", "test-token")
     subject = engine(tmp_path, Client(response()))
     subject.resolve("How soon can you join?")
     subject.resolve("How soon can you join?")
@@ -182,7 +182,7 @@ def test_saved_answer_event_emitted_once_after_successful_write(tmp_path, monkey
 
 def test_failed_save_does_not_emit_a_success_event(tmp_path, monkeypatch, capsys):
     from common import answers
-    monkeypatch.setenv("MORROW_ANSWER_EVENT_TOKEN", "test-token")
+    monkeypatch.setenv("IDRJO_ANSWER_EVENT_TOKEN", "test-token")
     def fail(*args):
         raise OSError("write unavailable")
     monkeypatch.setattr(answers, "atomic_write_text", fail)
@@ -278,7 +278,7 @@ engine = AnswerEngine(Ledger(':memory:'), Client(), Profile(full_name='Test', no
 assert engine.resolve('How soon can you join?').answer.text == '30 days'
 '''
     environment = dict(os.environ, PYTHONPATH=str(root))
-    environment.pop("MORROW_ANSWER_EVENT_TOKEN", None)
+    environment.pop("IDRJO_ANSWER_EVENT_TOKEN", None)
     children = [subprocess.Popen([sys.executable, "-c", script], cwd=tmp_path, env=environment,
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE) for _ in range(3)]
     for child in children:

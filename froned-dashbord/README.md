@@ -1,19 +1,19 @@
-# Morrow — your career workspace
+# Idrjo — your career workspace
 
-Morrow starts in **free beta** mode. It opens directly into your workspace with all
-tools available, no Morrow login, no plan restrictions, and no billing or access
+Idrjo starts in **free beta** mode. It opens directly into your workspace with all
+tools available, no Idrjo login, no plan restrictions, and no billing or access
 administration screens. Each person runs their own copy on their computer.
 
 ## Local open-source setup
 
-From the parent Morrow folder, run `bash setup.sh`. It installs this dashboard,
+From the parent Idrjo folder, run `bash setup.sh`. It installs this dashboard,
 configures Claude or Kiro, and opens `http://127.0.0.1:8100/#/onboarding`.
 Local onboarding starts with resume upload. Claude or Kiro extracts a draft of
 your details and skills, then suggests target roles and work locations. Review
 and edit these before saving your profile and preparing `user/inputs/answers.txt`
 automatically in a background job. Drafts, the resume, and settings stay in the
 parent workspace; extraction and answer preparation send text to your assistant. No account
-API or Morrow login is needed. See the parent README for installation and privacy.
+API or Idrjo login is needed. See the parent README for installation and privacy.
 
 Run the isolated onboarding UI test with:
 
@@ -34,29 +34,29 @@ Use Node.js 22.19 or newer, zsh, and the parent project's Python requirements. F
 project, install the launcher once:
 
 ```sh
-scripts/morrow install
-morrow start
+scripts/idrjo install
+idrjo start
 ```
 
-Installation creates `~/.local/bin/morrow`, a symlink to this checkout's launcher. With
-`~/.local/bin` on your `PATH`, `morrow start` works from any directory. You can also run
-`scripts/morrow start` directly from the parent project without installing it.
+Installation creates `~/.local/bin/idrjo`, a symlink to this checkout's launcher. With
+`~/.local/bin` on your `PATH`, `idrjo start` works from any directory. You can also run
+`scripts/idrjo start` directly from the parent project without installing it.
 
 Open **http://127.0.0.1:8100/**. The launcher builds the frontend, starts the Python backend in
 the background, and waits for `/api/session` to confirm that the free beta is ready. It always
-uses beta mode, ignoring `MORROW_MODE=accounts` and account-service settings. The terminal can
+uses beta mode, ignoring `IDRJO_MODE=accounts` and account-service settings. The terminal can
 be closed after startup succeeds.
 
 | Command | Purpose |
 | --- | --- |
-| `morrow start` | Start the free beta, or reuse this launcher's running dashboard |
-| `morrow start --port 8116` | Start the free beta on a different local port |
-| `morrow stop` | Stop only the dashboard process group owned by this launcher |
-| `morrow restart` | Rebuild and restart the owned dashboard |
-| `morrow status` | Check the owned dashboard and readiness |
-| `morrow logs` | Follow `reports/morrow/dashboard.log` in the parent checkout |
+| `idrjo start` | Start the free beta, or reuse this launcher's running dashboard |
+| `idrjo start --port 8116` | Start the free beta on a different local port |
+| `idrjo stop` | Stop only the dashboard process group owned by this launcher |
+| `idrjo restart` | Rebuild and restart the owned dashboard |
+| `idrjo status` | Check the owned dashboard and readiness |
+| `idrjo logs` | Follow `reports/idrjo/dashboard.log` in the parent checkout |
 
-Each command also works as `scripts/morrow <command>` from the parent project. An unrelated
+Each command also works as `scripts/idrjo <command>` from the parent project. An unrelated
 process on port 8100 is reported as a conflict and left running. The launcher does not start
 or stop Docker, PostgreSQL, or the account API. Finish any active work before restarting.
 
@@ -70,7 +70,7 @@ npm start -- --mode beta
 `npm start` loads `.env.local`, builds the frontend, and starts the Python server.
 It uses `../venv/bin/python` when available; otherwise `python3`. Override the
 interpreter with `DASHBOARD_PYTHON`, or choose a port with `npm start -- --mode beta --port 8102`.
-For this manual command, beta is the default unless `MORROW_MODE` selects accounts; `--mode beta`
+For this manual command, beta is the default unless `IDRJO_MODE` selects accounts; `--mode beta`
 overrides that environment setting. Stop a manually started server with Ctrl+C in its terminal.
 The launcher does not take ownership of it.
 
@@ -86,29 +86,29 @@ session are still needed to run the corresponding tools.
 
 Accounts, plan gates, payments, and administration are retained for a later release.
 Use the manual developer setup below to enable them with `npm start -- --mode accounts`.
-The beta launcher rejects `morrow start accounts`; it does not manage the account services.
+The beta launcher rejects `idrjo start accounts`; it does not manage the account services.
 Account mode still requires authentication and fails closed if its backend is unavailable.
 
-Use the PostgreSQL/API stack described in [morrow-api/README.md](../morrow-api/README.md).
-Start that backend first, from the sibling `morrow-api` folder:
+Use the PostgreSQL/API stack described in [idrjo-api/README.md](../idrjo-api/README.md).
+Start that backend first, from the sibling `idrjo-api` folder:
 
 ```sh
 uv sync --locked
 docker compose up -d --build
 ```
 
-On a fresh checkout, run `uv run morrow init-local` before starting Compose to create
+On a fresh checkout, run `uv run idrjo init-local` before starting Compose to create
 its private configuration. Keep an existing `.env`; it contains the configured
 database credentials. The local test administrator is `admin@example.com`.
 Its generated password, when bootstrapped, is in
-`../morrow-api/.runtime/bootstrap-admin.txt`, which is private and ignored by Git.
+`../idrjo-api/.runtime/bootstrap-admin.txt`, which is private and ignored by Git.
 
 In this frontend folder, create an ignored `.env.local`:
 
 ```dotenv
-MORROW_MODE=accounts
-MORROW_API_URL=http://127.0.0.1:8200
-MORROW_WORKSPACE_OWNER_EMAIL=admin@example.com
+IDRJO_MODE=accounts
+IDRJO_API_URL=http://127.0.0.1:8200
+IDRJO_WORKSPACE_OWNER_EMAIL=admin@example.com
 ```
 
 Then start the existing dashboard:
@@ -125,7 +125,7 @@ origin. It uses `../venv/bin/python` when available; otherwise `python3`.
 Override the interpreter with `DASHBOARD_PYTHON`, or choose a dashboard port with
 `npm start -- --mode accounts --port 8102` and update the backend's `PUBLIC_ORIGIN` accordingly.
 Stop this foreground dashboard with Ctrl+C. Manage the API and PostgreSQL separately with
-Docker Compose from `morrow-api/`; `morrow stop` does not stop those services.
+Docker Compose from `idrjo-api/`; `idrjo stop` does not stop those services.
 
 ## Accounts and plans (accounts mode only)
 
@@ -155,13 +155,13 @@ connect an AI session. Administrators can edit plan names, descriptions, module
 access, and the matching provider plan/price IDs. Individual automation runtimes are still
 pending, so included tools clearly show when execution is not connected.
 
-Configure Google, SMTP, and payment credentials in **`morrow-api/.env`**, not frontend
+Configure Google, SMTP, and payment credentials in **`idrjo-api/.env`**, not frontend
 code or `.env.local`. Set `PUBLIC_ORIGIN=http://127.0.0.1:8100` there. Google callbacks
 use `/api/v1/auth/google/callback` on that dashboard origin; verification, recovery,
 and payment returns open the existing dashboard's hash routes. Provider credentials
 are required for live Google sign-in, email delivery, and checkout. The
 backend README documents configuration and local test-mode setup. For India payments,
-follow [Razorpay setup](../morrow-api/PAYMENTS_SETUP.md). Restart the dashboard server
+follow [Razorpay setup](../idrjo-api/PAYMENTS_SETUP.md). Restart the dashboard server
 after updating its API proxy so Razorpay webhook signatures are forwarded.
 
 ## Setup checklist and Connections
@@ -172,7 +172,7 @@ change. Drafts save to the account with version checks; conflicting saves preser
 the edits on screen.
 
 For the workspace owner, step 4 also shows **Your private data repo**: the git clone under
-`user/` that the CLI bots read. **Connect repo** creates it from the Morrow-user template (or
+`user/` that the CLI bots read. **Connect repo** creates it from the Idrjo-user template (or
 clones a repo you name) with the GitHub CLI on this computer, and **Finish setup** then copies the
 saved profile and resume into it. The free beta shows the same card under **Preferences →
 Connections & maintenance**.
@@ -204,7 +204,7 @@ uploading again. Finishing setup requires saving any profile changes first.
 close, reconnect, or **Change account** there. Changing or disconnecting an account
 requires confirmation and clears that provider's sign-in data in the selected browser
 group. Changed account emails, including an explicitly cleared email, survive reload.
-Switching Morrow users cancels pending UI requests and removes the prior user's view;
+Switching Idrjo users cancels pending UI requests and removes the prior user's view;
 subsequent connection requests use the newly authenticated tenant's private directory.
 
 **Activity → Sign-in browsers** also controls the windows opened during setup, even
@@ -232,7 +232,7 @@ guidance. The recommendation-recipient email is never used as the account identi
 
 An abandoned Chrome lock no longer disables sign-in when its recorded process on
 this computer is confirmed gone. Chrome handles its own recovery when opened;
-Morrow does not delete lock files or saved sign-ins. Live or uncertain locks remain
+Idrjo does not delete lock files or saved sign-ins. Live or uncertain locks remain
 blocked, with separate guidance for a running workflow and an occupied browser
 profile. LinkedIn's separate profile does not block the main browser group.
 If an account page times out or encounters a network error, a usable sign-in
@@ -247,7 +247,7 @@ security-check screens take priority over old page elements. Public profile URLs
 alone never verify a session. An optional email remains a separate identity check;
 editable email fields and email addresses in posts do not identify the account.
 
-Google sign-in to **Morrow** authenticates the dashboard account through Firebase or
+Google sign-in to **Idrjo** authenticates the dashboard account through Firebase or
 the configured identity provider. Signing in to **Google / Gmail inside automation
 Chrome** establishes a separate browser session used by job sites. One does not sign
 you into the other, and onboarding does not ask for passwords or cookie exports.
@@ -288,8 +288,8 @@ remain on disk.
 | `GET /api/connections?scope=main` | This account's browser status; supported parallel scopes are `lane:hirist`, `lane:instahyre`, `lane:cutshort`, and `lane:wellfound` |
 | `POST /api/connections/{provider}/{action}` | `open`, `check`, `close`, `switch`, or `disconnect`, with `scope` and optional `expected_account` |
 | `POST /api/runner/setup` | Prepare the selected private inputs using the saved `version` and `profile_version`; the server fetches files through the authenticated account API |
-| `GET /api/runner/repo` | Workspace owner only: whether `user/` (or `MORROW_USER_DIR`) is a git clone, its remote, whether `database/course` is present and which input files exist. Also available in the free beta |
-| `POST /api/runner/repo` | Workspace owner only: run `scripts/setup_user.sh` (optional `repo` as `owner/name`) to create the private repo from the Morrow-user template or clone an existing one, and clone Morrow-database. Needs the GitHub CLI signed in on this computer; refused while a workflow runs |
+| `GET /api/runner/repo` | Workspace owner only: whether `user/` (or `IDRJO_USER_DIR`) is a git clone, its remote, whether `database/course` is present and which input files exist. Also available in the free beta |
+| `POST /api/runner/repo` | Workspace owner only: run `scripts/setup_user.sh` (optional `repo` as `owner/name`) to create the private repo from the Idrjo-user template or clone an existing one, and clone Idrjo-database. Needs the GitHub CLI signed in on this computer; refused while a workflow runs |
 | `POST /api/runner/repo/sync` | Workspace owner, accounts mode: merge the saved account profile into `user/inputs/profile.yaml` (existing facts kept, previous file backed up under `inputs/backups/`) and save the selected resume PDF to `user/resume/`, using the saved `version` and `profile_version` |
 
 Onboarding state and profile facts live in tenant-scoped PostgreSQL tables; uploaded
@@ -304,7 +304,7 @@ Paths below are relative to the parent workspace and are private runtime data:
 | Ordinary account browser groups | `user/private/connections/<tenant-id>/<main\|linkedin\|lane-board>/chrome/` |
 | Owner's existing browser groups | Configured `BROWSER_PROFILE_DIR` and `LINKEDIN_BROWSER_PROFILE_DIR`, each with its `chrome/` subfolder; defaults are `user/browser/naukri` and `user/browser/linkedin` |
 | Owner's parallel board groups | `lanes/<board>/chrome/` beside the configured main profile directory |
-| Connection status/account labels | `.morrow-connections.json` beside each group's `chrome/` folder |
+| Connection status/account labels | `.idrjo-connections.json` beside each group's `chrome/` folder |
 | Prepared profile and resume | `user/private/runner/<tenant-id>/<snapshot-id>/profile.yaml` and `resume.pdf`; `current.json` selects that tenant's snapshot |
 
 Private directories use restrictive filesystem permissions, and these paths stay out
@@ -322,7 +322,7 @@ that access. Preparing a tenant's inputs does not switch the owner's active snap
 
 The original owner's dashboard retains its existing tools and data. Execution,
 shared browser sessions, server settings, schedules, and the shared course remain
-restricted to the administrator whose email matches `MORROW_WORKSPACE_OWNER_EMAIL`.
+restricted to the administrator whose email matches `IDRJO_WORKSPACE_OWNER_EMAIL`.
 Other accounts use tenant-scoped data views and plan gates; they cannot execute
 these shared workflows. The original workspace includes:
 
@@ -371,7 +371,7 @@ these shared workflows. The original workspace includes:
   clear loading/retry states and draft-preserving saves.
 - **Interactive charts:** trend/bars toggle, channel filters, crosshairs, touch/keyboard date
   inspection, score-range exploration and outcome rings, all driven by the actual records.
-- **Morrow design:** dark glass navigation/dock, layered charcoal cards, original avatar art,
+- **Idrjo design:** dark glass navigation/dock, layered charcoal cards, original avatar art,
   duotone navigation, local typography, restrained motion and reduced-motion support.
 
 See [CAPABILITIES.md](CAPABILITIES.md) for the original local-tool inventory and data
@@ -423,7 +423,7 @@ Commands started separately in a terminal are outside this console's process con
 | Layer | Responsibility |
 | --- | --- |
 | `froned-dashbord`, port 8100 | All screens, shared visual system, session-aware routing, and same-origin API proxy |
-| `morrow-api`, port 8200 | Authentication, roles, module access, subscriptions, audit logs, and private storage APIs |
+| `idrjo-api`, port 8200 | Authentication, roles, module access, subscriptions, audit logs, and private storage APIs |
 | PostgreSQL and artifact storage | Separate user records and private files; no user data is stored in Git |
 | Existing workspace scripts and files | Owner-only bot execution and original local history |
 
@@ -656,7 +656,7 @@ local date recorded for each completion. Older imported progress without dates
 does not create invented streaks or calendar entries.
 
 Learning activity uses the local `user/memory/learning.json` store described below;
-code drafts and verified scores use `user/memory/code-practice.json`. No Morrow
+code drafts and verified scores use `user/memory/code-practice.json`. No Idrjo
 account is required in the free beta. To verify the feature without changing your
 own progress, run `npm run test:learning`; its server uses temporary synthetic data
 and blocks all non-learning actions.
@@ -681,7 +681,7 @@ invalid AI output, and connection failures are shown with recovery actions; no
 placeholder questions are presented as generated work.
 
 Choose **Start AI practice** to prepare the first papers and enable automatic daily
-preparation. The setting can be paused at any time. While Morrow is running, it checks
+preparation. The setting can be paused at any time. While Idrjo is running, it checks
 for missing daily papers every minute and catches up when restarted. Unfinished
 papers and their answers carry forward; new questions adapt to the next unfinished
 material, read state, prior attempts, and previous questions. Reading a source and
@@ -726,7 +726,7 @@ labeled related coding exercise. The same problem shares drafts and daily best
 scores across the sheet, daily lesson, and AI paper. Written paper submission and
 code submission remain separate actions.
 
-Code executes on the computer running Morrow. Python and JavaScript implement
+Code executes on the computer running Idrjo. Python and JavaScript implement
 `solve(input)`; C++ starters include a bundled JSON parser and a standard-input/output
 wrapper. Existing standalone C++ programs can also read JSON from stdin and output
 one JSON value. No cloud compiler or paid execution service is used.

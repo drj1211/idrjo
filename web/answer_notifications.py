@@ -7,7 +7,7 @@ import secrets
 from pathlib import Path
 from common import paths
 
-PREFIX = "MORROW_ANSWER_EVENT "
+PREFIX = "IDRJO_ANSWER_EVENT "
 MAX_EVENT_BYTES = 65536
 
 

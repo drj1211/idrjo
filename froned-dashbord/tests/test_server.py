@@ -74,29 +74,29 @@ def test_beta_preserves_local_host_and_write_origin_checks(app):
 
 
 def test_beta_is_default_even_with_old_account_configuration(monkeypatch):
-    monkeypatch.delenv('MORROW_MODE', raising=False)
-    monkeypatch.setenv('MORROW_API_URL', 'http://127.0.0.1:1')
+    monkeypatch.delenv('IDRJO_MODE', raising=False)
+    monkeypatch.setenv('IDRJO_API_URL', 'http://127.0.0.1:1')
     options = dashboard.launch_options([])
     assert options.mode == 'beta' and options.account_url is None
-    monkeypatch.setenv('MORROW_MODE', 'accounts')
+    monkeypatch.setenv('IDRJO_MODE', 'accounts')
     assert dashboard.launch_options([]).account_url == 'http://127.0.0.1:1'
     assert dashboard.launch_options(['--mode', 'beta']).account_url is None
 
 
 def test_accounts_mode_requires_valid_explicit_configuration(monkeypatch):
-    monkeypatch.delenv('MORROW_API_URL', raising=False)
+    monkeypatch.delenv('IDRJO_API_URL', raising=False)
     assert dashboard.launch_options(['--mode', 'accounts']).account_url == 'http://127.0.0.1:8200'
-    monkeypatch.setenv('MORROW_MODE', 'typo')
+    monkeypatch.setenv('IDRJO_MODE', 'typo')
     with pytest.raises(SystemExit):
         dashboard.launch_options([])
-    monkeypatch.setenv('MORROW_API_URL', '')
+    monkeypatch.setenv('IDRJO_API_URL', '')
     with pytest.raises(SystemExit):
         dashboard.launch_options(['--mode', 'accounts'])
 
 
 def test_beta_does_not_use_account_runner_snapshot(monkeypatch, tmp_path):
     monkeypatch.setattr(dashboard.state, 'APPLY', tmp_path)
-    monkeypatch.setenv('MORROW_WORKSPACE_OWNER_EMAIL', 'old-owner@example.com')
+    monkeypatch.setenv('IDRJO_WORKSPACE_OWNER_EMAIL', 'old-owner@example.com')
     monkeypatch.setattr(dashboard.runner_setup, 'runtime_environment', lambda root, email: {'OWNER': email} if email else {})
     app = dashboard.DashboardServer(0, dashboard.launch_options(['--mode', 'beta']).account_url)
     try:
@@ -125,7 +125,7 @@ def test_missing_browser_page_is_a_static_html_404_without_account_lookup(app, m
     if method == 'HEAD':
         assert body == b''
     else:
-        assert b'A little off course.' in body and b'Back to Morrow' in body
+        assert b'A little off course.' in body and b'Back to Idrjo' in body
         assert b'href="/#/"' in body and b'<script' not in body
         assert b'must-not-appear' not in body and b'/api/' not in body
     connection.close()

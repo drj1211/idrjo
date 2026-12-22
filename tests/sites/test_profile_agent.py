@@ -1077,7 +1077,7 @@ def test_linkedin_projects_are_verified_on_their_detail_page(monkeypatch):
     description = 'A local career workspace with specialist agents and a study plan.'
     def read(driver, url):
         if url.endswith('details/projects/'):
-            return 'Projects Morrow ' + description
+            return 'Projects Idrjo ' + description
         if url.endswith('details/certifications/'):
             return 'Licenses & certifications AWS Academy Cloud Architecting'
         if url.endswith('details/education/'):
@@ -1085,11 +1085,11 @@ def test_linkedin_projects_are_verified_on_their_detail_page(monkeypatch):
         return 'Profile Headline'
     monkeypatch.setattr(profile_agent, '_read_page', read)
     page = profile_agent._read_profile(Driver(), board)
-    assert profile_agent.verify(description, page, *profile_agent._locate('Project: Morrow'))[0] is True
+    assert profile_agent.verify(description, page, *profile_agent._locate('Project: Idrjo'))[0] is True
     assert profile_agent.verify('AWS Academy Cloud Architecting', page)[0] is True
     assert profile_agent.verify('B.Tech Computer Science Example University', page)[0] is True
     assert profile_agent.verify('A completely different trading platform with automated market analysis.',
-                                page, *profile_agent._locate('Project: Morrow'))[0] is False
+                                page, *profile_agent._locate('Project: Idrjo'))[0] is False
 
 
 def test_cutshort_reads_own_talent_card_and_survey_not_only_dashboard(monkeypatch):
@@ -1232,11 +1232,11 @@ def test_a_semicolon_list_is_checked_item_by_item_across_the_page():
 
 def test_an_entry_name_followed_by_its_dates_matches_across_the_boards_own_labels():
     page = ('Projects Add project llm-eval-harness editOneTheme Self (Offsite) Sep 2026 to Sep 2026 ( Full Time ) '
-            'Built a CLI prototype. Morrow editOneTheme Self (Offsite) Aug 2026 to Oct 2026 ( Full Time ) Built a workspace.')
-    assert profile_agent.verify('llm-eval-harness Sep 2026 to Sep 2026; Morrow Aug 2026 to Oct 2026', page,
+            'Built a CLI prototype. Idrjo editOneTheme Self (Offsite) Aug 2026 to Oct 2026 ( Full Time ) Built a workspace.')
+    assert profile_agent.verify('llm-eval-harness Sep 2026 to Sep 2026; Idrjo Aug 2026 to Oct 2026', page,
                                 'Projects (6) and project dates') == (True, [])
-    assert profile_agent.verify('llm-eval-harness Sep 2026 to Sep 2026; Morrow Aug 2026 to Nov 2026', page,
-                                'Projects (6) and project dates') == (False, ['Morrow Aug 2026 to Nov 2026'])
+    assert profile_agent.verify('llm-eval-harness Sep 2026 to Sep 2026; Idrjo Aug 2026 to Nov 2026', page,
+                                'Projects (6) and project dates') == (False, ['Idrjo Aug 2026 to Nov 2026'])
 
 
 def test_a_jobs_skills_count_after_a_long_job_profile_and_under_the_boards_own_label():
@@ -1429,7 +1429,7 @@ def test_a_boards_own_name_with_a_dash_and_ampersand_is_a_list_item_not_prose():
 
 
 def test_a_list_of_entries_each_described_on_the_page_is_not_cut_off_by_the_window():
-    names = ['llm-eval-harness', 'Morrow', 'agentic-rag-benchmark', 'inference-latency-profiler',
+    names = ['llm-eval-harness', 'Idrjo', 'agentic-rag-benchmark', 'inference-latency-profiler',
              'Cohart Study Guide', 'RideMate']
     page = 'Quick links Employment Projects Personal details ' + 'x' * 3000 + ' Projects '
     page += ' '.join('%s Self (Offsite) Sep 2026 to Sep 2026 %s' % (name, 'd' * 220) for name in names)

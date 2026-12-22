@@ -240,7 +240,7 @@ def make_local(settings, profile, client, company, contact, base):
         subject, body = written
         progress.record(settings.db_path, sender, company, 'attaching', 'Adding the résumé PDF and subject.', job)
         message = mail.build_message(sender, lead, subject, body, profile, attachment)
-        message.replace_header('Message-ID', f'<company-pitch-{key}@morrow.local>')
+        message.replace_header('Message-ID', f'<company-pitch-{key}@idrjo.local>')
         folder = Path(settings.report_dir) / time.strftime('%Y-%m-%d') / 'emails'
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f'company-pitch-{key}.eml'

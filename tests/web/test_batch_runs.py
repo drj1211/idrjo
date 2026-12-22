@@ -107,7 +107,7 @@ def test_three_job_sites_overlap_with_private_sessions_outputs_and_independent_s
     script = ("import json,os,time; from pathlib import Path; "
               "p=Path(os.environ['RESUME_OUT_DIR']); p.mkdir(parents=True); "
               "(p/'probe.json').write_text(json.dumps({k:os.environ[k] for k in "
-              "('BROWSER_PROFILE_DIR','RESUME_OUT_DIR','MORROW_RESUME_LIBRARY_DIR','SCREENSHOT_DIR','MORROW_RUN_ID')})); "
+              "('BROWSER_PROFILE_DIR','RESUME_OUT_DIR','IDRJO_RESUME_LIBRARY_DIR','SCREENSHOT_DIR','IDRJO_RUN_ID')})); "
               "print('Synthetic agent ready',flush=True); time.sleep(30)")
     monkeypatch.setitem(server.ACTIONS, "naukri", lambda options, save:
                         Command("Naukri", (sys.executable, "-c", script)))
@@ -128,10 +128,10 @@ def test_three_job_sites_overlap_with_private_sessions_outputs_and_independent_s
         time.sleep(.01)
     probes = [json.loads(path.read_text()) for path in output.glob("runs/*/probe.json")]
     assert len(probes) == 3
-    for key in ("BROWSER_PROFILE_DIR", "RESUME_OUT_DIR", "SCREENSHOT_DIR", "MORROW_RUN_ID"):
+    for key in ("BROWSER_PROFILE_DIR", "RESUME_OUT_DIR", "SCREENSHOT_DIR", "IDRJO_RUN_ID"):
         assert len({probe[key] for probe in probes}) == 3, key
     assert {Path(probe["BROWSER_PROFILE_DIR"]).name for probe in probes} == {"naukri", "hirist", "instahyre"}
-    assert {probe["MORROW_RESUME_LIBRARY_DIR"] for probe in probes} == {str(output)}
+    assert {probe["IDRJO_RESUME_LIBRARY_DIR"] for probe in probes} == {str(output)}
     # The same site cannot duplicate account mutations, but other sites are live.
     status, duplicate = call(site, "/api/run/batch", {"runs": [data["runs"][1]]})
     assert status == 409 and not duplicate["ready"]

@@ -469,6 +469,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return EXIT_CONFIG
 
     needs_browser = args.post is not None or (args.if_due and settings.auto_post)
+    from common import safe_mode
+    if needs_browser and safe_mode.refuse(settings, "posting on LinkedIn", logger, site="linkedin"):
+        return EXIT_OK  # Drafting (--dry-run, --propose) never opens LinkedIn and stays on.
     problems = settings.validate(needs_browser)
     if problems:
         for problem in problems:

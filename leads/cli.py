@@ -43,6 +43,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     common += ["--limit", str(args.limit)] if args.limit is not None else []
     boards_on = [name.strip().lower() for name in str(settings.platforms or "").split(",") if name.strip()]
     wanted = [name.lower() for name in args.only] or ["mail", "naukri", *boards_on]
+    from common import safe_mode
+    closed = [name for name in wanted if safe_mode.closes(name, settings)]
+    if closed:
+        safe_mode.refuse(settings, "reading the %s inbox" % safe_mode.names(closed), logger)
+        wanted = [name for name in wanted if name not in closed]  # Gmail over IMAP stays on.
     worst = EXIT_OK
     for name in wanted:
         if name == "mail":

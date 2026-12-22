@@ -33,17 +33,17 @@
 .flow-counts span { font-size: 12px; color: #beb9cb; }
 .flow-status-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .flow-status-actions > span { width: 100%; font-size: 12px; line-height: 1.6; color: #beb9cb; margin-top: 2px; }
-.flow-latest-error { border-color: #e6b69c40; background: linear-gradient(120deg, #2b2528, #1b1d24); }
-.flow-latest-error .panel-title { color: #f1c7b6; }
+.flow-latest-error { border-color: #e7a09b40; background: linear-gradient(120deg, #2b2528, #1b1d24); }
+.flow-latest-error .panel-title { color: #f1bab6; }
 .flow-latest-error h3 { margin: 0 0 10px; font-family: var(--font-display); font-size: 17px; font-weight: 500; letter-spacing: -.3px; }
 .flow-fix { min-width: 0; }
 .flow-fix > p { margin: 0 0 12px; color: var(--text-600); font-size: 14px; line-height: 1.65; }
 .flow-fix ol { padding-left: 20px; margin: 0 0 16px; }
 .flow-fix li { padding-left: 3px; margin-bottom: 7px; font-size: 14px; line-height: 1.6; color: var(--text-900); }
-.flow-fix li::marker { color: #d6b7a9; }
+.flow-fix li::marker { color: #c0c0c0; }
 .flow-error-message { padding: 12px 14px; border: 1px solid #ffffff0c; border-radius: 10px; background: #12131880; margin: 14px 0 10px; }
 .flow-error-message > span { display: block; color: var(--text-400); font-size: 11px; margin-bottom: 7px; }
-.flow-error-message code { display: block; color: #d8bdc2; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.flow-error-message code { display: block; color: #cbcbcb; font-size: 12px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
 .flow-fix-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; }
 .flow-recovery-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
 .flow-step-list { padding: 0 0 12px; margin: 0; }
@@ -53,16 +53,16 @@
 .flow-step-number { display: grid; place-items: center; flex: none; width: 34px; height: 34px; background: #272a34; border: 1px solid #ffffff0e; border-radius: 10px; font-size: 12px; color: var(--text-400); font-variant-numeric: tabular-nums; }
 .step-done .flow-step-number { color: #a7dfc2; background: #25382f; }
 .step-running .flow-step-number { color: #d3c4ff; background: #342c48; }
-.step-failed .flow-step-number, .step-interrupted .flow-step-number, .step-missing_output .flow-step-number { color: #f2bfab; background: #3b2e2c; }
+.step-failed .flow-step-number, .step-interrupted .flow-step-number, .step-missing_output .flow-step-number { color: #f2b0ab; background: #343434; }
 .flow-step-copy { min-width: 0; flex: 1; }
 .flow-step-copy strong { font-size: 14px; font-weight: 600; }
 .flow-step-copy p { font-size: 12px; line-height: 1.5; color: var(--text-400); margin: 4px 0 0; }
 .flow-step-status { font-size: 11px; line-height: 1.4; max-width: 100px; text-align: right; color: var(--text-400); }
 .step-done .flow-step-status { color: var(--success); }
 .step-running .flow-step-status { color: #cdbbff; }
-.step-failed .flow-step-status, .step-interrupted .flow-step-status, .step-missing_output .flow-step-status { color: #efc2ad; }
+.step-failed .flow-step-status, .step-interrupted .flow-step-status, .step-missing_output .flow-step-status { color: #efb1ad; }
 .flow-step-help { margin: 8px 0 0 46px; }
-.flow-step-help > summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-size: 13px; color: #e1bcab; line-height: 1.5; padding: 8px 0; }
+.flow-step-help > summary { min-height: 44px; display: list-item; align-content: center; cursor: pointer; font-size: 13px; color: #e9a7a3; line-height: 1.5; padding: 8px 0; }
 .flow-step-help .flow-fix { margin-top: 6px; }
 .flow-config .panel-title, .flow-diagnostics .panel-title { font-size: 18px; }
 .flow-config .panel-sub { font-size: 13px; line-height: 1.6; }

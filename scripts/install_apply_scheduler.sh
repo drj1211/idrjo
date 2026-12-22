@@ -7,12 +7,12 @@
 #   scripts/install_apply_scheduler.sh uninstall  remove it
 set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-LABEL="com.morrow.apply-scheduler"
+LABEL="com.idrjo.apply-scheduler"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
-LOG_DIR="$HOME/Library/Logs/morrow"
+LOG_DIR="$HOME/Library/Logs/idrjo"
 OUT_LOG="$LOG_DIR/launchd-apply-scheduler.out"
 ERR_LOG="$LOG_DIR/launchd-apply-scheduler.err"
-WRAPPER_DIR="$HOME/Library/Application Support/morrow"
+WRAPPER_DIR="$HOME/Library/Application Support/idrjo"
 RUNNER="$WRAPPER_DIR/apply_scheduler.sh"
 
 if [ "${1:-}" = "uninstall" ]; then

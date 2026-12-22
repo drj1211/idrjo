@@ -141,8 +141,8 @@ def test_sheet_rechecks_owner_access_and_requires_csrf_for_account_writes(site, 
     sheet = get(site, "/api/run/answers")[2]
     payload = {"text": "saved", "revision": sheet["revision"]}
     assert post(site, payload)[0] == 403
-    assert post(site, payload, {"Cookie": "morrow_csrf=expected", "X-CSRF-Token": "wrong"})[0] == 403
-    assert post(site, payload, {"Cookie": "morrow_csrf=expected", "X-CSRF-Token": "expected"})[0] == 200
+    assert post(site, payload, {"Cookie": "idrjo_csrf=expected", "X-CSRF-Token": "wrong"})[0] == 403
+    assert post(site, payload, {"Cookie": "idrjo_csrf=expected", "X-CSRF-Token": "expected"})[0] == 200
     access = iter([True, False])
     monkeypatch.setattr(server.Handler, "stream_authorized", lambda self: next(access))
     code, _, body = get(site, "/api/run/answers")

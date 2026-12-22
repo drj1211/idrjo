@@ -197,7 +197,7 @@ export function renderLearningPractice(arg = '') {
         !dailyNeeds && !hasDaily && !generating ? h('p', { class: 'practice-weekly-note', text: 'Add learning material first. Each paper below explains what it needs.' }) : null,
         daily.job?.error ? h('p', { class: 'practice-message is-error', role: 'alert', text: plain(daily.job.error) }) : null,
         h('div', { class: 'practice-paper-grid' }, dailySlots.map(slot => paperCard(slot, 'daily'))),
-        h('label', { class: 'practice-automatic' }, automatic, h('span', {}, h('strong', { text: 'Prepare daily practice automatically' }), h('small', { text: 'Prepare missing daily papers while Morrow is running, and catch up when you open it again. Unfinished papers stay in your next plan.' })))),
+        h('label', { class: 'practice-automatic' }, automatic, h('span', {}, h('strong', { text: 'Prepare daily practice automatically' }), h('small', { text: 'Prepare missing daily papers while Idrjo is running, and catch up when you open it again. Unfinished papers stay in your next plan.' })))),
       h('section', { class: 'practice-section practice-weekly', 'aria-label': 'Weekly exam papers' },
         h('header', { class: 'practice-section-head' }, h('div', {}, h('h2', { text: 'Weekly exam' }), h('p', { text: weekly.window_start ? `${dateLabel(weekly.window_start)}–${dateLabel(weekly.window_end)} · Based on learning you completed this week` : 'Review the learning you completed this week.' })),
           !weeklyNeeds && !nextWeekly && !generatingWeekly ? h('a', { class: 'btn', href: '#/learning', text: 'Complete daily learning' })

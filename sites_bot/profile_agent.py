@@ -92,7 +92,7 @@ _LIST_ITEM_WORDS = 4
 #: ("15 Days or less notice period", "inference-latency-profiler Jun 2026 to Sep 2026").
 _SEMICOLON_ITEM_CHARS = 64
 #: How many tokens after an entry's name still belong to its own row: Naukri writes a skill as
-#: "Python - 2026 3 Years 0 Month" and a project as "Morrow Self (Offsite) Aug 2026 to Oct 2026".
+#: "Python - 2026 3 Years 0 Month" and a project as "Idrjo Self (Offsite) Aug 2026 to Oct 2026".
 _ROW_TOKENS = 12
 #: Words a field name the agent writes before a value may take ("Date of birth 05 Apr 2003").
 _LABEL_WORDS = 3
@@ -876,7 +876,7 @@ def _found(item: str, have: List[str]) -> bool:
 def _file_named(item: str, have: List[str]) -> bool:
     """Whether an upload is on the page under the name the board gave it.
 
-    Cutshort stores "Soujanya_Gupta_Resume.pdf" as "Soujanya_Gupta_Resume_Xwcy.pdf", so the name it
+    Cutshort stores "Your_Name_Resume.pdf" as "Your_Name_Resume_Xwcy.pdf", so the name it
     shows keeps the sent stem and extension with its own tag between them. Without this, a resume
     that uploaded correctly is reported missing from the page on every run.
     """

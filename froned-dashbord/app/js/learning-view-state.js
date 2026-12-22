@@ -2,7 +2,7 @@
 import { S } from './state.js';
 
 const scopes = new WeakMap();
-const PREFIX = 'morrow.learning-view.v1:';
+const PREFIX = 'idrjo.learning-view.v1:';
 const languages = new Set(['python', 'javascript', 'cpp']);
 const steps = new Set(['concept', 'example', 'practice']);
 

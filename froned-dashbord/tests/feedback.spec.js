@@ -256,7 +256,7 @@ test('missing browser paths serve a static 404 and recover to the signed-out app
     await expect(missing.getByRole('heading', { level: 1 })).toHaveText('A little off course.');
     await expect(page.locator('script')).toHaveCount(0);
     expect(fixture.requests, 'The public error document must not fetch workspace identity or data.').toEqual([]);
-    const home = missing.getByRole('link', { name: 'Back to Morrow', exact: true });
+    const home = missing.getByRole('link', { name: 'Back to Idrjo', exact: true });
     await expect(home).toHaveAttribute('href', '/#/');
     await capture(page, '404-static', width);
     await accessible(page);

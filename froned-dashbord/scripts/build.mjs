@@ -7,11 +7,11 @@ const result = await build({ absWorkingDir: root,
   bundle: true, splitting:true, chunkNames:'chunks/[name]-[hash]', define:{'process.env.NODE_ENV':JSON.stringify(process.argv.includes('--dev')?'development':'production')}, minify: true, format: 'esm', target: ['es2022'], outdir: 'dist/assets',
   loader: { '.woff2': 'file', '.webp':'file', '.avif':'file', '.svg':'file', '.png':'file' }, assetNames: '[name]-[hash]', publicPath:'/assets', metafile: true });
 let html = await readFile(root + 'app/index.html', 'utf8');
-const markAsset = Object.keys(result.metafile.outputs).find(path => /\/morrow-mark-[^/]+\.svg$/.test(path));
-if (!markAsset) throw new Error('The shared Morrow mark was not included in the build.');
+const markAsset = Object.keys(result.metafile.outputs).find(path => /\/idrjo-mark-[^/]+\.svg$/.test(path));
+if (!markAsset) throw new Error('The shared Idrjo mark was not included in the build.');
 const markUrl = '/' + markAsset.replace('dist/', '');
 // Startup, favicon and client-rendered branding share a URL, so the mark downloads once.
-html = html.replaceAll('/assets/morrow-mark.svg', markUrl);
+html = html.replaceAll('/assets/idrjo-mark.svg', markUrl);
 html = html.replace(/  <link rel="stylesheet"[^>]+\/>\n/g, '');
 // Inline the compressed application shell. Graphics and fonts stay external.
 const css=await readFile(root+'dist/assets/workspace.css','utf8');
@@ -40,11 +40,11 @@ await rm(root + 'dist/browser.html', {force: true});
 await rm(root + 'dist/assets/browser-page.js', {force: true});
 // A real HTTP 404 can recover without JavaScript, auth or API availability.
 let notFound = await readFile(root + 'app/404.html', 'utf8');
-notFound = notFound.replaceAll('/assets/morrow-mark.svg', markUrl);
+notFound = notFound.replaceAll('/assets/idrjo-mark.svg', markUrl);
 notFound = notFound.replace(/  <link rel="stylesheet"[^>]+\/>\n/g, '');
 notFound = notFound.replace('</head>', `  <style>${css}</style>\n</head>`);
 await writeFile(root + 'dist/404.html', notFound);
-await cp(root + 'app/assets/morrow-favicon.png', root + 'dist/assets/morrow-favicon.png');
+await cp(root + 'app/assets/idrjo-favicon.png', root + 'dist/assets/idrjo-favicon.png');
 await mkdir(root + 'artifacts', { recursive: true });
 await writeFile(root + 'artifacts/build-meta.json', JSON.stringify(result.metafile, null, 2));
 await cp(root + 'app/fonts', root + 'dist/fonts', { recursive: true });

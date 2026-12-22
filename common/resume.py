@@ -1185,7 +1185,7 @@ def tailored_dir(settings: Settings, job: JobPosting) -> Path:
 def tailored_artifact_paths(settings: Settings, filename: str) -> List[Path]:
     """Read legacy and isolated run artifacts without sharing their output folders."""
     output = Path(settings.resume_out_dir or paths.user("resume/out")).resolve()
-    library = Path(os.environ.get("MORROW_RESUME_LIBRARY_DIR") or output).resolve()
+    library = Path(os.environ.get("IDRJO_RESUME_LIBRARY_DIR") or output).resolve()
     roots = {output, library}
     roots.update(path for path in (library / "runs").glob("*") if path.is_dir())
     roots.update(path for root in list(roots) for path in (root / "lanes").glob("*") if path.is_dir())

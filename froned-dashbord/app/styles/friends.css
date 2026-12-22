@@ -1,6 +1,6 @@
 /* The fourth atlas extends existing identities without shifting saved indices. */
-.crew-avatar.morrow-friends {
-  background-image: image-set(url('../assets/morrow-friends.avif') type('image/avif'), url('../assets/morrow-friends.webp') type('image/webp'));
+.crew-avatar.idrjo-friends {
+  background-image: image-set(url('../assets/idrjo-friends.avif') type('image/avif'), url('../assets/idrjo-friends.webp') type('image/webp'));
   background-color: #101a23;
   background-size: 430% 430%;
 }

@@ -60,6 +60,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except Exception as exc:
         logger.error("Could not load settings or profile facts: %s", exc)
         return EXIT_CONFIG
+    from common import safe_mode
+    if safe_mode.refuse(settings, "the LinkedIn profile update", logger, site="linkedin"):
+        return EXIT_OK
     keep_log(settings.naukri, "linkedin-profile")
 
     try:

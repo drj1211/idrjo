@@ -80,7 +80,7 @@ class FixtureServer(dashboard.DashboardServer):
         return
 
 
-with TemporaryDirectory(prefix='morrow-learning-ui-') as folder:
+with TemporaryDirectory(prefix='idrjo-learning-ui-') as folder:
     dashboard.state.APPLY = Path(folder)
     dashboard.state.STUDIED = Path(folder) / 'old-studied.json'
     dashboard.state.REPORTS = Path(folder) / 'data/reports'

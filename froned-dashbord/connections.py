@@ -18,7 +18,7 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 from common import connections as browser
-from common import paths
+from common import paths, safe_mode
 from common.models import Settings
 
 BOARDS = ("hirist", "instahyre", "cutshort", "wellfound")
@@ -42,11 +42,11 @@ def connection_failure(error, phase, browser_open=False):
     if isinstance(error, (InvalidSessionIdException, NoSuchWindowException)):
         return "browser_disconnected", "The automation browser is no longer available. Select Open sign-in to reconnect."
     if isinstance(error, NoSuchDriverException):
-        return "driver_unavailable", "Morrow could not prepare the Chrome automation driver. Check this computer's internet connection, then select Open sign-in to retry."
+        return "driver_unavailable", "Idrjo could not prepare the Chrome automation driver. Check this computer's internet connection, then select Open sign-in to retry."
     if isinstance(error, SessionNotCreatedException):
         return "browser_start_failed", "Chrome could not start the private automation browser. Close any other window using this automation profile, then select Open sign-in to retry. Your saved login is kept."
     if phase in ("preparing_profile", "saving") and isinstance(error, OSError):
-        return "profile_storage_failed", "Morrow could not save this connection on this computer. Check the workspace folder's permissions and available disk space, then retry."
+        return "profile_storage_failed", "Idrjo could not save this connection on this computer. Check the workspace folder's permissions and available disk space, then retry."
     if phase == "preparing_profile" or (phase == "starting" and isinstance(error, ValueError)):
         return "profile_unavailable", "The private automation profile could not be opened. Close any other window using this profile, then select Open sign-in to retry."
     if phase == "starting":
@@ -57,10 +57,15 @@ def connection_failure(error, phase, browser_open=False):
                 "Check this computer's internet connection and reload that tab, then select Check sign-in.")
         return "page_load_failed", "The account page could not be opened. Check this computer's internet connection, then select Open sign-in to retry."
     if phase == "verifying":
-        return "verification_failed", "Morrow could not complete the sign-in check. Reopen the account browser, finish sign-in, then select Check sign-in again."
+        return "verification_failed", "Idrjo could not complete the sign-in check. Reopen the account browser, finish sign-in, then select Check sign-in again."
     if phase in ("switching", "disconnecting"):
-        return "account_change_failed", "Morrow could not finish changing this account. Reopen the automation browser and retry Change account before signing in with another account."
+        return "account_change_failed", "Idrjo could not finish changing this account. Reopen the automation browser and retry Change account before signing in with another account."
     return "browser_step_failed", "The automation browser could not complete this step. Select Open sign-in to reconnect, then retry the action."
+
+
+CLOSED_SAVED = "Browser closed. The saved session will be reused on this computer."
+CLOSED_UNCHECKED = ("Browser closed before the sign-in was confirmed. Select Open sign-in, sign in if the site asks, "
+                    "then select Check sign-in.")
 
 
 class ConnectionError(ValueError):
@@ -79,8 +84,9 @@ class Session:
         self.current_provider = ""
         self.phase = "idle"  # Fixed worker stages; never includes a URL or account.
         self.tabs = {}  # Provider -> tab handle; used only by this worker.
+        self.signing_in = set()  # Providers opened here for sign-in and not yet confirmed.
         self.touched = time.monotonic()
-        self.thread = threading.Thread(target=self.work, daemon=True, name="morrow-connection")
+        self.thread = threading.Thread(target=self.work, daemon=True, name="idrjo-connection")
         self.thread.start()
 
     def work(self):
@@ -203,9 +209,15 @@ class Session:
         if operation == "close":
             self.phase = "closing"
             previous = self.service.record(self.base, provider.id).get("before_close", "needs_sign_in")
+            confirmed = self.confirm_sign_ins(provider, previous)
             self.close()
-            self.save(provider, state=previous,
-                message="Browser closed. The saved session will be reused on this computer." if previous == "connected" else "Browser closed. Reopen it to finish sign-in.")
+            for provider_id, result in confirmed.items():
+                if provider_id != provider.id:
+                    self.service.set_record(self.base, provider_id, error_code="", error_phase="", **dict(result, message=CLOSED_SAVED))
+            if provider.id in confirmed:
+                self.save(provider, **dict(confirmed[provider.id], message=CLOSED_SAVED))
+            else:
+                self.save(provider, state=previous, message=CLOSED_SAVED if previous == "connected" else CLOSED_UNCHECKED)
             return
         if self.driver is None:
             self.phase = "preparing_profile"
@@ -221,6 +233,7 @@ class Session:
         existing_tab = self.select_provider_tab(provider)
         if operation in ("switch", "disconnect"):
             self.phase = "switching" if operation == "switch" else "disconnecting"
+            (self.signing_in.add if operation == "switch" else self.signing_in.discard)(provider.id)
             browser.clear_provider(self.driver, provider)
             self.save(provider, state="needs_sign_in", last_verified_at=None,
                 verified_account="", identity_verified=False,
@@ -243,6 +256,7 @@ class Session:
                 self.save(provider, state="connected",
                     message="This account's tab is open. Its previous sign-in check is saved; check again to refresh it.")
                 return
+            self.signing_in.add(provider.id)
             self.save(provider, state="needs_sign_in",
                 message="Sign in in the automation browser, complete any security check, then select Check sign-in.",
                 last_verified_at=None, verified_account="", identity_verified=False)
@@ -263,7 +277,53 @@ class Session:
             time.sleep(0.3)
         if result.get("state") != "connected":
             result.update(last_verified_at=None, verified_account="", identity_verified=False)
+        else:
+            self.signing_in.discard(provider.id)
         self.save(provider, **result)
+
+    def site_tab(self, provider):
+        """Switch to a tab already on this provider's own site; nothing is opened or reloaded."""
+        from selenium.common.exceptions import NoSuchWindowException
+
+        handles = list(self.driver.window_handles)
+        preferred = self.tabs.get(provider.id)
+        for handle in ([preferred] if preferred in handles else []) + [handle for handle in handles if handle != preferred]:
+            try:
+                self.driver.switch_to.window(handle)
+                if browser.allowed_host(self.driver.current_url, provider):
+                    return True
+            except NoSuchWindowException:
+                continue  # A tab the user closed meanwhile.
+        return False
+
+    def confirm_sign_ins(self, closing, closing_state):
+        """Before the window closes, confirm sign-ins finished in it without Check sign-in.
+
+        Only sites opened here for sign-in are read, from their tabs as they are: nothing is
+        clicked, opened or reloaded. A page that cannot be read leaves that site unconfirmed
+        and never stops the browser from closing.
+        """
+        confirmed = {}
+        if self.driver is None or not self.open:
+            return confirmed
+        for provider_id in sorted(self.signing_in):
+            provider = browser.PROVIDERS.get(provider_id)
+            record = self.service.record(self.base, provider_id)
+            if provider is None or (closing_state if provider_id == closing.id else record.get("state")) == "connected":
+                continue
+            self.phase = "verifying"
+            try:
+                if not self.site_tab(provider):
+                    continue
+                result = dict(self.service.verifier(self.driver, provider, record.get("expected_account", "")))
+            except Exception:
+                continue
+            finally:
+                self.phase = "closing"
+            result.pop("retryable", None)
+            if result.get("state") == "connected":
+                confirmed[provider_id] = result
+        return confirmed
 
 
 class ConnectionService:
@@ -331,11 +391,11 @@ class ConnectionService:
             if part in ("..", "."):
                 raise ConnectionError(409, "Use a dedicated automation profile inside this workspace.")
             current /= part
-            if current.is_symlink() and not self._morrow_browser_link(current):
+            if current.is_symlink() and not self._idrjo_browser_link(current):
                 raise ConnectionError(409, "Automation profiles cannot link to another browser profile.")
         return path
 
-    def _morrow_browser_link(self, link):
+    def _idrjo_browser_link(self, link):
         home = paths.browser_dir()
         if not home.is_absolute():
             home = self.root / home
@@ -389,19 +449,19 @@ class ConnectionService:
         """
         base = Path(base).resolve()
         if resource != "browser:main" or base != self._owner_base("google", "main").resolve():
-            raise ConnectionError(409, "Studio must use the Main browser configured in Morrow Connections.")
+            raise ConnectionError(409, "Studio must use the Main browser configured in Idrjo Connections.")
         runner_lock = self.runner.lock if self.runner else contextlib.nullcontext()
         token = object()
         with runner_lock, self.lock:
             if self.closed:
                 raise ConnectionError(503, "The connection service is shutting down.")
             if self._run_busy(resource, True):
-                raise ConnectionError(409, "A Morrow workflow is using the Main browser. Wait for it to finish before using Studio.")
+                raise ConnectionError(409, "A Idrjo workflow is using the Main browser. Wait for it to finish before using Studio.")
             if self._external_busy(base):
                 raise ConnectionError(409, "Another Studio task is using the Main browser. Wait for it to finish.")
             matching = [session for path, session in self.sessions.items() if path.resolve() == base]
             if any(session.pending for session in matching):
-                raise ConnectionError(409, "Morrow Connections is finishing a browser action. Wait a moment, then try Studio again.")
+                raise ConnectionError(409, "Idrjo Connections is finishing a browser action. Wait a moment, then try Studio again.")
             self.external_reservations[base] = {"token": token, "resource": resource}
 
         def release():
@@ -469,7 +529,17 @@ class ConnectionService:
                 rows.append(row)
             active = sum(bool(item.open or item.pending) for item in self.sessions.values())
         chrome = bool(self.availability())
-        return {"connections": rows, "scope": scope, "scopes": [{"id": "main", "label": "Main browser"},
+        closed = self.closed_providers()
+        safe = bool(closed)
+        if safe:
+            for row in rows:
+                if row.get("id") in closed:
+                    # Closing a browser that is already open stays possible; opening and checking do not.
+                    row.update(safe_mode_blocked=True, can_open=False, can_check=False,
+                               fix=self.safe_mode_text(row.get("id")))
+        return {"connections": rows, "scope": scope, "safe_mode": safe,
+                "safe_mode_sites": [safe_mode.site_name(key) for key in closed if key != "google"],
+                "scopes": [{"id": "main", "label": "Main browser"},
                     *({"id": "lane:" + board, "label": "Parallel lane · " + browser.PROVIDERS[board].label} for board in BOARDS)],
                 "browser_available": chrome, "automation_available": bool(owner),
                 "runtime": {"available": True, "chrome_available": chrome, "automation_available": bool(owner),
@@ -478,7 +548,26 @@ class ConnectionService:
                             "pdftotext_available": bool(shutil.which("pdftotext")),
                             "location": "This computer", "containers_supported": False}}
 
+    def safe_mode(self):
+        """SAFE_MODE as .env sets it now (on unless it says false)."""
+        return safe_mode.env_file_enabled(self.root / ".env")
+
+    def closed_providers(self):
+        """The Connections safe mode keeps shut now: the sites SAFE_MODE_SITES names, and Google sign-in."""
+        sites = safe_mode.env_file_sites(self.root / ".env")
+        return sites + ("google",) if sites else ()
+
+    @staticmethod
+    def safe_mode_text(provider):
+        if provider == "google":
+            return ("Safe mode is on: Idrjo never signs in to Google in its own browser. Gmail is read with an "
+                    "app password: use Connect Gmail on the Job list page.")
+        return ("Safe mode is on: Idrjo never opens %s. Sign in there yourself in your own browser; "
+                "leave it out of SAFE_MODE_SITES in .env to allow it." % safe_mode.site_name(provider))
+
     def action(self, user, owner, provider, operation, payload=None):
+        if operation != "close" and provider in self.closed_providers():
+            raise ConnectionError(403, self.safe_mode_text(provider))
         payload = {} if payload is None else payload
         if not isinstance(payload, dict) or set(payload) - {"scope", "expected_account"}:
             raise ConnectionError(400, "Send only the scope and optional account email.")

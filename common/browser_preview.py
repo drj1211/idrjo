@@ -16,11 +16,11 @@ import time
 from urllib.parse import urlsplit
 import uuid
 
-ENV_NAME = "MORROW_BROWSER_PREVIEW_DIR"
+ENV_NAME = "IDRJO_BROWSER_PREVIEW_DIR"
 MAX_MANIFESTS = 32
 MANIFEST_NAME = re.compile(r"^[0-9a-f]{32}\.json$")
 logger = logging.getLogger(__name__)
-REGISTRATION_ATTRIBUTE = "_morrow_browser_preview_registration"
+REGISTRATION_ATTRIBUTE = "_idrjo_browser_preview_registration"
 MAX_ASSISTANCE_SECONDS = 300.0
 
 
@@ -181,7 +181,7 @@ def assistance(driver, timeout_s: float = MAX_ASSISTANCE_SECONDS, provider: str 
     descriptor, lease_descriptor, created, enabled, name = None, None, False, False, ""
     try:
         try:
-            if os.getenv("MORROW_BROWSER_INTERACTIVE", "").strip().lower() != "true" or provider != "naukri":
+            if os.getenv("IDRJO_BROWSER_INTERACTIVE", "").strip().lower() != "true" or provider != "naukri":
                 raise ValueError("Browser assistance is not enabled")
             if (isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float))
                     or not math.isfinite(timeout_s) or timeout_s <= 0):

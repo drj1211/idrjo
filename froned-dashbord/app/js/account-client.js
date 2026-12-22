@@ -11,7 +11,7 @@ export async function accountRequest(path, { method = 'GET', body, binary = fals
       method, credentials: 'same-origin', signal: AbortSignal.any([scope, AbortSignal.timeout(30000)]),
       headers: {
         ...(body === undefined ? {} : { 'Content-Type': binary ? 'application/octet-stream' : 'application/json' }),
-        'X-CSRF-Token': document.cookie.split('; ').find(row => row.startsWith('morrow_csrf='))?.split('=').slice(1).join('=') || '',
+        'X-CSRF-Token': document.cookie.split('; ').find(row => row.startsWith('idrjo_csrf='))?.split('=').slice(1).join('=') || '',
       },
       body: body === undefined ? undefined : binary ? body : JSON.stringify(body),
     });

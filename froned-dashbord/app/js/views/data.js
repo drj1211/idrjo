@@ -28,7 +28,7 @@ export function renderData(arg=''){
     const accountId=S.user?.id;
     upload.disabled=true;upload.textContent='Uploading…';feedback.replaceChildren();
     try{
-      const csrf=document.cookie.split('; ').find(row=>row.startsWith('morrow_csrf='))?.split('=').slice(1).join('=')||'';
+      const csrf=document.cookie.split('; ').find(row=>row.startsWith('idrjo_csrf='))?.split('=').slice(1).join('=')||'';
       const reply=await fetch('/api/v1/artifacts?'+new URLSearchParams({filename:file.name}),{method:'POST',headers:{'Content-Type':file.type==='application/pdf'?'application/pdf':'application/octet-stream','X-CSRF-Token':csrf},body:file,signal:AbortSignal.any([accountRequestSignal(),AbortSignal.timeout(60_000)])});
       const data=await reply.json().catch(()=>({}));
       if(S.user?.id!==accountId)return;

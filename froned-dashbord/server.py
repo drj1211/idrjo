@@ -32,6 +32,8 @@ import local_code_runner
 import learning_scores
 import learning_workspace
 import learning_feed
+import jobs_api
+import gmail_connect
 from common import learning_activity, learning_memory, paths
 from common.local_setup import LocalSetup, SetupError as LocalSetupError
 import pipeline_status as flow_status
@@ -50,7 +52,7 @@ def studio_hook(handler):
         return False
     if _studio_module is None:
         import importlib.util
-        spec = importlib.util.spec_from_file_location('morrow_studio_api', STUDIO_API)
+        spec = importlib.util.spec_from_file_location('idrjo_studio_api', STUDIO_API)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         _studio_module = module
@@ -107,6 +109,15 @@ def schedule_command(schedule, mode):
 
 def bots_status(runner):
     """Inventory and recorded runs, without treating old checkpoints as live processes."""
+    data = _bots_status(runner)
+    from common import safe_mode
+    closed = safe_mode.env_file_sites(state.APPLY / ".env")
+    data.update(safe_mode=bool(closed), safe_mode_blocked=jobs_api.safe_mode_bots(closed),
+                safe_mode_sites=[safe_mode.site_name(site) for site in closed])
+    return data
+
+
+def _bots_status(runner):
     run = runner.snapshot()
     latest = {}
     history_error = ""
@@ -371,7 +382,7 @@ class DashboardHandler(server.Handler):
         bridge = getattr(self.server, "account_bridge", None)
         url = urlsplit(self.path)
         if url.path == '/api/local-health' and self.command in ('GET', 'HEAD'):
-            self.json({'service': 'morrow', 'workspace': hashlib.sha256(str(state.APPLY).encode()).hexdigest()[:16],
+            self.json({'service': 'idrjo', 'workspace': hashlib.sha256(str(state.APPLY).encode()).hexdigest()[:16],
                        'mode': 'accounts' if bridge else 'beta'})
             return True
         if url.path.startswith('/api/local-setup'):
@@ -424,7 +435,7 @@ class DashboardHandler(server.Handler):
             from auth_bridge import BackendError, Unavailable
             user = bridge.identity(self)
             if not user:
-                self.error(401, "Sign in to your Morrow account first.")
+                self.error(401, "Sign in to your Idrjo account first.")
                 return True
             owner = bridge.is_owner(self, user)
             if url.path.startswith('/api/runner/repo'):
@@ -658,6 +669,13 @@ class DashboardHandler(server.Handler):
                 return self.json(pipeline_status(day, self.server.runner))
             if url.path == "/api/bots":
                 return self.json(bots_status(self.server.runner))
+            if url.path == "/api/jobs":
+                try:
+                    return self.json(jobs_api.listing())
+                except ValueError as exc:
+                    return self.error(503, "The Job list file could not be read: %s" % exc)
+            if url.path == "/api/drafts":
+                return self.json(jobs_api.drafts())
             if url.path == "/api/file":
                 data = server.file_json(parse_qs(url.query).get("name", [""])[-1])
                 data["revision"] = revision(data["text"])
@@ -723,6 +741,30 @@ class DashboardHandler(server.Handler):
                 return self.json({'ok': True})
             except ValueError as exc:
                 return self.error(400, str(exc))
+        if path == '/api/jobs/gmail':
+            # Connect Gmail on the Job list: tested with Gmail first, then saved only in this computer's .env.
+            if not self.host_ok() or not self.change_ok() or self.headers.get('Sec-Fetch-Site') == 'cross-site':
+                return self.error(HTTPStatus.FORBIDDEN, 'Only this dashboard can connect Gmail.')
+            try:
+                return self.json(gmail_connect.connect(self.body(), state.APPLY / '.env'))
+            except server.ApiError as exc:
+                return self.error(exc.status, str(exc))
+            except gmail_connect.ConnectError as exc:
+                return self.error(exc.status, str(exc))
+            except OSError:
+                return self.error(503, 'Gmail accepted the app password, but .env could not be saved. Try again.')
+        if path in ('/api/jobs/state', '/api/jobs/applied'):
+            if not self.host_ok() or not self.change_ok() or self.headers.get('Sec-Fetch-Site') == 'cross-site':
+                return self.error(HTTPStatus.FORBIDDEN, 'Only this dashboard can change the Job list.')
+            try:
+                data = self.body()
+                return self.json(jobs_api.set_state(data) if path.endswith('/state') else jobs_api.applied(data))
+            except KeyError:
+                return self.error(404, 'That job is no longer on the Job list. Refresh the page.')
+            except ValueError as exc:
+                return self.error(400, str(exc))
+            except (OSError, sqlite3.Error):
+                return self.error(503, 'The Job list could not be saved. Try again.')
         if path in ('/api/learning/feed', '/api/learning/feed/run'):
             return self.learning_feed_request(path)
         if path == '/api/learning/collection':
@@ -812,7 +854,7 @@ class DashboardServer(server.ControlServer):
         self.local_setup = LocalSetup(state.APPLY, self.runner)
         self.runner.start_guard = self.connections.blocks_command
         self.account_bridge = None
-        self.workspace_owner_email = os.getenv("MORROW_WORKSPACE_OWNER_EMAIL", "") if account_url else ""
+        self.workspace_owner_email = os.getenv("IDRJO_WORKSPACE_OWNER_EMAIL", "") if account_url else ""
         self.runner.environment_provider = lambda command, action: (runner_setup.runtime_environment(state.APPLY, self.workspace_owner_email)
                                                                    if account_url else self.local_setup.runtime_environment())
         if account_url:
@@ -909,6 +951,11 @@ class DashboardServer(server.ControlServer):
 
 def register_actions():
     server.ACTIONS.update(boards=board_command, pipeline=pipeline_command)
+    # Gmail over IMAP and the resume only: neither opens a browser or any job site.
+    server.ACTIONS.update(joblist=lambda o, save: state.py("Check job alerts", "-m", "joblist"),
+                          drafts=lambda o, save: state.py("Write profile drafts", "-m", "drafts"))
+    # Companies' own public job boards: read-only JSON feeds, no account and no browser.
+    server.ACTIONS.update(company_boards=lambda o, save: state.py("Check company boards", "-m", "joblist.boards"))
     server.ACTIONS.update(company_research=commands.company_research_command, company_outreach=commands.company_outreach_command,
                           startups=commands.startups_command)
     server.ACTIONS.update(naukri=commands.naukri_command, profile=commands.profile_command,
@@ -922,16 +969,16 @@ def register_actions():
 def launch_options(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8100)
-    parser.add_argument("--mode", choices=("beta", "accounts"), default=os.getenv("MORROW_MODE", "beta"),
+    parser.add_argument("--mode", choices=("beta", "accounts"), default=os.getenv("IDRJO_MODE", "beta"),
                         help="beta opens all local tools without sign-in (default); accounts enables the account service")
     args = parser.parse_args(argv)
     if args.mode not in ("beta", "accounts"):
-        parser.error("MORROW_MODE must be beta or accounts")
+        parser.error("IDRJO_MODE must be beta or accounts")
     args.account_url = None
     if args.mode == "accounts":
-        args.account_url = os.getenv("MORROW_API_URL", "http://127.0.0.1:8200").strip()
+        args.account_url = os.getenv("IDRJO_API_URL", "http://127.0.0.1:8200").strip()
         if not args.account_url:
-            parser.error("MORROW_API_URL is required in accounts mode")
+            parser.error("IDRJO_API_URL is required in accounts mode")
     return args
 
 
@@ -944,7 +991,7 @@ def main():
         app = DashboardServer(args.port, args.account_url)
     except (OSError, ValueError) as exc:
         raise SystemExit(f"Cannot start dashboard on port {args.port}: {exc}") from exc
-    print(f"Morrow ({'free beta' if args.mode == 'beta' else 'accounts'}): http://127.0.0.1:{args.port}", flush=True)
+    print(f"Idrjo ({'free beta' if args.mode == 'beta' else 'accounts'}): http://127.0.0.1:{args.port}", flush=True)
     stopping = False
     previous_handlers = {}
 

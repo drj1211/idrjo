@@ -17,7 +17,7 @@ export const HANDS_ON = new Set(['form', 'access', 'video', 'eligibility', 'deci
 export function tallyKinds(data, keys) { return (data?.kinds || []).filter(k => keys.has(k.key)).reduce((n, k) => n + k.count, 0); }
 
 export function explainWaitingError(error) {
-  if (error.status === 404) return 'The dashboard server is running older code and has no /api/waiting yet. Restart the dashboard (scripts/morrow) and reload this page.';
+  if (error.status === 404) return 'The dashboard server is running older code and has no /api/waiting yet. Restart the dashboard (scripts/idrjo) and reload this page.';
   return error.message;
 }
 

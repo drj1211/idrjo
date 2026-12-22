@@ -137,6 +137,12 @@ def validate_input(data):
     action = data.get("action")
     if not isinstance(action, str) or action not in fields or set(data) - base - fields[action] or not base.issubset(data):
         raise BrowserInputError(400, "Choose a supported browser action.")
+    if action == "sign-in":
+        from pathlib import Path
+        from common import safe_mode
+        if "naukri" in safe_mode.env_file_sites(Path(__file__).resolve().parent.parent / ".env"):
+            raise BrowserInputError(403, "Safe mode is on: Idrjo never opens Naukri. Sign in there yourself in your "
+                                         "own browser, or leave naukri out of SAFE_MODE_SITES in .env.")
     if any(not isinstance(data[key], str) or not data[key] or len(data[key]) > 128
            for key in ("id", "browser", "tab", "frame_id")):
         raise BrowserInputError(400, "Choose the browser and tab shown in this view.")

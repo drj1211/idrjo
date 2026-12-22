@@ -2,6 +2,7 @@ import { h } from "../dom.js";
 import { S } from "../state.js";
 import { panel } from "../components/panel.js";
 import { toggle, previewBox, runButton, quickButton, liveRunConfirm } from "../forms.js";
+import { draftsPanel } from "../components/profile-drafts.js";
 
 export function renderProfile() {
   return h(
@@ -33,6 +34,7 @@ export function renderProfile() {
           h("div", { class: "row", style: { flexWrap: "wrap" } }, quickButton("profile_status", "Check schedule status"), quickButton("profile_install", "Turn on the schedule", {}, { confirm: { title: "Turn on the schedule?", body: "This enables a recurring job on this computer. It can act as soon as the next scheduled step is due." } }), quickButton("profile_disable", "Turn off the schedule", {}, { confirm: { title: "Turn off the schedule?", body: "This disables future scheduled runs and unloads the current scheduled job. You can still run this bot manually.", ok: "Turn off", tone: "danger" } })),
         ),
       ),
+      h("section", { class: "span-12" }, draftsPanel("naukri")),
     ),
   );
 }

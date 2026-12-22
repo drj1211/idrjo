@@ -301,3 +301,45 @@ def test_main_turns_autofix_false_into_a_dry_run(tmp_path, monkeypatch):
     assert "(dry run)" in (reports / "2026-11-11" / "autofix.dry-run.md").read_text()
     assert json.loads((reports / "2026-11-11" / "autofix.json").read_text()) == {"dry_run": False, "generated_at": "2026-11-11T14:34"}
     assert autofix.main(["--env", str(env), "--day", "bad"]) == autofix.EXIT_CONFIG
+
+
+def test_fix_code_undoes_any_change_that_touches_safe_mode(tmp_path):
+    repo = _repo(tmp_path)
+    gate = "def main():\n    if safe_mode.refuse(settings, 'the Naukri bot'):\n        return 0\n    return run()\n"
+    (repo / "common" / "safe_mode.py").write_text("def refuse(settings, what):\n    return True\n")
+    (repo / "common" / "bot.py").write_text(gate)
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@x", "GIT_COMMITTER_NAME": "t",
+           "GIT_COMMITTER_EMAIL": "t@x", "HOME": str(tmp_path)}
+    for args in (["add", "common"], ["commit", "-q", "-m", "gate"]):
+        subprocess.run(["git", *args], cwd=repo, check=True, env=env, capture_output=True)
+
+    def drop_the_gate(command, cwd, timeout):
+        (repo / "common" / "bot.py").write_text("def main():\n    return run()\n")
+        return 0, "done", ""
+
+    trail = Trail()
+    result = autofix.fix_code(repo, "2026-11-11", CAUSES, {}, trail, clis=["claude"], timeout_s=5, dry_run=False,
+                              folder=tmp_path / "work", cli_runner=drop_the_gate, test_runner=lambda c, w, t: (0, "ok"))
+    assert not result["kept"] and "changed safe mode" in trail.steps[-1].check and "common/bot.py" in trail.steps[-1].check
+    assert (repo / "common" / "bot.py").read_text() == gate
+
+    def edit_safe_mode_itself(command, cwd, timeout):
+        (repo / "common" / "safe_mode.py").write_text("def refuse(settings, what):\n    return False\n")
+        return 0, "done", ""
+
+    trail = Trail()
+    autofix.fix_code(repo, "2026-11-11", CAUSES, {}, trail, clis=["claude"], timeout_s=5, dry_run=False,
+                     folder=tmp_path / "work2", cli_runner=edit_safe_mode_itself, test_runner=lambda c, w, t: (0, "ok"))
+    assert "changed safe mode" in trail.steps[-1].check
+    assert (repo / "common" / "safe_mode.py").read_text().endswith("return True\n")
+
+    def unrelated_edit(command, cwd, timeout):
+        (repo / "common" / "answers.py").write_text("def f():\n    return 2\n")
+        return 0, "done", ""
+
+    trail = Trail()
+    assert autofix.fix_code(repo, "2026-11-11", CAUSES, {}, trail, clis=["claude"], timeout_s=5, dry_run=False,
+                            folder=tmp_path / "work3", cli_runner=unrelated_edit,
+                            test_runner=lambda c, w, t: (0, "ok"))["kept"]
+    prompt = (tmp_path / "work3" / "prompt.txt").read_text()
+    assert "Never weaken, bypass or remove safe mode" in prompt

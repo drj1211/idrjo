@@ -21,7 +21,7 @@ class AccountBridge:
         if (self.url.scheme not in ("http", "https") or not self.url.hostname
                 or self.url.query or self.url.fragment or self.url.path
                 or self.url.username or self.url.password):
-            raise ValueError("MORROW_API_URL must be an HTTP(S) service origin")
+            raise ValueError("IDRJO_API_URL must be an HTTP(S) service origin")
 
     def request(self, handler, path, method="GET", body=None, headers=None):
         if not path.startswith("/api/v1/") or "\r" in path or "\n" in path:
@@ -107,7 +107,7 @@ class AccountBridge:
             handler.error(exc.status, str(exc))
             return True
         if user is None:
-            handler.error(401, "Sign in to your Morrow account first.")
+            handler.error(401, "Sign in to your Idrjo account first.")
             return True
         if not self.is_owner(handler, user):
             handler.error(403, "This local automation is available only to its workspace owner.")

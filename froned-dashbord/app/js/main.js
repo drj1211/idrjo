@@ -89,7 +89,7 @@ async function refreshAccount(){
   renderNav();render(false);return S.user;
 }
 async function logout(){
-  const token=document.cookie.split('; ').find(row=>row.startsWith('morrow_csrf='))?.split('=').slice(1).join('=')||'';
+  const token=document.cookie.split('; ').find(row=>row.startsWith('idrjo_csrf='))?.split('=').slice(1).join('=')||'';
   const response=await fetch('/api/v1/auth/logout',{method:'POST',headers:{'X-CSRF-Token':token}});
   if(!response.ok&&response.status!==401)throw new Error('Sign out could not complete. Please try again.');
   clearWorkspace();navigate('login');S.route=parseRoute();render(true);
@@ -142,7 +142,7 @@ function render(scroll = false) {
   if(S.route.name==='not-found'){
     accountChrome();
     shell.state(renderNotFound(S.route,S),commitPosition());
-    document.title='Page not found · Morrow';
+    document.title='Page not found · Idrjo';
     renderNav();
     return;
   }
@@ -156,12 +156,12 @@ function render(scroll = false) {
   }
   if(['upgrade','runtime','forbidden'].includes(access.kind)){
     shell.state(renderAccessState({route:S.route,kind:access.kind,user:S.user,module:access.module}),commitPosition());
-    document.title=`${routeLabel(S.route.name,S)||SECTIONS.find(([name])=>name===S.route.name)?.[1]||'Workspace'} · Morrow`;
+    document.title=`${routeLabel(S.route.name,S)||SECTIONS.find(([name])=>name===S.route.name)?.[1]||'Workspace'} · Idrjo`;
     renderNav();return;
   }
   if(accountPages.has(S.route.name)){
     shell.account(S.route,{user:S.user,onAuthenticated:boot,onRefresh:refreshAccount,onLogout:logout},commitPosition());
-    document.title=`${SECTIONS.find(([name])=>name===S.route.name)?.[1]||'Account'} · Morrow`;
+    document.title=`${SECTIONS.find(([name])=>name===S.route.name)?.[1]||'Account'} · Idrjo`;
     renderNav();return;
   }
   if (!S.meta || !S.status || !S.course) {
@@ -186,7 +186,7 @@ function render(scroll = false) {
   shell.route(viewRoute,()=>{
     const page=content.querySelector('.page');
     if(changed||scroll) revealPage(page);
-    document.title=`${routeLabel(route.name,S)||SECTIONS.find(([name])=>name===route.name)?.[1]||'Workspace'} · Morrow`;
+    document.title=`${routeLabel(route.name,S)||SECTIONS.find(([name])=>name===route.name)?.[1]||'Workspace'} · Idrjo`;
     updateRunButtons();
     restorePosition();
     restoreFocus();
@@ -245,7 +245,7 @@ function queueRunRefresh(finished){
       await hooks.refreshStatus({refreshRun:false});scope.throwIfAborted();
       if(['overview','bots'].includes(S.route.name)&&routeAccess('bots',S).kind==='allowed')await refreshBots();
       scope.throwIfAborted();
-      if(completed&&['overview','analytics','bots','pipeline','reports','diagnostics','research','records','companies','sites','data'].includes(S.route.name))render();
+      if(completed&&['overview','analytics','bots','pipeline','reports','diagnostics','research','records','jobs','profile','linkedin-profile','companies','sites','data'].includes(S.route.name))render();
       if(completed&&S.route.name==='learning')window.dispatchEvent(new Event('learning-refresh'));
     }catch(error){if(error.name!=='AbortError')online(false);}
   },180);

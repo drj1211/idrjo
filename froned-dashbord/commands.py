@@ -6,10 +6,10 @@ from urllib.parse import urlsplit
 from web import server, state
 
 BOARDS = ('naukri', 'hirist', 'instahyre', 'cutshort', 'wellfound')
-STAGES = ('learn', 'research:resume', 'research:companies', 'diagnose', 'autofix', 'leads:mail', 'profile:linkedin',
+STAGES = ('learn', 'alerts:mail', 'boards:company', 'research:resume', 'research:companies', 'diagnose', 'autofix', 'leads:mail', 'profile:linkedin',
           'apply:startups', *(f'{group}:{board}' for group in ('inbox', 'profile', 'apply') for board in BOARDS),
           *(f'brief:{key}' for key in ('goal','system-design','papers','tech-news','companies','repositories')))
-GROUPS = ('', 'learn', 'study', 'inbox', 'leads', 'profile', 'apply', 'brief', 'research', *STAGES)
+GROUPS = ('', 'learn', 'study', 'alerts', 'boards', 'inbox', 'leads', 'profile', 'apply', 'brief', 'research', *STAGES)
 
 
 def number(options, key, low, high, integer=True):

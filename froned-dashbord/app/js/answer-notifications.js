@@ -38,7 +38,7 @@ export function receiveAnswerNotifications(run, {announce = true} = {}) {
   if (S.desktopAnswerAlerts && document.hidden && globalThis.Notification?.permission === 'granted') {
     try {
       const currentScope=scope;
-      const alert = new Notification('Answer sheet updated', {body:'Your agent saved an answer. Open Morrow to review it.', tag:'morrow-answer-updates'});
+      const alert = new Notification('Answer sheet updated', {body:'Your agent saved an answer. Open Idrjo to review it.', tag:'idrjo-answer-updates'});
       desktop.add(alert);
       alert.onclose=()=>desktop.delete(alert);
       alert.onclick=()=>{if(!currentScope.aborted){window.focus();location.hash='#/files/automation_answers';}alert.close();};

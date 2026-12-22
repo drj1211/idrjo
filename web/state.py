@@ -752,13 +752,14 @@ _STARTUP_SOURCES = {"yc", "hn"}
 
 
 def board_name(key: str) -> str:
-    return {"naukri": "Naukri", "startups": "Startups"}.get(key, key.capitalize())
+    return {"naukri": "Naukri", "startups": "Startups", "linkedin": "LinkedIn"}.get(key, key.capitalize())
 
 
 #: A job id is the posting's own link whenever the board gave none of its own. Splitting such an id on
 #: ":" the way a prefixed id is split would invent a board called "https", so the host names it instead.
 _BOARD_HOSTS = {"naukri.com": "naukri", "hirist.tech": "hirist", "instahyre.com": "instahyre",
-                "cutshort.io": "cutshort", "wellfound.com": "wellfound", "ycombinator.com": "startups"}
+                "cutshort.io": "cutshort", "wellfound.com": "wellfound", "angel.co": "wellfound",
+                "linkedin.com": "linkedin", "ycombinator.com": "startups"}
 
 
 def _board_of_job(job_id: Any) -> str:
@@ -771,6 +772,8 @@ def _board_of_job(job_id: Any) -> str:
     board = text.split(":", 1)[0] if ":" in text else "naukri"
     if board in _STARTUP_SOURCES:
         return "startups"
+    if board == "company":  # joblist.boards: a company's own job board, applied to on its own site
+        return "external"
     return "naukri" if board in _NAUKRI_PREFIXES else board
 
 
@@ -796,6 +799,8 @@ def source_parts(source: str) -> Tuple[str, str]:
     board = "naukri" if len(parts) < 2 or parts[0] in _NAUKRI_SOURCES else parts.pop(0)
     if board in _STARTUP_SOURCES:
         return "startups", "YC job posts" if board == "yc" else "Hacker News: Who is hiring?"
+    if board == "company":  # joblist.boards: "company:greenhouse"
+        return "external", "%s job boards" % {"smartrecruiters": "SmartRecruiters"}.get(parts[0], parts[0].capitalize())
     kind, rest = parts[0], ":".join(parts[1:]).strip()
     if kind == "search" and rest:
         return board, rest

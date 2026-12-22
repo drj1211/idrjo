@@ -1,15 +1,16 @@
-# Morrow: the full guide
+# Idrjo: the full guide
 
 Every feature, command and setting in detail. For the short version, see the [README](README.md).
 
 ## Contents
 
-1. [What Morrow does](#what-morrow-does)
+1. [What Idrjo does](#what-idrjo-does)
 2. [Requirements](#requirements)
 3. [Quick start](#quick-start)
 4. [The dashboard](#the-dashboard)
 5. [Command reference](#command-reference)
 6. [How each feature works](#how-each-feature-works)
+   - Account safety: [Safe mode, the Job list and profile drafts](#safe-mode-the-job-list-and-profile-drafts)
    - Getting set up: [Onboarding](#onboarding), [LLM backend](#llm-backend)
    - Applying: [Naukri](#applying-on-naukri), [Scoring and ranking](#job-scoring-and-ranking),
      [Early Access](#early-access-on-naukri), [The application ledger](#the-application-ledger),
@@ -39,7 +40,7 @@ Every feature, command and setting in detail. For the short version, see the [RE
 
 ---
 
-## What Morrow does
+## What Idrjo does
 
 | Area | Feature | Where |
 |---|---|---|
@@ -62,11 +63,11 @@ Every feature, command and setting in detail. For the short version, see the [RE
 | | One LinkedIn post a day about a fresh article on your topics, in your voice, with an image card and a PDF carousel, verified at every step | `python3 -m linkedin_bot` |
 | **Report** | `user/reports/<date>/report.md`: applied, tried, left for you, profile slots, resumes tailored, LinkedIn, AI edits with quotes, every run's log | `common.report` |
 | **Run it all** | One resumable morning pipeline: learn, profiles, applications, briefings; every site in its own process and Chrome profile, or in its own Docker container with its screen in your browser | `python3 -m pipeline`, `docker compose` |
-| **Dashboard** | All of the above as buttons on http://127.0.0.1:8100, with live logs, browser previews, an action inbox, applications ledger, insights, data hub and the course reader | `scripts/morrow start` |
+| **Dashboard** | All of the above as buttons on http://127.0.0.1:8100, with live logs, browser previews, an action inbox, applications ledger, insights, data hub and the course reader | `scripts/idrjo start` |
 | | Connections: one card per site (Naukri, LinkedIn, the four boards, Google) to open a sign-in window, check it, switch account or disconnect, without ever typing a password | dashboard **Connections** |
 | | Every bot's screen while it runs, with the option to type into it; a stop button; every run's log kept | **Activity dock** |
 | **Alerts** | A Telegram message when a scheduled run fails or a LinkedIn draft is ready for approval | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
-| **Accounts** (optional) | Sign-in, email verification, Free / Plus / Pro plans with Razorpay or Stripe, an admin screen with an audit log, workspace import and export | [Manual developer setup](froned-dashbord/README.md#optional-accounts-mode), `morrow-api/` |
+| **Accounts** (optional) | Sign-in, email verification, Free / Plus / Pro plans with Razorpay or Stripe, an admin screen with an audit log, workspace import and export | [Manual developer setup](froned-dashbord/README.md#optional-accounts-mode), `idrjo-api/` |
 | **Audit** | HOUND, an adversarial security audit harness: SAST, secrets, supply chain, container and test instruments with pinned databases, writing a gated verdict to `QUARRY.md` | `uv run --project hunt hound run` |
 
 ---
@@ -77,7 +78,7 @@ Every feature, command and setting in detail. For the short version, see the [RE
 |---|---|
 | **macOS** | Everything is tested on macOS. Linux works for the bots and Docker; the launchd schedules are macOS only. |
 | **Python 3.11+** (3.12 tested) | all bots |
-| **zsh** | the `morrow` launcher |
+| **zsh** | the `idrjo` launcher |
 | **Google Chrome** | all bots (ChromeDriver is fetched by `webdriver-manager`; Edge also works) |
 | **Node 22.19+** | the dashboard (`npm start`) and the browser agent (`npx @playwright/mcp`) |
 | **`claude` CLI** signed in | the default LLM backend (no API key needed); briefings, profile agent, browser agent, LinkedIn writer. `kiro-cli` is optional and used alongside it. |
@@ -93,25 +94,25 @@ Every feature, command and setting in detail. For the short version, see the [RE
 **One command** (new users start here):
 
 ```bash
-git clone --recurse-submodules https://github.com/GuptaSoujanya/Morrow.git
-cd Morrow
+git clone git@github.com:drj1211/idrjo.git
+cd Idrjo
 bash setup.sh
 ```
 
-`setup.sh` installs the system tools Morrow needs (Python 3.11+, Node.js, Poppler, Chrome), creates
+`setup.sh` installs the system tools Idrjo needs (Python 3.11+, Node.js, Poppler, Chrome), creates
 `venv/`, installs the locked Python and dashboard packages, signs you in to Claude Code or Kiro CLI,
-installs the `morrow` command, starts the dashboard and opens **http://127.0.0.1:8100/#/onboarding**.
+installs the `idrjo` command, starts the dashboard and opens **http://127.0.0.1:8100/#/onboarding**.
 The guided setup there asks for your resume first, reads your details and job preferences out of it
 for you to confirm, and prepares `user/inputs/answers.txt` with the AI CLI. Everything it saves stays
 under `user/` on your computer. Flags: `--provider claude|kiro`, `--skip-login`, `--no-start`,
-`--no-open`, `--check`. Morrow is released under the [MIT license](LICENSE); see
+`--no-open`, `--check`. Idrjo is released under the [MIT license](LICENSE); see
 [CONTRIBUTING.md](CONTRIBUTING.md) to help.
 
 **Step by step** (the same result by hand):
 
 ```bash
-git clone --recurse-submodules https://github.com/GuptaSoujanya/Morrow.git
-cd Morrow
+git clone git@github.com:drj1211/idrjo.git
+cd Idrjo
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.lock          # exact, hashed versions (or requirements.txt)
 
@@ -121,8 +122,8 @@ python3 -m pipeline onboard               # 2. your resume (PDF, .tex or .txt) +
                                           #    -> user/inputs/profile.yaml, persona.yaml, answers.txt, resume/base.tex, .env
 
 python3 -m naukri_bot --dry-run           # 3. rank the jobs it would apply to; clicks nothing, spends no quota
-scripts/morrow install                    # 4. install the command in ~/.local/bin
-morrow start                              # 5. start the dashboard at http://127.0.0.1:8100
+scripts/idrjo install                    # 4. install the command in ~/.local/bin
+idrjo start                              # 5. start the dashboard at http://127.0.0.1:8100
 ```
 
 The first real run of each bot opens a visible Chrome window so you can finish the site's OTP or
@@ -135,19 +136,19 @@ time to continue where it stopped.
 
 ## The dashboard
 
-Run `scripts/morrow install` once from the repo root to create `~/.local/bin/morrow`, a symlink to this
-checkout's launcher. With `~/.local/bin` on your `PATH`, run `morrow start` from any directory.
+Run `scripts/idrjo install` once from the repo root to create `~/.local/bin/idrjo`, a symlink to this
+checkout's launcher. With `~/.local/bin` on your `PATH`, run `idrjo start` from any directory.
 If the command is not found, add `export PATH="$HOME/.local/bin:$PATH"` to your shell configuration.
-You can also use `scripts/morrow start` directly from the repo root without installing the command.
-If `~/.local/bin/morrow` still points at an older checkout (for example a worktree), `scripts/morrow install`
-repoints it at this checkout so `morrow start` runs the newest dashboard; any other existing file is left alone.
-When a Morrow server from another checkout already holds the port, `morrow start` names that checkout so
+You can also use `scripts/idrjo start` directly from the repo root without installing the command.
+If `~/.local/bin/idrjo` still points at an older checkout (for example a worktree), `scripts/idrjo install`
+repoints it at this checkout so `idrjo start` runs the newest dashboard; any other existing file is left alone.
+When a Idrjo server from another checkout already holds the port, `idrjo start` names that checkout so
 you can stop it there before starting again.
 
-`morrow start` builds the frontend and starts the Python backend together in the background on
+`idrjo start` builds the frontend and starts the Python backend together in the background on
 **http://127.0.0.1:8100**, bound to localhost only. It waits for `/api/session` to confirm the free beta
 is ready before reporting success. You can close the terminal afterward. The launcher always uses
-beta mode, even when `MORROW_MODE=accounts` or old account settings are present in the environment.
+beta mode, even when `IDRJO_MODE=accounts` or old account settings are present in the environment.
 
 The dashboard (`froned-dashbord/`, built on the `web/` bot engine) launches the same `python3 -m ...`
 commands documented below, shows a command preview before each run, streams every run's log live
@@ -155,17 +156,17 @@ and keeps run history.
 
 | Command | Does |
 |---|---|
-| `scripts/morrow install` | create the `~/.local/bin/morrow` symlink |
-| `morrow start` | build and start the free beta on :8100; reuse this launcher's running dashboard |
-| `morrow start --port 8116` | start the free beta on a different local port |
-| `morrow stop` | stop only the dashboard process group owned by this launcher |
-| `morrow restart` | stop the owned dashboard, rebuild the frontend and start again |
-| `morrow status` | check this launcher's dashboard and whether it is ready |
-| `morrow logs` | follow `reports/morrow/dashboard.log` in this checkout |
+| `scripts/idrjo install` | create the `~/.local/bin/idrjo` symlink |
+| `idrjo start` | build and start the free beta on :8100; reuse this launcher's running dashboard |
+| `idrjo start --port 8116` | start the free beta on a different local port |
+| `idrjo stop` | stop only the dashboard process group owned by this launcher |
+| `idrjo restart` | stop the owned dashboard, rebuild the frontend and start again |
+| `idrjo status` | check this launcher's dashboard and whether it is ready |
+| `idrjo logs` | follow `reports/idrjo/dashboard.log` in this checkout |
 
-All commands also work as `scripts/morrow <command>` from the repo root. An unrelated process on
+All commands also work as `scripts/idrjo <command>` from the repo root. An unrelated process on
 port 8100 is reported as a conflict; the launcher does not take it over or stop it. It does not start
-or stop Docker, PostgreSQL, or the account API. `morrow start accounts` is rejected; accounts mode
+or stop Docker, PostgreSQL, or the account API. `idrjo start accounts` is rejected; accounts mode
 uses the [manual developer setup](froned-dashbord/README.md#optional-accounts-mode).
 
 For a foreground development server: `cd froned-dashbord && npm install && npm start -- --mode beta --port 8100`
@@ -202,13 +203,13 @@ sidebar state and the 32 workspace avatars live in your browser's local storage,
 
 **Free beta vs accounts mode.** The beta has no login and every page is open; account, plan and admin
 links are disabled. Accounts mode is a separate [manual developer setup](froned-dashbord/README.md#optional-accounts-mode):
-start the `morrow-api/` backend (FastAPI, PostgreSQL), then use `npm start -- --mode accounts` inside
+start the `idrjo-api/` backend (FastAPI, PostgreSQL), then use `npm start -- --mode accounts` inside
 `froned-dashbord/`. It provides local accounts with Argon2 passwords, email verification, Stripe and Razorpay plans (Free,
 Plus ₹499, Pro ₹999), an admin **People & access** screen with an audit log, and a setup wizard whose
 **Finish setup** copies the profile and resume from the account into `user/`. Only the account named in
-`MORROW_WORKSPACE_OWNER_EMAIL` can run the bots; other accounts get read-only, plan-gated views.
+`IDRJO_WORKSPACE_OWNER_EMAIL` can run the bots; other accounts get read-only, plan-gated views.
 Per-user bot execution is not implemented. See [froned-dashbord/README.md](froned-dashbord/README.md)
-and [morrow-api/README.md](morrow-api/README.md).
+and [idrjo-api/README.md](idrjo-api/README.md).
 
 ---
 
@@ -223,10 +224,17 @@ at the keyboard (run again with a visible window), **3** the run failed.
 
 | Command | Does |
 |---|---|
-| `./scripts/setup_user.sh` | Creates `<you>/Morrow-user-<you>` (private) on GitHub from the Morrow-user template and clones it to `user/`; clones Morrow-database to `database/`; copies `.env.example` to `.env` if missing and writes `MORROW_USER_DIR` and `MORROW_DATABASE_DIR` into it. `./scripts/setup_user.sh owner/repo` uses a user repo that already exists. Needs `gh auth login`. |
+| `./scripts/setup_user.sh` | Creates `<you>/Idrjo-user-<you>` (private) on GitHub from the Idrjo-user template and clones it to `user/`; clones Idrjo-database to `database/`; copies `.env.example` to `.env` if missing and writes `IDRJO_USER_DIR` and `IDRJO_DATABASE_DIR` into it. `./scripts/setup_user.sh owner/repo` uses a user repo that already exists. Needs `gh auth login`. |
 | `./scripts/sync_data.sh` | Checkpoints `user/db/naukri_bot.db` (WAL folded in), commits everything in `user/` as "Record the bots' work as of <stamp>", pulls with rebase and pushes to your private repo. No flags. |
 | `python3 -m pipeline onboard` | Interactive onboarding (below). Forwards only `--env`. |
-| `python3 -m common.onboard` | The same, with flags: `--resume PATH` (.pdf, .tex, .txt or .md; asked for when omitted), `--answers FILE` (a JSON object of answers keyed by field name), `--yes` (no prompts; the model's reading and the defaults stand), `--user-dir DIR` (default `MORROW_USER_DIR` or `user/`), `--env PATH` (the `.env` to **write**, default the repo's). No `-v`. |
+| `python3 -m common.onboard` | The same, with flags: `--resume PATH` (.pdf, .tex, .txt or .md; asked for when omitted), `--answers FILE` (a JSON object of answers keyed by field name), `--yes` (no prompts; the model's reading and the defaults stand), `--user-dir DIR` (default `IDRJO_USER_DIR` or `user/`), `--env PATH` (the `.env` to **write**, default the repo's). No `-v`. |
+
+### Job list and profile drafts (safe mode)
+
+| Command | Does |
+|---|---|
+| `python3 -m joblist` | Reads your job-alert emails in Gmail over IMAP (read-only, needs `COMPANY_SITE_EMAIL` and `GMAIL_APP_PASSWORD`) and adds their jobs, scored against your profile, to the Job list (`user/inputs/joblist.json`). `--days N` (default 2), `--limit N` emails (default 25). Opens no website. |
+| `python3 -m drafts` | Writes profile text to paste on Naukri and LinkedIn (`user/drafts/profiles.json`, `naukri.md`, `linkedin.md`) from your resume and facts. `--only naukri` or `--only linkedin` rewrites one part, `--fresh` asks for new wording. Opens no website. |
 
 ### The morning pipeline
 
@@ -392,7 +400,7 @@ browser agent; `--dry-run` signs in, opens the profile and stops. It has no `--h
 
 | Command | Does |
 |---|---|
-| `./scripts/install_apply_scheduler.sh` | launchd agent `com.morrow.apply-scheduler` that keeps `scripts/apply_scheduler.sh` running: apply rounds until the goals are met, and a leads round (board inboxes, questionnaires, Gmail) every `APPLY_LEADS_EVERY_S` seconds; `scripts/apply_scheduler.sh status` shows both |
+| `./scripts/install_apply_scheduler.sh` | launchd agent `com.idrjo.apply-scheduler` that keeps `scripts/apply_scheduler.sh` running: apply rounds until the goals are met, and a leads round (board inboxes, questionnaires, Gmail) every `APPLY_LEADS_EVERY_S` seconds; `scripts/apply_scheduler.sh status` shows both |
 | `./scripts/install_profile_updater.sh` | launchd agent `com.naukri-bot.profile-update`, every 15 min, runs `naukri_bot.update_profile --if-due` (slots 09:00, 13:30, 18:30; a review every `PROFILE_REVIEW_DAYS`) |
 | `./scripts/profile_update_status.sh` | is it loaded, which slots ran today, last log lines, and whether macOS is blocking it |
 | `./scripts/install_linkedin_poster.sh` | launchd agent `com.naukri-bot.linkedin-post`, every 30 min, runs `linkedin_bot --if-due` |
@@ -416,7 +424,7 @@ all at `http://localhost:<port>/vnc.html`.
 
 ### Account API (accounts mode only)
 
-Inside `morrow-api/` (`uv sync --locked` first): `uv run morrow <command>`.
+Inside `idrjo-api/` (`uv sync --locked` first): `uv run idrjo <command>`.
 
 | Command | Does |
 |---|---|
@@ -434,6 +442,41 @@ Inside `morrow-api/` (`uv sync --locked` first): `uv run morrow <command>`.
 ---
 
 ## How each feature works
+
+### Safe mode, the Job list and profile drafts
+
+LinkedIn, Naukri, Hirist, Instahyre, Cutshort and Wellfound forbid bots and restrict or close accounts
+that use them. With `SAFE_MODE=true` (the default; a missing or misspelt value also counts as on)
+Idrjo never opens or signs in to the sites `SAFE_MODE_SITES` names, for example
+`SAFE_MODE_SITES=linkedin` (missing, empty or naming none of the six: all six). For each closed site:
+
+- their bots (apply, profile update, inbox, LinkedIn posting) stop before starting a browser, the
+  pipeline leaves their stages out, and the dashboard refuses their runs, schedules and Connections;
+- the bots' own Chrome cannot look those sites up at all, nor Gmail or Google's sign-in page, so a
+  path nobody thought of cannot reach them either. Google is never signed in to in the bots' browser;
+- a startup post that applies through a closed site goes on the Job list instead.
+
+The sites it leaves open run as bots again, with the ban risk that brings. Google sign-in stays
+closed in the bots' browser whenever safe mode is on.
+
+What keeps running on its own: company career sites and startup jobs, the resume and tailoring,
+research and study, and Gmail over IMAP with an app password (`COMPANY_SITE_EMAIL` and
+`GMAIL_APP_PASSWORD`; never your Google password). Recruiter replies are saved as drafts when
+`LEADS_AUTO_REPLY=false`.
+
+**The Job list** (dashboard page *Job list*, or `python3 -m joblist`). Turn on job alerts on the
+sites themselves, with email notifications. The reader takes the new alert emails from Gmail
+(nothing is marked read, moved or sent), lists each job once even when several alerts send it, and
+scores it 0-100 against your profile the way Naukri jobs are ranked. Per job: **Open job** (in your
+own browser), **Tailor resume** (fills the Resume page), **I applied** (records it in the ledger, so
+Overview and Records count it) and **Not for me**. The pipeline runs it as the `alerts:mail` stage.
+
+**Profile drafts** (Naukri and LinkedIn pages, or `python3 -m drafts`): headline, summary or About,
+key skills and role descriptions written from your resume within each site's length limits, with a
+short list of things to check before you paste them. The Naukri text also fits Hirist, Instahyre,
+Cutshort and Wellfound.
+
+`SAFE_MODE=false` opens all six sites again.
 
 ### Onboarding
 
@@ -644,8 +687,8 @@ schedule to the headline toggle. Slot memory lives in `user/logs/profile_update.
   binary macOS has granted the folder (System Settings → Privacy & Security → Files and Folders).
   `/bin/zsh` never gets that grant, so the installer makes the job run the Python behind
   `venv/bin/python` directly; click Allow if macOS asks once. Its output goes to
-  `~/Library/Logs/morrow/profile-update.log`. A "can't open input file" or "Operation not permitted" in
-  `~/Library/Logs/morrow/launchd-profile-update.err` means the grant is missing; the install and status
+  `~/Library/Logs/idrjo/profile-update.log`. A "can't open input file" or "Operation not permitted" in
+  `~/Library/Logs/idrjo/launchd-profile-update.err` means the grant is missing; the install and status
   scripts say so.
 - A scheduled run that overlaps your morning apply run cannot share the browser profile, so it falls
   back to a fresh session and logs in with `NAUKRI_EMAIL` / `NAUKRI_PASSWORD`. Start the apply run well
@@ -655,7 +698,7 @@ schedule to the headline toggle. Slot memory lives in `user/logs/profile_update.
 
 Keep your resume as LaTeX in `user/resume/base.tex` and point `RESUME_PATH` at it. The bot compiles it
 with [tectonic](https://tectonic-typesetting.github.io/) (`pdflatex` and `xelatex` also work, see
-`TEX_COMPILER`) and names the PDF after the name in the header, for example `Soujanya_Gupta_Resume.pdf`,
+`TEX_COMPILER`) and names the PDF after the name in the header, for example `Your_Name_Resume.pdf`,
 or whatever `RESUME_FILE_NAME` says. `python3 -m common.resume --upload` reads the profile's resume card
 before and after, reloads the page, and only reports success when the card shows the new file name with
 today's date. With `UPLOAD_RESUME_DAILY=true` the profile updater does the same on its own: once a day at
@@ -879,7 +922,7 @@ explains how to turn each cause into a change.
 before it is executed, and written down in `user/reports/<date>/autofix.md` (and `autofix.json`, shown on
 the dashboard under **Why no replies → Fixes applied**, with a **Fix it now** button). Three kinds of fix:
 the `.env` values the causes name (`MIN_SCORE`, `EXCLUDE_TITLES`, `MAX_YEARS_OVER`, `TARGET_APPLICATIONS`,
-`DAILY_QUOTA`, `MAX_CANDIDATES`) are changed by Morrow itself, only ever to the stricter value, with the old
+`DAILY_QUOTA`, `MAX_CANDIDATES`) are changed by Idrjo itself, only ever to the stricter value, with the old
 value kept in a comment and a copy of the file under `autofix/`; saved location answers that say
 Others/Remote/Any are corrected from `profile.yaml` (the cached rows go, `answers.txt` is rewritten); the
 code changes are handed as one bounded task list to a local coding CLI, **opencode, else Claude Code, else
@@ -892,7 +935,7 @@ written to `autofix.dry-run.md` so the record of a real run is never replaced;
 `--no-settings`, `--no-answers`, `--no-code` leave one kind alone; `--timeout 3600` (or `AUTOFIX_TIMEOUT_S`) bounds the CLI.
 In the pipeline it is the `autofix` stage, right after `diagnose`. If a CLI hangs, look at the proxy
 variables the report names (`ANTHROPIC_BASE_URL` and the like): a stale one in the shell that started
-Morrow stops the CLI from reaching its model.
+Idrjo stops the CLI from reaching its model.
 
 ### Cold emails to recruiters (drafts only)
 
@@ -1070,7 +1113,7 @@ questions section is rejected. The dashboard's **Learning > Resume topics** page
 
 ### The course (PrepForge)
 
-`database/course/` (the public Morrow-database repo, `COURSE_DIR`) is a complete senior-engineer
+`database/course/` (the public Idrjo-database repo, `COURSE_DIR`) is a complete senior-engineer
 interview course in Markdown with mermaid diagrams and runnable code:
 
 | Track | Chapters | Covers |
@@ -1085,7 +1128,7 @@ Read it three ways: in the dashboard at **Learning > Courses** (pick a track, ti
 a chapter in the reader at `http://127.0.0.1:8100/course/`), as its own site with
 `python3 database/course/serve.py 8000` (sidebar, full-text search, rendered diagrams, copy buttons;
 any port works), or as plain Markdown on GitHub. The site's `news.md` pulls today's AI headlines from
-Hacker News and dev.to. Enabling GitHub Pages on the Morrow-database repo publishes it. Chapter
+Hacker News and dev.to. Enabling GitHub Pages on the Idrjo-database repo publishes it. Chapter
 completion is written to your user repo, never to the course repo. The pipeline quotes course sections
 into each study day (above) and `pipeline check` verifies every page is in `_sidebar.md` and every
 link resolves. The daily report's **Learning today** names the day's module; `COURSE_START_DATE` sets
@@ -1169,14 +1212,14 @@ sheet, the profile editor and the company-site worklist.
 
 ### Connections and browser sessions
 
-Every bot drives a Chrome profile Morrow owns, never your personal browser: `user/browser/naukri`
+Every bot drives a Chrome profile Idrjo owns, never your personal browser: `user/browser/naukri`
 (the main session, also used for Google and company sites), `user/browser/linkedin`, and one permanent
-lane per board under `user/browser/lanes/<board>`, which may inherit a closed Morrow session once and
+lane per board under `user/browser/lanes/<board>`, which may inherit a closed Idrjo session once and
 is never merged again. Nothing under `user/browser/` is ever committed.
 
 **Connections** (`#/connections`) shows one card per account (Naukri, LinkedIn, Hirist, Instahyre,
 Cutshort, Wellfound, Google) with **Open sign-in** (a visible window on that site's login page: you type
-the password, Morrow never does), **Check sign-in** (a read-only check of the saved session; cookie
+the password, Idrjo never does), **Check sign-in** (a read-only check of the saved session; cookie
 values never leave the module), **Close**, **Change account** and **Disconnect** (deletes the session).
 A scope selector switches between the main browser and each board lane. From the command line the
 same windows are `scripts/google_login.sh [URL...]` and `docker/login.sh` for containers. A live run
@@ -1192,7 +1235,7 @@ result. **Browsers** is a live picture of each run's Chrome (Chrome DevTools Pro
 you can type into it, which is how an OTP or a captcha gets answered without leaving the dashboard.
 **Stop** asks the process to finish gracefully, then offers a confirmed force stop; only runs the
 dashboard launched can be stopped. When a bot saves a learned answer it prints one structured line on
-its own output (enabled by `MORROW_ANSWER_EVENT_TOKEN`, which the dashboard sets on every run), and the
+its own output (enabled by `IDRJO_ANSWER_EVENT_TOKEN`, which the dashboard sets on every run), and the
 dock shows **Answer sheet updated** with a link to review it. Every run's log is also kept on disk
 under `user/reports/<date>/logs/`.
 
@@ -1232,12 +1275,12 @@ alert is a no-op and the real error is still logged. Every command writes its fu
 
 ### Accounts mode and the account API
 
-The free beta needs no account, and `morrow start` always opens that beta. For accounts development,
+The free beta needs no account, and `idrjo start` always opens that beta. For accounts development,
 start PostgreSQL and the FastAPI service on :8200 using the Docker instructions in
-[morrow-api/README.md](morrow-api/README.md), then run `npm start -- --mode accounts` inside
+[idrjo-api/README.md](idrjo-api/README.md), then run `npm start -- --mode accounts` inside
 `froned-dashbord/`. The dashboard proxies `/api/v1/*` to the account API. See the full
 [manual setup](froned-dashbord/README.md#optional-accounts-mode) for configuration.
-`MORROW_API_URL` and `MORROW_WORKSPACE_OWNER_EMAIL` must be set; only that owner's account gets the bots
+`IDRJO_API_URL` and `IDRJO_WORKSPACE_OWNER_EMAIL` must be set; only that owner's account gets the bots
 and the runner, every other account gets read-only, plan-gated pages backed by the API.
 
 | Group | Endpoints under `/api/v1` |
@@ -1263,14 +1306,14 @@ token, persistent sign-in throttling, PostgreSQL row-level security under a non-
 and an append-only audit log. The dashboard's account pages: sign in / create account / forgot /
 verify / resend, **Plans & billing** (plan cards, checkout, cancel renewal or the Stripe portal), **My
 account** (name and the claude / kiro preference), and **Administration** (user search, inspection,
-access changes with a reason, plan editing). Setup: `morrow-api/README.md`,
-`morrow-api/PAYMENTS_SETUP.md` (Razorpay UPI AutoPay and cards, or Stripe, chosen by
-`BILLING_PROVIDER`) and `morrow-api/FIREBASE_SETUP.md`. See [Known limits](#known-limits) for what is
+access changes with a reason, plan editing). Setup: `idrjo-api/README.md`,
+`idrjo-api/PAYMENTS_SETUP.md` (Razorpay UPI AutoPay and cards, or Stripe, chosen by
+`BILLING_PROVIDER`) and `idrjo-api/FIREBASE_SETUP.md`. See [Known limits](#known-limits) for what is
 not built.
 
 ### HOUND: the security audit harness
 
-`hunt/` (the Morrow-hunt submodule) is an adversarial audit of this repository that writes only under
+`hunt/` (the Idrjo-hunt submodule) is an adversarial audit of this repository that writes only under
 `hunt/` and to `QUARRY.md`. It strips credentials from the environment before any child runs, pins
 every scanner database, proves each instrument can both fire and stay quiet against fixture trees,
 records every result in `hunt/evidence.yaml` with a provenance digest, and confirms a finding only when
@@ -1305,16 +1348,23 @@ with issue ids, what was validated and what could not be. The last run's verdict
 ## Configuration: every `.env` key
 
 `.env` is created by `scripts/setup_user.sh` from `.env.example` and filled by `pipeline onboard`.
-Relative paths that start with `user/` or `database/` follow `MORROW_USER_DIR` and
-`MORROW_DATABASE_DIR`. A variable already set in your shell wins over `.env`. Defaults below are the
+Relative paths that start with `user/` or `database/` follow `IDRJO_USER_DIR` and
+`IDRJO_DATABASE_DIR`. A variable already set in your shell wins over `.env`. Defaults below are the
 values in `.env.example`; where the code's own default differs it is noted.
+
+**Account safety**
+
+| Key | Default | Meaning |
+|---|---|---|
+| `SAFE_MODE` | `true` | never open or sign in to LinkedIn, Naukri, Hirist, Instahyre, Cutshort or Wellfound, nor Google in the bots' browser ([how](#safe-mode-the-job-list-and-profile-drafts)); on unless it says false |
+| `SAFE_MODE_SITES` | *(all six)* | the sites safe mode keeps closed, e.g. `linkedin`; missing, empty or naming none of the six closes all six |
 
 **Where things live**
 
 | Key | Default | Meaning |
 |---|---|---|
-| `MORROW_USER_DIR` | `user` | your private data repo |
-| `MORROW_DATABASE_DIR` | `database` | the shared course repo |
+| `IDRJO_USER_DIR` | `user` | your private data repo |
+| `IDRJO_DATABASE_DIR` | `database` | the shared course repo |
 | `PROFILE_PATH` | `user/inputs/profile.yaml` | your facts |
 | `RESUME_PATH` | `user/resume/base.tex` | your resume (LaTeX; .txt and .md work for ranking only) |
 | `DB_PATH` | `user/db/naukri_bot.db` | applied history and quota ledger |
@@ -1395,7 +1445,7 @@ values in `.env.example`; where the code's own default differs it is noted.
 | `RESUME_FILE_NAME` | empty | the file name recruiters see (empty: `First_Last_Resume.pdf`) |
 | `TEX_COMPILER` | empty | `tectonic`, `pdflatex` or `xelatex` (empty: first found) |
 | `TAILOR_RESUME` | false | tailor per application |
-| `MORROW_RESUME_LIBRARY_DIR` | `RESUME_OUT_DIR` | set by the pipeline for each lane: the shared folder of compiled PDFs every lane reads, while each lane writes its own under `RESUME_OUT_DIR/lanes/<site>` |
+| `IDRJO_RESUME_LIBRARY_DIR` | `RESUME_OUT_DIR` | set by the pipeline for each lane: the shared folder of compiled PDFs every lane reads, while each lane writes its own under `RESUME_OUT_DIR/lanes/<site>` |
 
 **Company sites and browser agent**
 
@@ -1448,11 +1498,11 @@ values in `.env.example`; where the code's own default differs it is noted.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `MORROW_MODE` | beta | mode for manual `npm start`: `beta` or `accounts`; the `morrow` launcher always uses beta |
-| `MORROW_API_URL` | `http://127.0.0.1:8200` | the account API (accounts mode) |
-| `MORROW_WORKSPACE_OWNER_EMAIL` | empty | the one account allowed to run the bots (accounts mode) |
+| `IDRJO_MODE` | beta | mode for manual `npm start`: `beta` or `accounts`; the `idrjo` launcher always uses beta |
+| `IDRJO_API_URL` | `http://127.0.0.1:8200` | the account API (accounts mode) |
+| `IDRJO_WORKSPACE_OWNER_EMAIL` | empty | the one account allowed to run the bots (accounts mode) |
 | `DASHBOARD_PYTHON` | `venv/bin/python` | interpreter for `npm start` |
-| `MORROW_ANSWER_EVENT_TOKEN`, `MORROW_BROWSER_INTERACTIVE` | internal | set by the dashboard for its runs |
+| `IDRJO_ANSWER_EVENT_TOKEN`, `IDRJO_BROWSER_INTERACTIVE` | internal | set by the dashboard for its runs |
 
 **Legacy only** (`legacy/` scripts; ignored by everything else): `FIRSTNAME`, `LASTNAME`,
 `MAX_APPLICATIONS`, `EDGE_DRIVER_PATH`, `FIREFOX_PROFILE_PATH`.
@@ -1461,28 +1511,23 @@ values in `.env.example`; where the code's own default differs it is noted.
 
 ## Your data: repos and folders
 
-[Morrow](https://github.com/GuptaSoujanya/Morrow) (this repo) holds the code and nothing personal. What
+[Idrjo](https://github.com/drj1211/idrjo) (this repo) holds the code and nothing personal. What
 the bots read and write lives in two plain clones next to it, both ignored by this repo's `.gitignore`:
 
 | Folder | Repo | Who sees it | What it holds |
 |---|---|---|---|
-| `user/` | your copy of the [Morrow-user](https://github.com/GuptaSoujanya/Morrow-user) template | **private, yours** | profile, resume, answers, the application database, reports, LinkedIn drafts, the pipeline's `memory/` and your `research/` notes |
-| `database/` | [Morrow-database](https://github.com/GuptaSoujanya/Morrow-database) | public, shared | the PrepForge course (`database/course/`; `cd database/course && python3 serve.py 8000` reads it on its own) |
+| `user/` | your copy of the [Idrjo-user](https://github.com/drj1211/idrjo-user) template | **private, yours** | profile, resume, answers, the application database, reports, LinkedIn drafts, the pipeline's `memory/` and your `research/` notes |
+| `database/` | [Idrjo-database](https://github.com/drj1211/idrjo-database) | public, shared | the PrepForge course (`database/course/`; `cd database/course && python3 serve.py 8000` reads it on its own) |
 
-Submodules (code only): `froned-dashbord/` ([Morrow-frontend](https://github.com/GuptaSoujanya/Morrow-frontend),
-the dashboard), `morrow-api/` ([Morrow-api](https://github.com/GuptaSoujanya/Morrow-api), accounts and
-billing) and `hunt/` ([Morrow-hunt](https://github.com/GuptaSoujanya/Morrow-hunt), the security audit
-harness whose last verdict is in `QUARRY.md`). Commit and push inside a submodule's folder; its "Bump
-Morrow" workflow asks this repo's "Bump submodules" workflow to point `main` at the new commit (it also
-catches up every hour); then `git pull` here. Every code repo needs `MORROW_BUMP_TOKEN`, a fine-grained
-token with Contents read/write.
+Code folders: `froned-dashbord/` (the dashboard) and `idrjo-api/` (accounts and billing, used only in
+accounts mode) are normal folders in this repo, not submodules. Commit them with the rest of the code.
 
 ```
-Morrow/
+Idrjo/
 ├── .env.example          # every key above, commented; copied to .env by setup_user.sh
 ├── requirements.txt / requirements.lock
 ├── docker-compose.yml, docker/   # one container per site: image, virtual screen, noVNC, login
-├── scripts/              # morrow, setup_user.sh, sync_data.sh, launchd install/run/status, google_login.sh
+├── scripts/              # idrjo, setup_user.sh, sync_data.sh, launchd install/run/status, google_login.sh
 ├── common/               # shared: models, config, paths, profile, persona, onboard, browser, llm, ai_cli,
 │                         #   answers, answer_learning, assist, ledger, resume, report, profile_plan,
 │                         #   profile_record, learning_memory, memory, connections, browser_preview, run
@@ -1495,11 +1540,11 @@ Morrow/
 ├── web/                  # the bot engine the dashboard runs on: runner, state, server, run_isolation,
 │                         #   browser_preview, answer_notifications
 ├── froned-dashbord/      # submodule: the dashboard
-├── morrow-api/           # submodule: accounts, billing, import/export
+├── idrjo-api/           # submodule: accounts, billing, import/export
 ├── hunt/                 # submodule: HOUND audit harness
 ├── tests/                # pytest: common/, naukri/, sites/, linkedin/, pipeline/, research/, web/
 ├── legacy/               # the original Naukri-Edge.py and Naukri-Recommended.py scripts
-├── database/             # clone of Morrow-database (gitignored)
+├── database/             # clone of Idrjo-database (gitignored)
 └── user/                 # clone of YOUR private repo (gitignored)
     ├── inputs/           #   profile.yaml, persona.yaml, answers.txt, company_sites.md, accounts.md,
     │                     #   cold_emails.jsonl, backups/
@@ -1527,7 +1572,7 @@ sessions are gone: sign in again with the bots' login commands or the Connection
 | `user/README.md` | the layout of your private data repo and how to sync it |
 | `database/README.md`, `database/course/README.md` | the shared course repo and how to read the course on its own |
 | `froned-dashbord/README.md`, `froned-dashbord/CAPABILITIES.md` | the dashboard: start, modes, every page's controls and the accuracy rules behind its numbers |
-| `morrow-api/README.md`, `PAYMENTS_SETUP.md`, `FIREBASE_SETUP.md` | the account API, payments and Firebase setup |
+| `idrjo-api/README.md`, `PAYMENTS_SETUP.md`, `FIREBASE_SETUP.md` | the account API, payments and Firebase setup |
 | `hunt/RUNBOOK.md`, `QUARRY.md` | the audit harness's exact commands and its last verdict |
 | `microservices-architecture-plan.md` | the plan for splitting the bots into per-user services (not built) |
 | `common/profile.example.yaml`, `common/persona.example.yaml` | every field of your two input files, documented |
@@ -1543,7 +1588,7 @@ python3 -m naukri_bot --help                 # every module prints its flags
 python3 -m pipeline status                   # today's checkpoint (read-only)
 python3 -m pipeline check                    # the study material for today
 python3 -m common.profile_record             # the profile index (read-only)
-scripts/morrow status                        # launcher-owned dashboard readiness
+scripts/idrjo status                        # launcher-owned dashboard readiness
 uv run --project hunt hound run              # the full security audit (optional, slow)
 ```
 
@@ -1552,7 +1597,7 @@ Result on this machine, 27 Oct 2026: **1637 passed, 3 skipped, 1 failed**. The f
 real `user/research/daily/` folder and found 2026-10-23 with three briefing files missing; it passes on a
 fresh checkout or once that day's briefings are rerun (`python3 -m pipeline --date 2026-10-23 --only brief --redo`).
 The dashboard's own suites run inside `froned-dashbord/` (`npm test`, `npm run test:beta`) and the API's
-inside `morrow-api/`. The security audit harness in `hunt/` wrote its last disposition to `QUARRY.md`.
+inside `idrjo-api/`. The security audit harness in `hunt/` wrote its last disposition to `QUARRY.md`.
 
 ---
 
@@ -1571,7 +1616,7 @@ inside `morrow-api/`. The security audit harness in `hunt/` wrote its last dispo
 | Tailoring fails | needs a `.tex` resume and a LaTeX compiler on `PATH` (`brew install tectonic`) |
 | Browser agent or briefings fail at once | `claude` (and optionally `kiro-cli`) must be on `PATH` and signed in; Node for `npx` |
 | A profile section is reported "not on page" | read `python3 -m common.profile_record --board <name>`; fill the named field in `profile.yaml` |
-| Dashboard port busy | `morrow start` reports the occupied port. Use `morrow start --port 8116` for another port, stop this launcher's dashboard with `morrow stop`, or stop an unrelated server through its own terminal or service manager. |
+| Dashboard port busy | `idrjo start` reports the occupied port. Use `idrjo start --port 8116` for another port, stop this launcher's dashboard with `idrjo stop`, or stop an unrelated server through its own terminal or service manager. |
 | Docker containers cannot sign in | a macOS Chrome profile does not open in Linux; `docker/login.sh` once per site |
 
 ---
@@ -1615,7 +1660,7 @@ python legacy/Naukri-Edge.py
 
 ## Disclaimer
 
-Use Morrow responsibly and within each site's Terms of Service. The bots mimic a person at a keyboard,
+Use Idrjo responsibly and within each site's Terms of Service. The bots mimic a person at a keyboard,
 verify every step and never guess facts about you, but any automation can lead to account restrictions.
 Every application, profile edit, email draft and post is recorded under `user/` so you can always see
 what was done in your name. This project is provided for educational use.

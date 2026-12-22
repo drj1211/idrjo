@@ -8,7 +8,7 @@
 .diag-list.small { font-size: 0.86rem; }
 .diag-causes { display: grid; gap: 10px; }
 .diag-cause { border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 10px; padding: 10px 14px; background: var(--panel-2, rgba(255,255,255,.03)); }
-.diag-cause.is-critical { border-left: 4px solid #e5484d; }
+.diag-cause.is-critical { border-left: 4px solid #e55248; }
 .diag-cause.is-high { border-left: 4px solid #f5a524; }
 .diag-cause.is-medium { border-left: 4px solid #5b9bd5; }
 .diag-cause.is-low, .diag-cause.is-info { border-left: 4px solid rgba(255,255,255,.25); }
@@ -18,7 +18,7 @@
 .diag-cause-title { font-weight: 600; flex: 1; }
 .diag-confidence { white-space: nowrap; }
 .diag-severity { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.1); }
-.diag-severity.is-critical { background: rgba(229,72,77,.22); color: #ff8a8e; }
+.diag-severity.is-critical { background: rgba(229,82,72,.22); color: #ff928a; }
 .diag-severity.is-high { background: rgba(245,165,36,.22); color: #ffc46b; }
 .diag-severity.is-medium { background: rgba(91,155,213,.22); color: #9cc7ee; }
 .lead-state { font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; white-space: nowrap; background: var(--slate-tint); color: var(--slate-ink); }
@@ -38,7 +38,7 @@
 .diag-boards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .diag-board { border: 1px solid var(--line, rgba(255,255,255,.12)); border-radius: 10px; padding: 12px 14px; }
 .diag-board.is-locked, .diag-board.is-needs_sign_in, .diag-board.is-error { opacity: .75; }
-.diag-step-failed td { background: rgba(229,72,77,.08); }
+.diag-step-failed td { background: rgba(229,82,72,.08); }
 .diag-empty { display: grid; gap: 6px; }
 .diag-switcher { display: flex; justify-content: flex-start; }
 .diag-switcher .segmented { flex-wrap: wrap; }

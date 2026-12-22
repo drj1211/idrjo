@@ -13,7 +13,7 @@
 
 @import "./collections.css";
 
-@import './morrow.css';
+@import './idrjo.css';
 @import './account.css';
 @import './account-shell.css';
 @import './access.css';
@@ -39,6 +39,7 @@
 @import './chart-depth.css';
 @import './avatar-daylight.css';
 @import './waiting.css';
+@import './jobs.css';
 @import './completion-marks.css';
 @import './brand.css';
 @import './learning-workspace.css';

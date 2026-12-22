@@ -1,48 +1,33 @@
 <div align="center">
 
-# Morrow
+<img src="froned-dashbord/app/assets/idrjo-mark.svg" alt="Idrjo" width="96" height="96"/>
 
-### Your career workspace that studies with you, tailors your resume and applies for you, all on your own computer
+# Idrjo
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-7C5CFF?style=for-the-badge&logo=github)](https://github.com/GuptaSoujanya/Morrow/releases/tag/v1.0.0)
+### Your personal job-search workspace: it studies with you, tailors your resume and applies for you, all on your own computer
+
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
 [![Platform](https://img.shields.io/badge/macOS%20%7C%20Linux-111?style=for-the-badge&logo=apple)](#-quick-start)
-[![Tests](https://img.shields.io/badge/Tests-1702%20passing-39D353?style=for-the-badge&logo=pytest&logoColor=white)](#-verify-it-works)
 [![License](https://img.shields.io/badge/License-MIT-F5A623?style=for-the-badge)](LICENSE)
 
-<br/>
-
-<p align="center">
-  <a href="https://github.com/GuptaSoujanya/Morrow/stargazers"><img src="https://img.shields.io/github/stars/GuptaSoujanya/Morrow?style=for-the-badge&logo=apachespark&color=FFD700&label=STARS" alt="GitHub Stars" /></a>
-  &nbsp;
-  <a href="https://github.com/GuptaSoujanya/Morrow/network/members"><img src="https://img.shields.io/github/forks/GuptaSoujanya/Morrow?style=for-the-badge&logo=git&color=00F2FE&label=FORKS" alt="GitHub Forks" /></a>
-  &nbsp;
-  <a href="https://github.com/GuptaSoujanya/Morrow/watchers"><img src="https://img.shields.io/github/watchers/GuptaSoujanya/Morrow?style=for-the-badge&logo=github&color=39D353&label=WATCHERS" alt="GitHub Watchers" /></a>
-</p>
-
-**[Quick start](#-quick-start)** · **[Screenshots](#-a-look-inside)** · **[What it does](#-what-it-does)** · **[How it works](#-how-it-works)** · **[Full guide](GUIDE.md)** · **[SoujanyaLab](https://www.soujanyalab.in/)**
-
-<br/>
-
-<img src=".github/assets/tour.gif" alt="A tour of the Morrow dashboard: Launchpad, Insights, Bot Crew, Applications, Learning and Action inbox" width="900"/>
-
-<sub>A quick tour of the dashboard (example data)</sub>
+**[Quick start](#-quick-start)** · **[What it does](#-what-it-does)** · **[How it works](#-how-it-works)** · **[Full guide](GUIDE.md)**
 
 </div>
 
 <br/>
 
 > [!NOTE]
-> **The beta is free.** There's no account, subscription or payment. Your data stays on your machine; it only goes out through the browsers you sign in to and the AI CLI you already use (Claude Code or Kiro).
+> Your data stays on your machine. It only goes out through the browsers you sign in to and the AI CLI you already use (Claude Code or Kiro).
 
-## ✨ Why Morrow
+
+## ✨ Why Idrjo
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
 ### ✅ Checked on the page
-Morrow only reports a login, application, profile save or post as done after it has checked the page and seen it there.
+Idrjo only reports a login, application, profile save or post as done after it has checked the page and seen it there.
 
 </td>
 <td width="33%" valign="top">
@@ -65,8 +50,8 @@ Each run writes to an SQLite ledger and a daily report with links, keeps its ful
 ## 🚀 Quick start
 
 ```bash
-git clone --recurse-submodules https://github.com/GuptaSoujanya/Morrow.git
-cd Morrow
+git clone git@github.com:drj1211/idrjo.git
+cd idrjo
 bash setup.sh
 ```
 
@@ -77,7 +62,7 @@ That's it. `setup.sh` does the following, in order:
 | 1️⃣ | Installs Python 3.11+, Node.js, Poppler and Chrome if they're missing |
 | 2️⃣ | Creates `venv/` and installs the locked Python and dashboard packages |
 | 3️⃣ | Signs you in to **Claude Code** or **Kiro CLI** |
-| 4️⃣ | Installs the `morrow` command and starts the dashboard |
+| 4️⃣ | Installs the `idrjo` command and starts the dashboard |
 | 5️⃣ | Opens **http://127.0.0.1:8100/#/onboarding**, where you upload your resume and confirm your details |
 
 <details>
@@ -102,7 +87,7 @@ pip install -r requirements.lock
 ./scripts/setup_user.sh          # your private data repo -> user/, and .env
 python3 -m pipeline onboard      # resume + facts -> user/inputs/
 python3 -m naukri_bot --dry-run  # see what it would apply to; clicks nothing
-scripts/morrow install && morrow start
+scripts/idrjo install && idrjo start
 ```
 
 </details>
@@ -111,10 +96,10 @@ scripts/morrow install && morrow start
 
 | Command | Does |
 |---|---|
-| `morrow start` | start the dashboard on http://127.0.0.1:8100 |
-| `morrow stop` | stop it |
-| `morrow status` | check whether it's running |
-| `morrow logs` | follow the dashboard log |
+| `idrjo start` | start the dashboard on http://127.0.0.1:8100 |
+| `idrjo stop` | stop it |
+| `idrjo status` | check whether it's running |
+| `idrjo logs` | follow the dashboard log |
 | `python3 -m pipeline` | run the whole morning: study, profiles, applications, briefings (picks up where it stopped) |
 
 The daily pipeline uses the latest installed bot code and your saved settings on
@@ -136,106 +121,7 @@ started; they do not install a daily clock schedule.
 > [!TIP]
 > The first real run on each site opens a visible Chrome window so you can enter the OTP. After that the session is saved under `user/browser/` and later runs sign in on their own.
 >
-> On a Mac, when the checkout sits in Desktop, Documents or Downloads, the dashboard keeps the Chrome profiles in `~/Library/Application Support/Morrow/` and makes `user/browser` a link to that folder. macOS does not let a Chrome started by the dashboard open a profile inside those three folders: the browser would sit in a "cannot read and write to its data directory" dialog and every run would time out.
-
----
-
-## 📸 A look inside
-
-> Every screenshot below comes from the real dashboard running on **example data** (Example Candidate, made-up companies).
-
-### 🏠 Launchpad: everything at a glance
-
-<p align="center"><img src=".github/assets/launchpad.jpg" alt="Launchpad: applications sent this period, jobs discovered, jobs above the match threshold, the bot crew and what needs your attention" width="900"/></p>
-
-Applications sent across Naukri, job boards and company sites, the jobs found and how many scored above your match threshold, and a short list of what needs you, all for the date range you pick.
-
-### 🤖 Bot Crew: 18 specialists, one click each
-
-<p align="center"><img src=".github/assets/crew.jpg" alt="The eighteen Morrow specialists in three rows: apply, profile and assist" width="900"/></p>
-
-<table>
-<tr>
-<td width="50%"><img src=".github/assets/bot-crew-cards.jpg" alt="Bot Crew cards for Naukri, Hirist, Instahyre, Cutshort, Wellfound and Company sites with Run now and Configure"/></td>
-<td width="50%" valign="top">
-
-**Six apply, six keep your profiles current, six help you research and study.**
-
-- **Run now** or **Configure** on each card
-- Run up to **8 agents at once**, each in its own browser
-- Turn on **Run in background** to hide the Chrome windows
-- Each card shows how many jobs that bot found and how many applications it sent
-
-</td>
-</tr>
-</table>
-
-### 📊 Insights: see what's working
-
-<table>
-<tr>
-<td width="50%"><img src=".github/assets/insights.jpg" alt="Insights summary cards: applications sent, Naukri applications, opportunities found, needs your attention"/></td>
-<td width="50%"><img src=".github/assets/insights-charts.jpg" alt="Insights charts: daily application bars by channel, the job funnel and the outcome ring"/></td>
-</tr>
-<tr>
-<td align="center"><b>Totals for the period you choose</b></td>
-<td align="center"><b>Daily activity, the job funnel and the outcome of each attempt</b></td>
-</tr>
-</table>
-
-### 📋 Applications and the Action inbox
-
-<table>
-<tr>
-<td width="50%"><img src=".github/assets/applications.jpg" alt="Applications ledger with role, platform, outcome, match score and time"/></td>
-<td width="50%"><img src=".github/assets/action-inbox.jpg" alt="Action inbox listing employer questions waiting for an answer"/></td>
-</tr>
-<tr>
-<td align="center"><b>Every attempt with its match score and outcome; search and filter it</b></td>
-<td align="center"><b>Questions Morrow wouldn't guess at. Answer once and it reuses the answer</b></td>
-</tr>
-</table>
-
-### 📚 Learning: study while you apply
-
-<table>
-<tr>
-<td width="50%"><img src=".github/assets/learning.jpg" alt="Today's learning: the next step and today's progress"/></td>
-<td width="50%"><img src=".github/assets/dsa.jpg" alt="DSA practice lesson: learn, worked example, practice"/></td>
-</tr>
-<tr>
-<td align="center"><b>Today's plan, built around your target role</b></td>
-<td align="center"><b>DSA lessons: learn, worked example, practice (+XP)</b></td>
-</tr>
-</table>
-
-### 🔁 Flows and Connections
-
-<table>
-<tr>
-<td width="50%"><img src=".github/assets/flows.jpg" alt="Flows: run the whole morning workflow and resume from saved progress"/></td>
-<td width="50%"><img src=".github/assets/connections.jpg" alt="Connections: saved sign-ins for Google, Naukri and the job boards"/></td>
-</tr>
-<tr>
-<td align="center"><b>Run the whole morning; pick up where it stopped</b></td>
-<td align="center"><b>Sign in once per site; Morrow never sees your password</b></td>
-</tr>
-</table>
-
-### 🪄 Onboarding: from resume to ready in three steps
-
-<table>
-<tr>
-<td width="33%"><img src=".github/assets/onboarding-resume.png" alt="Onboarding step 1: upload your resume"/></td>
-<td width="33%"><img src=".github/assets/onboarding-profile.png" alt="Onboarding step 2: review the details read from your resume"/></td>
-<td width="33%"><img src=".github/assets/onboarding-preferences.png" alt="Onboarding step 3: choose target roles and locations"/></td>
-</tr>
-<tr>
-<td align="center"><b>1 · Upload your resume</b></td>
-<td align="center"><b>2 · Check what it found</b></td>
-<td align="center"><b>3 · Pick the jobs you want</b></td>
-</tr>
-</table>
+> On a Mac, when the checkout sits in Desktop, Documents or Downloads, the dashboard keeps the Chrome profiles in `~/Library/Application Support/Idrjo/` and makes `user/browser` a link to that folder. macOS does not let a Chrome started by the dashboard open a profile inside those three folders: the browser would sit in a "cannot read and write to its data directory" dialog and every run would time out.
 
 ---
 
@@ -375,7 +261,7 @@ Each site runs in its own process with its own Chrome profile. You can also run 
 ```bash
 venv/bin/python -m pytest -q tests   # ~2 minutes
 python3 -m pipeline status           # today's progress (read-only)
-morrow status                        # is the dashboard up?
+idrjo status                        # is the dashboard up?
 ```
 
 <details>
@@ -385,7 +271,7 @@ morrow status                        # is the dashboard up?
 |---|---|
 | `ModuleNotFoundError` | `pip install -r requirements.lock` inside the venv |
 | Exit code 2, "needs a human" | run with a visible window and finish the OTP in Chrome |
-| Dashboard port busy | `morrow start --port 8116`, or stop the process `morrow start` names |
+| Dashboard port busy | `idrjo start --port 8116`, or stop the process `idrjo start` names |
 | A board says "signed out" | sign in again from the dashboard's **Connections** page |
 | Tailoring fails | needs a `.tex` resume and `brew install tectonic` |
 
@@ -401,31 +287,17 @@ More in the [full guide](GUIDE.md#troubleshooting).
 |---|---|
 | **[GUIDE.md](GUIDE.md)** | every feature, command, dashboard page and `.env` key in detail |
 | [froned-dashbord/README.md](froned-dashbord/README.md) | the dashboard, plus the optional accounts mode |
-| [morrow-api/README.md](morrow-api/README.md) | the account API |
+| [idrjo-api/README.md](idrjo-api/README.md) | the account API |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | how to help |
 | [.env.example](.env.example) | every setting and its default |
 
 ---
 
 > [!WARNING]
-> Use Morrow responsibly and within each site's terms. LinkedIn's User Agreement forbids automated access, and Naukri and the other boards may restrict accounts that automate. Start with dry runs and low limits, and read the daily report. Morrow is provided for educational use.
+> Use Idrjo responsibly and within each site's terms. LinkedIn's User Agreement forbids automated access, and Naukri and the other boards may restrict accounts that automate. Start with dry runs and low limits, and read the daily report. Idrjo is provided for educational use.
 
 ---
 
-## ⭐ Star History & Community
+## 📄 License
 
-If you find Morrow helpful for your career and job application workflow, please consider starring ⭐ the repository and forking 🍴 it to stay synchronized with new updates!
-
-<div align="center">
-  <a href="https://star-history.com/#guptasoujanya/morrow&Date">
-    <img src="https://api.star-history.com/svg?repos=guptasoujanya/morrow&type=Date&theme=dark" width="750" alt="Morrow Star History Chart" />
-  </a>
-</div>
-
-<br/>
-
-<div align="center">
-
-Built by **Soujanya Gupta** at [SoujanyaLab](https://www.soujanyalab.in/) · Released under the [MIT license](LICENSE)
-
-</div>
+Released under the [MIT license](LICENSE).

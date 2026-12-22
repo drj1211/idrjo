@@ -213,7 +213,7 @@ def test_selected_user_relative_resume_follows_private_data_directory(tmp_path, 
     selected = private / 'resume/base.tex'
     selected.parent.mkdir(parents=True)
     selected.write_text('Rust project in selected private data\n')
-    monkeypatch.setenv('MORROW_USER_DIR', str(private))
+    monkeypatch.setenv('IDRJO_USER_DIR', str(private))
     monkeypatch.setenv('RESUME_PATH', 'user/resume/base.tex')
     assert learning.selected_resume_path() == selected
     assert 'selected private data' in learning.resume_text()

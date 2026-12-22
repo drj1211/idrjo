@@ -29,7 +29,7 @@
 .crew-studio .filter-count { color: var(--text-600); font-size: 11px; }
 
 .crew-studio .crew-team-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 18px; min-width: 0; }
-.crew-studio .crew-team { min-width: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--canvas-raised); box-shadow: 0 3px 12px #342a2305; }
+.crew-studio .crew-team { min-width: 0; border: 1px solid var(--border); border-radius: 18px; background: var(--canvas-raised); box-shadow: 0 3px 12px #2c2c2c05; }
 .crew-studio .crew-team-header { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; min-height: 116px; padding: 18px 20px; border-bottom: 1px solid var(--border); border-radius: 17px 17px 0 0; overflow: hidden; background: var(--canvas-sunken); }
 .crew-studio .crew-team-header > div { position: relative; z-index: 1; max-width: calc(100% - 76px); min-width: 0; }
 .crew-studio .crew-team-header h2 { margin: 0; color: inherit; font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing: -.045em; }

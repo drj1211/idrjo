@@ -22,7 +22,7 @@ class LearningBridge(Bridge):
 
     def request(self, handler, path, method='GET', body=None, headers=None):
         if urlsplit(path).path == '/api/v1/onboarding':
-            assert handler.headers['Cookie'] == 'morrow_session=alice'
+            assert handler.headers['Cookie'] == 'idrjo_session=alice'
             self.calls.append((path, method, body))
             return 200, [], json.dumps(self.setup).encode()
         if path == '/api/v1/profile' and method == 'PUT' and self.before_save:
@@ -387,7 +387,7 @@ def test_separate_account_sessions_never_share_notes():
             session = handler.headers['Cookie'].split('=')[-1]
             self.sessions.append(session)
             forwarded = copy.copy(handler)
-            forwarded.headers = {**handler.headers, 'Cookie': 'morrow_session=alice', 'X-CSRF-Token': 'alice-csrf'}
+            forwarded.headers = {**handler.headers, 'Cookie': 'idrjo_session=alice', 'X-CSRF-Token': 'alice-csrf'}
             return self.accounts[session].request(forwarded, path, method, body, headers)
 
     bridge = SessionBridge()
@@ -396,7 +396,7 @@ def test_separate_account_sessions_never_share_notes():
     TenantAPI(bridge, alice, user).handle('POST', '/api/learning/collection', {})
     assert alice.status == 200
     bob = Handler()
-    bob.headers['Cookie'] = 'morrow_session=bob'
+    bob.headers['Cookie'] = 'idrjo_session=bob'
     TenantAPI(bridge, bob, user).handle('GET', '/api/learning/collection', {})
     assert bob.status == 200 and bob.result == {'notes': [], 'bookmarks': []}
     assert bridge.sessions == ['alice', 'alice', 'bob']

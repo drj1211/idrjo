@@ -3,7 +3,7 @@ import { icon } from '../icons.js';
 import { S } from '../state.js';
 import { accountRequestSignal } from '../api.js';
 
-const PREFIX = 'morrow.study-timer.v1:';
+const PREFIX = 'idrjo.study-timer.v1:';
 const MAX_TIME = 24 * 60 * 60 * 1000;
 const localDay = () => {
   const date = new Date();

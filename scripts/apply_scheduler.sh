@@ -151,6 +151,9 @@ cycle() {
     if [ "$startups_done" -lt "$GOAL_STARTUPS" ]; then
       run_round startups "$PY" -m startup_bot --limit "$STARTUP_LIMIT" --ignore-window --no-replies
     fi
+    # Company career pages (joblist/boards.py): read the public boards, then apply to the good matches.
+    # Through the pipeline, so apply:startups takes only those (--boards-only) unless STARTUP_JOBS is on.
+    run_round company "$PY" -m pipeline run --only boards:company --only apply:startups --redo --ignore-window
     touch "$boards_stamp"
   fi
 

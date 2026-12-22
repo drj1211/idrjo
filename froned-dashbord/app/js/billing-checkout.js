@@ -55,7 +55,7 @@ export async function openRazorpayCheckout(checkout, signal) {
     try {
       instance = new Razorpay({
         key: checkout.key_id, subscription_id: checkout.subscription_id,
-        name: checkout.name || 'Morrow', description: checkout.description || checkout.plan_name,
+        name: checkout.name || 'Idrjo', description: checkout.description || checkout.plan_name,
         prefill: checkout.prefill || {}, theme: { color: '#b9a5ff' }, retry: { enabled: false },
         handler: response => {
           if (signal.aborted) return;

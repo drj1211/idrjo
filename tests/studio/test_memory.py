@@ -14,7 +14,7 @@ pytestmark = pytest.mark.skipif(not MEMORY.exists(), reason="the private studio 
 
 @pytest.fixture()
 def memory(tmp_path, monkeypatch):
-    monkeypatch.setenv("MORROW_STUDIO_MEMORY", str(tmp_path / "memory"))
+    monkeypatch.setenv("IDRJO_STUDIO_MEMORY", str(tmp_path / "memory"))
     spec = importlib.util.spec_from_file_location("studio_memory_under_test", MEMORY)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

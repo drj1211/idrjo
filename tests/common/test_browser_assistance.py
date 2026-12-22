@@ -26,10 +26,10 @@ def registered(tmp_path, monkeypatch):
              "endpoint": "http://127.0.0.1:9222", "browser_instance": INSTANCE}
     manifest.write_text(json.dumps(value), encoding="utf-8")
     manifest.chmod(0o600)
-    driver = SimpleNamespace(_morrow_browser_preview_registration={
+    driver = SimpleNamespace(_idrjo_browser_preview_registration={
         "directory": str(directory), "id": IDENTIFIER, "browser_instance": INSTANCE,
     })
-    monkeypatch.setenv("MORROW_BROWSER_INTERACTIVE", "true")
+    monkeypatch.setenv("IDRJO_BROWSER_INTERACTIVE", "true")
     monkeypatch.setattr(browser_preview.time, "time", lambda: NOW)
     # Any accidental browser/network operation is a test failure.
     monkeypatch.setattr(browser_preview, "request_json", lambda *args, **kwargs: pytest.fail("Assistance must not contact a browser"))
@@ -66,9 +66,9 @@ def test_assistance_cleanup_runs_when_the_caller_raises(registered):
 @pytest.mark.parametrize("flag", [None, "false", "0", ""])
 def test_disabled_assistance_never_creates_a_marker(registered, monkeypatch, flag):
     driver, directory, _, _ = registered
-    monkeypatch.delenv("MORROW_BROWSER_INTERACTIVE", raising=False)
+    monkeypatch.delenv("IDRJO_BROWSER_INTERACTIVE", raising=False)
     if flag is not None:
-        monkeypatch.setenv("MORROW_BROWSER_INTERACTIVE", flag)
+        monkeypatch.setenv("IDRJO_BROWSER_INTERACTIVE", flag)
     with browser_preview.assistance(driver) as enabled:
         assert enabled is False
     assert not marker(directory).exists()
@@ -105,9 +105,9 @@ def test_unknown_providers_do_not_create_markers(registered, provider):
 def test_unregistered_or_stale_driver_identity_is_refused(registered, registration):
     driver, directory, _, _ = registered
     if registration is None:
-        del driver._morrow_browser_preview_registration
+        del driver._idrjo_browser_preview_registration
     else:
-        driver._morrow_browser_preview_registration = {"directory": str(directory), **registration}
+        driver._idrjo_browser_preview_registration = {"directory": str(directory), **registration}
     with browser_preview.assistance(driver) as enabled:
         assert enabled is False
     assert not marker(directory).exists()
@@ -135,7 +135,7 @@ def test_unprivate_registry_or_manifest_is_refused(registered, target):
 def test_missing_registry_is_not_created_for_assistance(registered):
     driver, directory, _, _ = registered
     unavailable = directory / "missing"
-    driver._morrow_browser_preview_registration["directory"] = str(unavailable)
+    driver._idrjo_browser_preview_registration["directory"] = str(unavailable)
     with browser_preview.assistance(driver) as enabled:
         assert enabled is False
     assert not unavailable.exists()
@@ -147,7 +147,7 @@ def test_symlinked_registry_or_manifest_is_never_followed(registered, tmp_path, 
     if target == "directory":
         link = tmp_path / "linked-registry"
         link.symlink_to(directory, target_is_directory=True)
-        driver._morrow_browser_preview_registration["directory"] = str(link)
+        driver._idrjo_browser_preview_registration["directory"] = str(link)
     else:
         external = tmp_path / "external.json"
         manifest.rename(external)
@@ -177,12 +177,12 @@ def test_registered_identity_is_attached_only_after_successful_verification(regi
     monkeypatch.setattr(browser_preview, "request_json", lambda *args: {
         "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/browser/" + INSTANCE})
     browser_preview.register(driver)
-    attached = driver._morrow_browser_preview_registration
+    attached = driver._idrjo_browser_preview_registration
     assert attached["browser_instance"] == INSTANCE and attached["directory"] == str(directory)
     assert json.loads((directory / (attached["id"] + ".json")).read_text())["browser_instance"] == INSTANCE
     monkeypatch.setattr(browser_preview, "request_json", lambda *args: {})
     browser_preview.register(driver)
-    assert driver._morrow_browser_preview_registration is None
+    assert driver._idrjo_browser_preview_registration is None
     with browser_preview.assistance(driver) as enabled:
         assert not enabled
 

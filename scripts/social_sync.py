@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Morrow Community Engagement & GitHub Social Sync Utility
+Idrjo Community Engagement & GitHub Social Sync Utility
 Tracks repository stars, forks, and watchers, and synchronizes community interactions.
 
 Usage:
     python3 scripts/social_sync.py --status
     python3 scripts/social_sync.py --sync
-    python3 scripts/social_sync.py --repo GuptaSoujanya/Morrow
+    python3 scripts/social_sync.py --repo drj1211/idrjo
 """
 
 import argparse
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 
-DEFAULT_REPO = "GuptaSoujanya/Morrow"
+DEFAULT_REPO = "drj1211/idrjo"
 
 
 def run_command(cmd, capture=True):
@@ -139,8 +139,8 @@ def print_status(repo=DEFAULT_REPO):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Morrow GitHub Social Metrics & Engagement Utility")
-    parser.add_argument("--repo", default=DEFAULT_REPO, help="Target GitHub repository (default: GuptaSoujanya/Morrow)")
+    parser = argparse.ArgumentParser(description="Idrjo GitHub Social Metrics & Engagement Utility")
+    parser.add_argument("--repo", default=DEFAULT_REPO, help="Target GitHub repository (default: drj1211/idrjo)")
     parser.add_argument("--status", action="store_true", help="Print current repository metrics")
     parser.add_argument("--sync", action="store_true", help="Sync stars, watches, and forks across authenticated accounts")
     args = parser.parse_args()

@@ -257,7 +257,7 @@ test('signing out an administrator and signing in as Free clears privileged navi
   await page.evaluate(() => { window.__navigationAudit.phase = 'free'; window.__navigationAudit.violations = []; });
   await page.getByLabel('Email address', { exact: true }).fill(USER);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByRole('button', { name: 'Sign in to Morrow', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign in to Idrjo', exact: true }).click();
   await expect(page.locator('.tenant-overview')).toBeVisible();
   await expectFreeNavigation(page);
   await expectNoNavigationLeak(page);

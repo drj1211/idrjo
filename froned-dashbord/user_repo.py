@@ -1,6 +1,6 @@
 """Connect this computer to the person's private user repo and copy account inputs into it.
 
-The user repo (user/ by default, MORROW_USER_DIR otherwise) is the private GitHub
+The user repo (user/ by default, IDRJO_USER_DIR otherwise) is the private GitHub
 repo that holds one person's inputs, resume, ledger, reports, memory and research.
 scripts/setup_user.sh creates or clones it; this module runs that script for the
 dashboard and copies the profile and resume saved in an account into the repo so
@@ -80,7 +80,7 @@ def connect(root, repo=None, run=subprocess.run):
         raise RepoError(400, "Give the repo as owner/name, letters, digits, dots, dashes and underscores only.")
     script = root / SCRIPT
     if not script.is_file():
-        raise RepoError(409, f"{SCRIPT.as_posix()} is missing from this Morrow checkout.")
+        raise RepoError(409, f"{SCRIPT.as_posix()} is missing from this Idrjo checkout.")
     if not _which("gh"):
         raise RepoError(409, "Install the GitHub CLI (brew install gh) and run gh auth login on this computer first.")
     command = ["zsh", str(script)] + ([repo] if repo else [])

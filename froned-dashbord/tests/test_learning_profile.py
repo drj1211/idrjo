@@ -15,7 +15,7 @@ from web import state
 @pytest.fixture(autouse=True)
 def workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(state, 'APPLY', tmp_path)
-    for key in ('RESUME_PATH', 'PROFILE_PATH', 'MORROW_USER_DIR'):
+    for key in ('RESUME_PATH', 'PROFILE_PATH', 'IDRJO_USER_DIR'):
         monkeypatch.delenv(key, raising=False)
     return tmp_path
 
@@ -102,7 +102,7 @@ def test_runtime_snapshot_uses_its_own_profile_and_preferences(workspace, monkey
 
 
 def test_configured_private_user_directory_is_respected(workspace, monkeypatch):
-    monkeypatch.setenv('MORROW_USER_DIR', 'private-person')
+    monkeypatch.setenv('IDRJO_USER_DIR', 'private-person')
     write(workspace, 'private-person/resume/base.tex', 'Docker')
     write(workspace, 'private-person/inputs/profile.yaml', {'skills': ['Linux']})
     assert learning.profile()['skills'] == ['Linux']

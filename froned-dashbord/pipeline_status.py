@@ -84,7 +84,7 @@ def attention_for(message, *, kind="failed"):
         kind, title = "usage_limit", "Check the provider limit"
         explanation = "The provider reported a usage or request limit. Retrying immediately may fail again."
         steps = ["Check the provider's stated reset time or available usage.",
-                 "Wait until access is available, then retry. Your Morrow plan does not add Claude or Kiro usage."]
+                 "Wait until access is available, then retry. Your Idrjo plan does not add Claude or Kiro usage."]
     elif re.search(r"claude|kiro|anthropic|ai cli", text) and re.search(r"auth|log.?in|sign.?in|expired|credential|token|not installed|not found", text):
         kind, title = "ai_auth", "Reconnect your AI tool"
         explanation = "The error points to the configured AI tool's installation or authentication."

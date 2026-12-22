@@ -453,6 +453,32 @@ def _stop_reason(outer: Dict[str, Any]) -> str:
     return reason or first or "error"
 
 
+#: Added last to every task in safe mode; the bots' Chrome cannot reach these sites either way.
+SAFE_MODE_RULES = """SAFE MODE (this overrides anything above):
+- Never open, sign in to or use {sites}. If the application leads there, stop and report
+  needs_you with that address.
+- Never open Gmail (mail.google.com) or any Google sign-in page, and never use "Continue with
+  Google" or any other Google sign-in. Gmail is not available to you in this browser.
+- When the site emails a verification code or link, stop and report needs_you, saying a code
+  was emailed and to which address.
+- Never send an email."""
+
+
+def safe_mode_rules(sites: Tuple[str, ...] = ()) -> str:
+    """The safe-mode rules, naming the sites it keeps closed (all six when none are given)."""
+    from common import safe_mode
+
+    keys = tuple(sites) or tuple(safe_mode.SITES)
+    return SAFE_MODE_RULES.format(sites=safe_mode.names(keys) + (" (or angel.co)" if "wellfound" in keys else ""))
+
+
+def with_safe_mode(prompt: str, sites: Tuple[str, ...] = ()) -> str:
+    """The task with the safe-mode rules last, and the Gmail instruction they replace taken out."""
+    gmail_rule = _RULES[_RULES.index("2. When the site emails"):_RULES.index("3. Use only the facts")]
+    prompt = prompt.replace(gmail_rule, "2. See SAFE MODE below for emailed codes and links.\n")
+    return prompt.rstrip() + "\n\n" + safe_mode_rules(sites) + "\n"
+
+
 def run_agent(
     driver: Any,
     settings: Settings,
@@ -466,7 +492,10 @@ def run_agent(
     `system` is appended to claude's system prompt: the agent's role and skill.
     """
     from common.llm import _extract_json
+    from common import safe_mode
 
+    if safe_mode.enabled(settings):
+        prompt = with_safe_mode(prompt, safe_mode.closed_sites(settings))
     started = time.monotonic()
     workdir.mkdir(parents=True, exist_ok=True)
     run = AgentRun(report=None, workdir=workdir, seconds=0.0)
@@ -739,7 +768,9 @@ def finish_application(
         job, url, facts_text(profile, settings), email,
         resume_copy.resolve() if resume_copy is not None else None, dry_run, previous.detail,
         has_password=bool(settings.company_site_password))
-    recipient = brain.mailbox(driver)
+    from common import safe_mode
+    # Safe mode sends no email from the browser: an email application is left for review.
+    recipient = "" if safe_mode.enabled(settings) else brain.mailbox(driver)
     from .external import _page_text
     state, next_step = brain.observe(url, _page_text(driver))
     prompt += '\n\nInitial state: %s. Next step: %s\n' % (state, next_step)

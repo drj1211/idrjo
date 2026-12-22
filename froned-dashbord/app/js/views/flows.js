@@ -177,7 +177,7 @@ export function renderPipeline(group = '') {
   }
 
   function timeline(stages) {
-    const groups = [['learn', 'Learning'], ['profile', 'Profile updates'], ['apply', 'Applications'], ['research', 'Research'], ['brief', 'Daily briefing']];
+    const groups = [['learn', 'Learning'], ['alerts', 'Job alerts'], ['boards', 'Company boards'], ['profile', 'Profile updates'], ['apply', 'Applications'], ['research', 'Research'], ['brief', 'Daily briefing']];
     for (const stage of stages) { const key = stage.name.split(':')[0]; if (!groups.some(([name]) => name === key)) groups.push([key, stageName(key)]); }
     return h('div', { class: 'flow-groups' }, groups.map(([key, title]) => {
       const entries = stages.map((stage, index) => ({ ...stage, index })).filter(stage => stage.name.split(':')[0] === key);

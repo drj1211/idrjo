@@ -186,3 +186,19 @@ test('course-only accounts can study without research access or a local runner',
   assert.deepEqual(routeAccess('learning', researcher), { kind: 'redirect', route: { name: 'learning', arg: 'library' } });
   assert.equal(routeAccess({ name: 'learning', arg: 'read/interview%2Fday-1' }, researcher).kind, 'upgrade');
 });
+
+test('the Job list sits beside Applications in the local workspace and stays out of hosted navigation', () => {
+  const local = { accountMode: 'local', legacyAccess: true, user: null };
+  assert.equal(routeAccess('jobs', local).kind, 'allowed');
+  assert.equal(preloadRoute('jobs', local), 'jobs');
+  const workspace = navigationGroups(local).find(([title]) => title === 'WORKSPACE')[1];
+  assert.deepEqual(workspace.slice(workspace.indexOf('records'), workspace.indexOf('records') + 2), ['records', 'jobs']);
+  const owner = { ...admin, legacyAccess: true };
+  assert.equal(routeAccess('jobs', owner).kind, 'allowed');
+  assert.ok(links(owner).includes('jobs'));
+  // A hosted account cannot read this computer's Gmail: no link, and a direct visit explains why.
+  for (const context of [free, paid, admin]) assert.ok(!links(context).includes('jobs'));
+  assert.deepEqual(routeAccess('jobs', free), { kind: 'runtime', module: 'applications' });
+  assert.equal(preloadRoute('jobs', free), null);
+  assert.equal(routeAccess('jobs', { ...free, user: { role: 'user', modules: ['profile'] } }).kind, 'upgrade');
+});

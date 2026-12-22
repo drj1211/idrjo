@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 HN_API = "https://hacker-news.firebaseio.com/v0"
 ALGOLIA = "https://hn.algolia.com/api/v1"
 HN_ITEM = "https://news.ycombinator.com/item?id=%s"
-USER_AGENT = "Morrow job bot (+local, personal use)"
+USER_AGENT = "Idrjo job bot (+local, personal use)"
 TIMEOUT_S = 20
 MAX_BYTES = 5 * 1024 * 1024
 YC_POSTS = 100

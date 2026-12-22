@@ -21,7 +21,7 @@ from .answer_notifications import PREFIX as ANSWER_EVENT_PREFIX, MAX_EVENT_BYTES
 _ANSI = re.compile(r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07]*\x07")
 READ_GRACE_S = 1.0
 BOARDS = ("naukri", "hirist", "instahyre", "cutshort", "wellfound")
-STAGES = ("learn", "research:resume", "research:companies", "diagnose", "autofix", "leads:mail", "profile:linkedin",
+STAGES = ("learn", "alerts:mail", "boards:company", "research:resume", "research:companies", "diagnose", "autofix", "leads:mail", "profile:linkedin",
           "apply:startups", *(f"{group}:{board}" for group in ("inbox", "profile", "apply") for board in BOARDS),
           *(f"brief:{name}" for name in ("goal", "system-design", "papers", "tech-news", "companies", "repositories")))
 STUDY_STAGES = frozenset(('learn', 'brief:papers', 'brief:tech-news', 'brief:repositories'))
@@ -47,6 +47,12 @@ def resources_for(command: Command, action: str) -> frozenset[str]:
         resources.update(('stage:research:companies', 'email:drafts', 'browser:main'))
     if action == 'cold_email':
         resources.add('email:drafts')
+    if action == 'joblist':
+        # The same reader as the pipeline's alerts:mail stage: one at a time keeps a mail from being read twice.
+        resources.add('stage:alerts:mail')
+    if action == 'company_boards':
+        # The pipeline's boards:company stage writes the same Job list from the same boards.
+        resources.add('stage:boards:company')
     if action in ("install", "tests"):
         return frozenset({"workspace"})
     if action in ("naukri", "profile", "external", "assist", "google"):
@@ -225,19 +231,19 @@ class Runner:
         """Caller owns the lock and has checked conflicts and capacity."""
         run, runtime_env = prepared or self._prepare_run(command, action, day, resources)
         try:
-            run.preview_store = tempfile.TemporaryDirectory(prefix=f"morrow-browser-{run.id[:8]}-", ignore_cleanup_errors=True)
+            run.preview_store = tempfile.TemporaryDirectory(prefix=f"idrjo-browser-{run.id[:8]}-", ignore_cleanup_errors=True)
             run.proc = subprocess.Popen(command.argv, cwd=str(state.APPLY), stdin=subprocess.DEVNULL,
                                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                         env={**inherited_environment(), "PYTHONUNBUFFERED": "1", **runtime_env, **dict(command.env),
                                              **{key: value for key, value in runtime_env.items() if key in
-                                                ("BROWSER_PROFILE_DIR", "RESUME_OUT_DIR", "MORROW_RESUME_LIBRARY_DIR", "SCREENSHOT_DIR")},
-                                             "MORROW_RUN_ID": run.id,
-                                             "MORROW_ANSWER_EVENT_TOKEN": run.answer_event_token,
-                                             "MORROW_BROWSER_PREVIEW_DIR": run.preview_store.name,
+                                                ("BROWSER_PROFILE_DIR", "RESUME_OUT_DIR", "IDRJO_RESUME_LIBRARY_DIR", "SCREENSHOT_DIR")},
+                                             "IDRJO_RUN_ID": run.id,
+                                             "IDRJO_ANSWER_EVENT_TOKEN": run.answer_event_token,
+                                             "IDRJO_BROWSER_PREVIEW_DIR": run.preview_store.name,
                                              # Browser windows belong to the run itself. The
                                              # dashboard only counts them; never inherit an
                                              # obsolete remote-control/sign-in lease flag.
-                                             "MORROW_BROWSER_INTERACTIVE": "false"},
+                                             "IDRJO_BROWSER_INTERACTIVE": "false"},
                                         start_new_session=True)
         except OSError as exc:
             self._clear_browser_preview(run)

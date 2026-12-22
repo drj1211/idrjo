@@ -9,7 +9,7 @@ async function loadFirebase(config) {
   if (clientProject && clientProject !== config.projectId) throw new Error('Sign-in settings changed. Reload this page to continue.');
   clientProject = config.projectId;
   client ||= Promise.all([import('firebase/app'), import('firebase/auth')]).then(([app, sdk]) => {
-    const instance = app.initializeApp(config, 'morrow-managed-auth');
+    const instance = app.initializeApp(config, 'idrjo-managed-auth');
     const auth = sdk.initializeAuth(instance, {
       persistence: sdk.inMemoryPersistence,
       popupRedirectResolver: sdk.browserPopupRedirectResolver,

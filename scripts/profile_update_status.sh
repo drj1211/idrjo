@@ -10,7 +10,7 @@ echo "== Schedule"
 if launchctl print "gui/$(id -u)/$LABEL" >/dev/null 2>&1; then
   launchctl print "gui/$(id -u)/$LABEL" \
     | grep -E "^[[:space:]]+(state|runs|last exit code) =" | sed 's/^[[:space:]]*/  /'
-  ERR_LOG="$HOME/Library/Logs/morrow/launchd-profile-update.err"
+  ERR_LOG="$HOME/Library/Logs/idrjo/launchd-profile-update.err"
   [ -f "$ERR_LOG" ] || ERR_LOG="user/logs/launchd-profile-update.err"
   if grep -qiE "can't open input file|Operation not permitted|permission denied|PermissionError" "$ERR_LOG" 2>/dev/null; then
     echo "  BLOCKED: macOS would not let the background job read $(pwd)"
@@ -45,7 +45,7 @@ else
 fi
 
 RUN_LOG="user/logs/profile_update.log"
-LAUNCHD_LOG="$HOME/Library/Logs/morrow/profile-update.log"
+LAUNCHD_LOG="$HOME/Library/Logs/idrjo/profile-update.log"
 if [ -f "$LAUNCHD_LOG" ] && [ ! "$RUN_LOG" -nt "$LAUNCHD_LOG" ]; then RUN_LOG="$LAUNCHD_LOG"; fi
 echo "== Last 8 log lines ($RUN_LOG)"
 tail -8 "$RUN_LOG" 2>/dev/null | cut -c1-150 | sed 's/^/  /' || true

@@ -1,4 +1,4 @@
-import markUrl from '../../assets/morrow-mark.svg';
+import markUrl from '../../assets/idrjo-mark.svg';
 import {h,svg} from '../dom.js';
 import {S} from '../state.js';
 let serial=0;
@@ -11,7 +11,7 @@ export function avatar(index=15,className=''){
   const backgroundPosition=index>=48
     ? `${friendPosition((cell%4+.5)*25)}% ${friendPosition(cell===14?85.33:[12.5,37.5,61.72,86.36][Math.floor(cell/4)])}%`
     : `${position(cell%4)}% ${position(Math.floor(cell/4))}%`;
-  return h('span',{class:`crew-avatar ${index>=48?'morrow-friends':index>=32?'morrow-world':index>=16?'orbit-world':''} ${className}`,'aria-hidden':'true',dataset:{avatar:index},style:{backgroundPosition}});
+  return h('span',{class:`crew-avatar ${index>=48?'idrjo-friends':index>=32?'idrjo-world':index>=16?'orbit-world':''} ${className}`,'aria-hidden':'true',dataset:{avatar:index},style:{backgroundPosition}});
 }
 export function avatarStorageKey(){return S.user?.id ? 'orbit-avatar:'+S.user.id : 'orbit-avatar';}
 export function workspaceAvatar(){

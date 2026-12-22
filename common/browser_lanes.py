@@ -2,7 +2,7 @@
 
 The main automation session belongs to Naukri; LinkedIn already has its own
 configured session. Other sites receive a permanent sibling profile. A new
-profile may inherit a *closed*, Morrow-managed Chrome session once. We never
+profile may inherit a *closed*, Idrjo-managed Chrome session once. We never
 merge it again, copy a personal browser profile, or publish an incomplete copy.
 
 Call ``prepare_all`` before starting any processes in a batch. Dashboard callers

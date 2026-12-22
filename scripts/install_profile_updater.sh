@@ -5,11 +5,17 @@
 # is awake. The job runs in the Aqua session so the Naukri browser window can open.
 set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+. "$PROJECT_DIR/scripts/safe_mode.sh"
+if safe_mode_closes naukri "$PROJECT_DIR/.env"; then
+  echo "Safe mode is on, so the Naukri profile schedule was not installed: Idrjo never opens Naukri." >&2
+  echo "Use the profile drafts in the dashboard, or leave naukri out of SAFE_MODE_SITES in .env to allow it." >&2
+  exit 0
+fi
 LABEL="com.naukri-bot.profile-update"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 # launchd opens these itself before the job starts; under Desktop it cannot, and the
 # job dies with exit 78 and no log at all, so they live where launchd may write.
-LOG_DIR="$HOME/Library/Logs/morrow"
+LOG_DIR="$HOME/Library/Logs/idrjo"
 OUT_LOG="$LOG_DIR/launchd-profile-update.out"
 ERR_LOG="$LOG_DIR/launchd-profile-update.err"
 PROGRAM="<string>$PROJECT_DIR/scripts/run_profile_update.sh</string>"

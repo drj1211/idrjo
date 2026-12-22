@@ -115,9 +115,9 @@ Verification: actual inventory/source parity, missing/corrupt source handling, d
 
 Asset delivery retains full1024px atlas dimensions with AVIF/WebP format negotiation; each image has a single network-selected source. Preload the local font before startup API discovery to preserve typography on cold connections. These delivery changes do not remove content or alter motion. Save screenshots of all three picker sizes and audit the final production build.
 
-## 13. Morrow — laptop-first workspace refinement
+## 13. Idrjo — laptop-first workspace refinement
 
-Scope: rename the workspace, expand its mascot family, replace cramped reading layouts, paginate large collections, add preview and resilient loading. Morrow is the working product name (no trademark clearance claimed); a folded M / rising path mark replaces the planet as the primary logo. Existing crew remains the illustration system.
+Scope: rename the workspace, expand its mascot family, replace cramped reading layouts, paginate large collections, add preview and resilient loading. Idrjo is the working product name (no trademark clearance claimed); a folded M / rising path mark replaces the planet as the primary logo. Existing crew remains the illustration system.
 
 ### Tokens and primitives
 - Preserve §12 charcoal, lavender, mint and light text tokens. Glass belongs on navigation, dialogs and Activity; reading surfaces remain opaque for contrast.
@@ -159,7 +159,7 @@ Use the established tokens, typography and atlas. Source section anatomy: 48px d
 
 ## 16. Account entrance, plans and access
 
-Account screens belong to the existing Morrow dashboard. Follow the approved Launchpad composition: satin charcoal and lavender, restrained mint/peach accents, Space Grotesk headings, Source Sans body text, and the bundled dimensional artwork. Prefer a clear focal point and varied panel sizes over repeated nested cards.
+Account screens belong to the existing Idrjo dashboard. Follow the approved Launchpad composition: satin charcoal and lavender, restrained mint/peach accents, Space Grotesk headings, Source Sans body text, and the bundled dimensional artwork. Prefer a clear focal point and varied panel sizes over repeated nested cards.
 
 Sign-in uses one split surface: an illustrated welcome panel and a focused form. A single main mascot anchors the illustration; the mobile form keeps its primary action in the first viewport. Keep Google/email behavior, inline validation, recovery receipts, keyboard focus, and adequate touch targets.
 
@@ -221,7 +221,7 @@ The user's latest direction requires the artwork to match the interface palette.
 
 The user's logo/title correction replaces the folded-M/raster brand treatment with an original open-arch lowercase m and a peach sunrise dot. Rounded terracotta geometry, a restrained material gradient and a soft edge highlight connect the logo to the warm avatar family while remaining legible as a favicon. Use the same SVG in the sidebar, account pages, missing-page views and loaders. Destination navigation continues to use related avatar artwork.
 
-The lowercase “morrow” wordmark uses a locally hosted Fraunces 700 subset, optical size 32 with softened forms. This typeface is limited to the brand; Inter body text, Manrope page headings and meaningful route titles remain. Desktop sidebar lockup: 42px mark, 33px wordmark and 8px gap. Sign-in adapts to a 38px mark/30px wordmark on phones. Brand rules live in `brand.css`; loading behavior is documented in §17 and implemented in `feedback.css`.
+The lowercase “idrjo” wordmark uses a locally hosted Fraunces 700 subset, optical size 32 with softened forms. This typeface is limited to the brand; Inter body text, Manrope page headings and meaningful route titles remain. Desktop sidebar lockup: 42px mark, 33px wordmark and 8px gap. Sign-in adapts to a 38px mark/30px wordmark on phones. Brand rules live in `brand.css`; loading behavior is documented in §17 and implemented in `feedback.css`.
 
 ## 27. Stable reading position and selection details — October 26, 2026
 
@@ -237,9 +237,9 @@ The user rejected the monogram and explicitly selected a warm 3D mascot matching
 
 Text actions must size to their labels rather than inheriting icon-button dimensions. Export and Export data use intrinsic width and a minimum 44px height. Header action groups and panel tool rows wrap within the available width; individual buttons can grow vertically for long labels. Keep Practice DSA and Export together when they fit, and wrap below the heading on narrow screens. The Reports date selector wraps its full selected date instead of clipping it. Test text bounds inside controls as well as overall page overflow; a page can have zero horizontal overflow while its button labels are still clipped.
 
-## 29. Morrow sunrise coin — October 26, 2026
+## 29. Idrjo sunrise coin — October 26, 2026
 
-The MRW tile was rejected: three heavy letters inside a 48px tile compete with each other, and the extrusion looked dated. The logo now carries one idea. A geometric capital M, drawn as a single 7-unit stroke with round caps so it shares the soft vinyl feel of the avatars, doubles as a horizon; a small gold sun rises behind its centre valley, partly hidden by the diagonals, which is the "tomorrow" in Morrow. Both sit on a round coin in the avatar family's peach-to-terracotta gradient with a top gloss, warm base depth, a thin terracotta rim and short soft shadows under the sun and the letter. Three tones only: terracotta coin, ivory letter, gold sun. The circle echoes the round profile avatar and the loader beads, and the single letter remains readable at 16px where three letters did not.
+The MRW tile was rejected: three heavy letters inside a 48px tile compete with each other, and the extrusion looked dated. The logo now carries one idea. A geometric capital M, drawn as a single 7-unit stroke with round caps so it shares the soft vinyl feel of the avatars, doubles as a horizon; a small gold sun rises behind its centre valley, partly hidden by the diagonals, which is the "tomorrow" in Idrjo. Both sit on a round coin in the avatar family's peach-to-terracotta gradient with a top gloss, warm base depth, a thin terracotta rim and short soft shadows under the sun and the letter. Three tones only: terracotta coin, ivory letter, gold sun. The circle echoes the round profile avatar and the loader beads, and the single letter remains readable at 16px where three letters did not.
 
 One SVG serves the sidebar, sign-in, missing pages, loaders and the favicon. Sizes stay as in §28 (48px sidebar, 44px tablet rail, 56px account pages, 48px phone account pages) with the Manrope 800 lowercase wordmark set 10px to the right. The navigation remains free of icon graphics: the Learning disclosure chevron is drawn with CSS borders rather than an SVG, and the shell tests assert zero `svg` elements inside the sidebar and header. Edit the SVG by hand and regenerate the PNG favicon and size sheet with `node scripts/render-brand.mjs` whenever the mark changes.
 
@@ -252,6 +252,6 @@ Toasts are no longer dark tiles. They are raised cream cards with a 5px tone bar
 
 ## Companies: one-click Gmail drafts — November 3, 2026
 
-Keep the warm Morrow palette in one white contact workspace: title and search in the header, Company / Email / Phone / Gmail draft columns in the table, and account/résumé details in the footer. Use 56px base rows with consistent column gutters and one borderless Create draft action per row. The action itself displays the active stage; a verified draft shows Open Gmail with a checkmark. Missing contacts use an accessible dash instead of repeated explanatory text. Show a short failure label that expands to the full reason. On phones, give the name and email the full row width, with phone and action beneath. No required role selection, review dialog, separate waiting tab, or duplicate per-row actions. The batch action appears only after selecting companies. Progress updates in place and survives reload. Keep contacts and source evidence available through the company name without making that panel part of the drafting workflow.
+Keep the warm Idrjo palette in one white contact workspace: title and search in the header, Company / Email / Phone / Gmail draft columns in the table, and account/résumé details in the footer. Use 56px base rows with consistent column gutters and one borderless Create draft action per row. The action itself displays the active stage; a verified draft shows Open Gmail with a checkmark. Missing contacts use an accessible dash instead of repeated explanatory text. Show a short failure label that expands to the full reason. On phones, give the name and email the full row width, with phone and action beneath. No required role selection, review dialog, separate waiting tab, or duplicate per-row actions. The batch action appears only after selecting companies. Progress updates in place and survives reload. Keep contacts and source evidence available through the company name without making that panel part of the drafting workflow.
 
 Automatic drafting researches public hiring contacts and selects from actual saved jobs using résumé evidence. If no saved job is suitable, prepare an explicitly general hiring inquiry describing the candidate's real background, without claiming an opening or inventing qualifications. Record the final purpose with the draft. Provider failures, unreadable résumés and missing contacts remain explicit failures. Reuse existing recipient drafts and reconcile uncertain saves. Success requires verified Gmail contents and the résumé attachment. Gmail links select the sender email rather than a browser account number. Never send messages.

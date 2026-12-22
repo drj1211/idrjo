@@ -20,7 +20,7 @@ export function renderLocalOnboarding() {
   const page = h('div', { class: 'page onboarding-page local-onboarding' },
     h('header', { class: 'page-head' }, h('div', {}, h('p', { class: 'eyebrow', text: 'YOUR LOCAL WORKSPACE' }),
       h('h1', { text: 'Your next chapter starts with your resume.' }),
-      h('p', { class: 'lead', text: 'Upload it once. Morrow fills in your details, finds your skills, and suggests roles to explore.' }))),
+      h('p', { class: 'lead', text: 'Upload it once. Idrjo fills in your details, finds your skills, and suggests roles to explore.' }))),
     h('div', { class: 'onboarding-layout' }, h('aside', { class: 'onboarding-guide' }, avatar(38, 'onboarding-avatar'),
       h('h2', { text: 'Less typing. More possibility.' }), h('p', { text: 'Start with your resume, then review what we found. Completed steps are saved on this computer.' }), rail, progress),
       h('div', { class: 'onboarding-main' }, feedback, content)));
@@ -102,10 +102,10 @@ export function renderLocalOnboarding() {
       const installed = data.providers[selectedProvider];
       readiness.replaceChildren(installed
         ? h('details', {}, h('summary', { text: 'Installed on this computer · Sign-in help' }),
-          h('p', { text: 'Morrow uses the account connected on this computer. If reading fails because you need to sign in, run:' }),
+          h('p', { text: 'Idrjo uses the account connected on this computer. If reading fails because you need to sign in, run:' }),
           h('code', { text: selectedProvider === 'claude' ? 'claude auth login' : 'kiro-cli login' }))
         : h('div', {}, h('strong', { text: 'Connect your assistant first' }),
-          h('p', { text: 'Run this in the Morrow folder to install the assistant and sign in:' }),
+          h('p', { text: 'Run this in the Idrjo folder to install the assistant and sign in:' }),
           h('code', { text: `bash setup.sh --provider ${selectedProvider}` })));
     }
     showReadiness();
@@ -195,7 +195,7 @@ export function renderLocalOnboarding() {
           h('a', { class: 'btn btn-primary', href: '#/connections', text: 'Connect my job sites' }), h('a', { class: 'btn', href: '#/overview', text: 'Open dashboard' })),
         h('button', { type: 'button', class: 'btn local-edit-profile', onclick: () => go(1), text: 'Update my details' })) : job.state !== 'running' ? actions('Try again', () => task(async () => { data = await request('/finish', { revision: data.revision }); if (alive()) { draw(); schedulePoll(); } })) : null,
       h('details', { class: 'local-setup-details' }, h('summary', { text: 'Where are my files?' }), h('p', { class: 'local-storage-path', text: data.storage_path }),
-        h('p', { text: 'Your profile and answers are in inputs/. Your resume is in resume/. The .env settings file is in the Morrow folder. These files are excluded from Git.' })));
+        h('p', { text: 'Your profile and answers are in inputs/. Your resume is in resume/. The .env settings file is in the Idrjo folder. These files are excluded from Git.' })));
   }
   function schedulePoll() {
     clearTimeout(timer);

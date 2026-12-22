@@ -42,7 +42,7 @@ def paused_browser(tmp_path, monkeypatch):
                                         endpoint="http://127.0.0.1:9222", browser_instance=INSTANCE)))
     manifest.chmod(0o600)
     driver = Page()
-    driver._morrow_browser_preview_registration = dict(directory=str(directory), id=IDENTIFIER, browser_instance=INSTANCE)
+    driver._idrjo_browser_preview_registration = dict(directory=str(directory), id=IDENTIFIER, browser_instance=INSTANCE)
     settings = Settings(session_only=True, headless=True, browser_profile_dir=str(tmp_path / "profile"))
     clock = SimpleNamespace(now=0.0, sleeps=[], on_sleep=lambda: None, visits=[])
 
@@ -55,7 +55,7 @@ def paused_browser(tmp_path, monkeypatch):
         clock.visits.append(args[1])
         return True
 
-    monkeypatch.setenv("MORROW_BROWSER_INTERACTIVE", "true")
+    monkeypatch.setenv("IDRJO_BROWSER_INTERACTIVE", "true")
     monkeypatch.setenv(browser_preview.ENV_NAME, str(directory))
     monkeypatch.setattr(auth.time, "monotonic", lambda: clock.now)
     monkeypatch.setattr(auth.time, "sleep", sleep)
@@ -91,11 +91,11 @@ def test_same_background_browser_waits_for_sign_in_then_revokes_controls_before_
 def test_unavailable_interactive_browser_does_not_wait_or_grant_controls(paused_browser, monkeypatch, gate):
     driver, settings, marker, clock = paused_browser
     if gate == "flag":
-        monkeypatch.delenv("MORROW_BROWSER_INTERACTIVE")
+        monkeypatch.delenv("IDRJO_BROWSER_INTERACTIVE")
     elif gate == "registration":
-        del driver._morrow_browser_preview_registration
+        del driver._idrjo_browser_preview_registration
     elif gate == "identity":
-        driver._morrow_browser_preview_registration["browser_instance"] = "00000000-0000-4000-8000-000000000002"
+        driver._idrjo_browser_preview_registration["browser_instance"] = "00000000-0000-4000-8000-000000000002"
     elif gate == "unmanaged":
         settings.session_only = False
     else:
@@ -209,7 +209,7 @@ def test_profile_timeout_is_expected_login_failure_without_starting_work(paused_
 def test_visible_managed_run_uses_existing_chrome_without_remote_controls(paused_browser, monkeypatch, caplog):
     driver, settings, marker, clock = paused_browser
     settings.headless = False
-    monkeypatch.setenv("MORROW_BROWSER_INTERACTIVE", "false")
+    monkeypatch.setenv("IDRJO_BROWSER_INTERACTIVE", "false")
     def finish():
         assert not marker.exists() and driver.quit_calls == 0
         sign_in(driver)
@@ -253,7 +253,7 @@ def test_visible_navigation_failure_does_not_wait_on_an_empty_browser(paused_bro
 
 def test_background_run_without_viewer_fails_instead_of_waiting_invisibly(paused_browser, monkeypatch):
     driver, settings, marker, clock = paused_browser
-    monkeypatch.setenv("MORROW_BROWSER_INTERACTIVE", "false")
+    monkeypatch.setenv("IDRJO_BROWSER_INTERACTIVE", "false")
     result = auth.ensure_logged_in(driver, settings)
     assert not result.ok and result.needs_manual
     assert clock.sleeps == [] and not marker.exists()

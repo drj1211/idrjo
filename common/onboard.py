@@ -1,10 +1,10 @@
-"""The first run: everything Morrow needs to know about one person, written under user/.
+"""The first run: everything Idrjo needs to know about one person, written under user/.
 
     python3 -m pipeline onboard                       # interactive, the normal way
     python3 -m common.onboard --resume ~/cv.pdf       # the same
     python3 -m common.onboard --yes --resume cv.pdf --answers facts.json   # no prompts
 
-Morrow is public and holds nothing personal; the bots read one person's files
+Idrjo is public and holds nothing personal; the bots read one person's files
 from user/ (common/paths.py). Until now those files were written by hand from
 templates, and a handful of things about the owner (the LinkedIn voice, the
 study areas, the pronouns in the agent prompts) lived in the code itself. This
@@ -316,7 +316,7 @@ class Onboarding:
     # -- steps -----------------------------------------------------------------
 
     def run(self) -> int:
-        self.say("Morrow first run: your files go under %s and nothing leaves this computer." % self.user_dir)
+        self.say("Idrjo first run: your files go under %s and nothing leaves this computer." % self.user_dir)
         self.layout()
         self.environment()
         self.client = self.client or self._client()
@@ -809,11 +809,11 @@ def needs_onboarding(user_dir: Optional[Path] = None) -> bool:
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Set Morrow up for one person: the files under user/ and .env.")
+    parser = argparse.ArgumentParser(description="Set Idrjo up for one person: the files under user/ and .env.")
     parser.add_argument("--resume", help="your resume (.pdf, .tex, .txt or .md); asked for when omitted")
     parser.add_argument("--answers", help="a JSON file of answers to the questions, keyed by field name")
     parser.add_argument("--yes", action="store_true", help="no prompts: the model's reading and the defaults stand")
-    parser.add_argument("--user-dir", help="where the files go (default: MORROW_USER_DIR or user/)")
+    parser.add_argument("--user-dir", help="where the files go (default: IDRJO_USER_DIR or user/)")
     parser.add_argument("--env", help="the .env to write (default: the repo's)")
     return parser.parse_args(argv)
 

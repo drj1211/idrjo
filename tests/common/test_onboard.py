@@ -15,7 +15,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 #: The keys onboarding writes to .env; write_env_value also exports them, so each test unsets them first.
 ENV_KEYS = ("NAUKRI_EMAIL", "NAUKRI_PASSWORD", "PLATFORMS", "LLM_BACKEND", "ANTHROPIC_API_KEY", "PROFILE_PATH",
-            "RESUME_PATH", "TAILOR_RESUME", "LINKEDIN_TOPICS", "MORROW_USER_DIR", "MORROW_DATABASE_DIR")
+            "RESUME_PATH", "TAILOR_RESUME", "LINKEDIN_TOPICS", "IDRJO_USER_DIR", "IDRJO_DATABASE_DIR")
 
 RESUME_TXT = """Asha Rao
 asha@example.com | +91 98765 43210 | Pune
@@ -107,7 +107,7 @@ def test_a_first_run_writes_every_file_the_bots_read(home):
     assert env["NAUKRI_EMAIL"] == "asha@example.com" and env["NAUKRI_PASSWORD"] == "hunter2"
     assert env["PROFILE_PATH"] == "user/inputs/profile.yaml" and env["RESUME_PATH"] == "user/resume/base.tex"
     assert env["TAILOR_RESUME"] == "true" and env["LINKEDIN_TOPICS"] == ""
-    assert "MORROW_USER_DIR" not in env or env["MORROW_USER_DIR"] == ""   # the default folder needs no override
+    assert "IDRJO_USER_DIR" not in env or env["IDRJO_USER_DIR"] == ""   # the default folder needs no override
     assert oct((home / ".env").stat().st_mode)[-3:] == "600"
 
     profile = yaml.safe_load((inputs / "profile.yaml").read_text())
@@ -203,7 +203,7 @@ def test_a_user_dir_elsewhere_is_written_to_env_with_absolute_paths(home):
     elsewhere = home / "elsewhere"
     _run(home, user_dir="elsewhere")
     env = _env(home)
-    assert env["MORROW_USER_DIR"] == str(elsewhere)
+    assert env["IDRJO_USER_DIR"] == str(elsewhere)
     assert env["PROFILE_PATH"] == str(elsewhere / "inputs" / "profile.yaml")
     assert env["RESUME_PATH"] == str(elsewhere / "resume" / "base.tex")
     assert (elsewhere / "inputs" / "persona.yaml").is_file()

@@ -1,16 +1,16 @@
-/* Morrow Daylight: warm beige, porcelain surfaces and burnt orange. */
+/* Idrjo theme: white smoke (#F0F0F0) canvas, white surfaces and bright red (#E7473C). */
 @font-face { font-family:'Source Sans 3';src:url('../fonts/source-sans-3.woff2') format('woff2');font-weight:400 700;font-display:swap; }
 :root {
-  --hover:#efe6da; --on-accent:#ffffff; --edge-light:rgba(255,255,255,.65);
-  --canvas:#f7f3ed; --canvas-raised:#fffdf9; --canvas-sunken:#f0e9df;
-  --ink-900:#342a23; --ink-800:#ede1d4; --ink-700:#d3c3b2; --ink-100:#342a23;
-  --text-900:#342a23; --text-600:#706257; --text-400:#716257;
-  --border:#e1d7cb; --border-strong:#b8a796;
-  --accent:#a1411d; --accent-hover:#9d3e1c; --accent-soft:#fae6d6; --peach:#c87544;
-  --emerald-700:var(--accent); --emerald-600:#c35b2d; --emerald-500:#a44822; --emerald-100:var(--accent-soft);
-  --amber-600:#8d5c1c; --amber-100:#fbefd8; --red-600:#aa393c; --red-100:#fae7e4;
+  --hover:#e6e6e6; --on-accent:#ffffff; --edge-light:rgba(255,255,255,.65);
+  --canvas:#F0F0F0; --canvas-raised:#ffffff; --canvas-sunken:#e8e8e8;
+  --ink-900:#1f1f1f; --ink-800:#e4e4e4; --ink-700:#c8c8c8; --ink-100:#1f1f1f;
+  --text-900:#1f1f1f; --text-600:#5f5f5f; --text-400:#6b6b6b;
+  --border:#dcdcdc; --border-strong:#a8a8a8;
+  --accent:#E7473C; --accent-hover:#cf3a30; --accent-soft:#fde4e2; --peach:#ef6b61;
+  --emerald-700:var(--accent); --emerald-600:#e7473c; --emerald-500:#cf3a30; --emerald-100:var(--accent-soft);
+  --amber-600:#8d5c1c; --amber-100:#fbefd8; --red-600:#b8352b; --red-100:#fae5e4;
   --blue-600:#38628a; --blue-100:#e9eff4; --success:#37694c;
-  --glass:#fffdf9; --glass-nav:rgba(242,235,225,.97); --glass-dialog:rgba(255,253,249,.98);
+  --glass:#ffffff; --glass-nav:rgba(240,240,240,.97); --glass-dialog:rgba(255,255,255,.98);
   --glass-blur:blur(20px) saturate(1.1); --edge:var(--border);
   --font-display:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --font-body:'Source Sans 3',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
@@ -18,10 +18,10 @@
   --step--1:.8125rem; --step-0:.9375rem; --step-1:1.125rem; --step-2:1.375rem; --step-3:1.875rem; --step-4:2.125rem;
   --space-1:4px; --space-2:8px; --space-3:12px; --space-4:16px; --space-5:20px; --space-6:24px; --space-7:32px; --space-8:48px; --space-9:64px;
   --radius-sm:11px; --radius-md:18px; --radius-lg:24px;
-  --shadow-card:0 3px 16px #6c4b2b06,inset 0 1px 0 #ffffff90;
+  --shadow-card:0 3px 16px #00000008,inset 0 1px 0 #ffffff90;
   --sidebar-w:232px; --sidebar-w-rail:72px; --content-max:1560px;
   --ease:cubic-bezier(.22,1,.36,1); --fast:180ms; --motion:280ms; --entrance:420ms;
   --blue-tint:#e9eff4; --blue-ink:#38628a; --teal-tint:#e5eee5; --teal-ink:#37694c;
-  --violet-tint:#f0eaf4; --violet-ink:#6c517d; --coral-tint:#fae6d6; --coral-ink:#a74925;
-  --slate-tint:#ede8e1; --slate-ink:#706257; --indigo-tint:#ecebf2; --indigo-ink:#565e84;
+  --violet-tint:#f0eaf4; --violet-ink:#6c517d; --coral-tint:#fde4e2; --coral-ink:#c3342a;
+  --slate-tint:#e8e8e8; --slate-ink:#5f5f5f; --indigo-tint:#ecebf2; --indigo-ink:#565e84;
 }

@@ -53,7 +53,7 @@ class AccountsFixture:
         }
 
     def identity(self, handler):
-        return self.users.get(handler.headers.get("Cookie", "").removeprefix("morrow_session="))
+        return self.users.get(handler.headers.get("Cookie", "").removeprefix("idrjo_session="))
 
     @staticmethod
     def is_owner(handler, user):
@@ -80,7 +80,7 @@ def request(app, method, path, body=None, identity="alice", headers=None):
         method,
         path,
         body=None if body is None else json.dumps(body),
-        headers={"Content-Type": "application/json", "Cookie": "morrow_session=" + identity,
+        headers={"Content-Type": "application/json", "Cookie": "idrjo_session=" + identity,
                  **(headers or {})},
     )
     response = connection.getresponse()

@@ -188,7 +188,7 @@ test('study timer measures only running time and never completes a task', async 
 test('study timer survives Learning navigation and reload but pauses outside Learning', async ({ page }) => {
   // Use the real browser clock here: Playwright's fake performance removes the
   // navigation entry the timer correctly uses to distinguish an actual reload.
-  const storedTimer = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('morrow.study-timer.v1:local')));
+  const storedTimer = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('idrjo.study-timer.v1:local')));
   await home(page);
   const timer = page.locator('.study-timer'), value = timer.locator('.study-timer-value');
   await timer.getByRole('button', { name: 'Start timer', exact: true }).click();

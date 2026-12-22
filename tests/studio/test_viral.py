@@ -25,7 +25,7 @@ viral = _load("test_viral_module", ROOT / "studio" / "reels" / "viral.py")
 
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("MORROW_STUDIO_VIRAL", str(tmp_path / "viral"))
+    monkeypatch.setenv("IDRJO_STUDIO_VIRAL", str(tmp_path / "viral"))
     return tmp_path / "viral"
 
 

@@ -675,6 +675,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         logger.error("Could not load settings: %s", exc)
         return EXIT_CONFIG
 
+    from common import safe_mode
+    if safe_mode.refuse(settings, "the Naukri profile update", logger, site="naukri"):
+        return EXIT_OK
+
     problems = settings.validate()
     if problems:
         for problem in problems:

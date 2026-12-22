@@ -546,6 +546,9 @@ def _check_inbox(settings: Settings, profile: Profile, client: Any, applications
     if settings.gmail_app_password:
         return process(settings, profile, client, read_mail(settings, account, days), applications, contacts,
                        dry_run, account)
+    from common import safe_mode
+    if safe_mode.gmail_web_off(settings, "checking employer replies in the bot's browser", logger):
+        return {}
     from .gmail_web import read_recent
 
     opened = None

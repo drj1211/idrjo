@@ -4,6 +4,12 @@
 # laptop that was asleep at that time catches up when it wakes.
 set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+. "$PROJECT_DIR/scripts/safe_mode.sh"
+if safe_mode_closes linkedin "$PROJECT_DIR/.env"; then
+  echo "Safe mode is on, so the LinkedIn posting schedule was not installed: Idrjo never opens LinkedIn." >&2
+  echo "Drafts still work (python3 -m linkedin_bot --propose); leave linkedin out of SAFE_MODE_SITES in .env to allow posting." >&2
+  exit 0
+fi
 LABEL="com.naukri-bot.linkedin-post"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 

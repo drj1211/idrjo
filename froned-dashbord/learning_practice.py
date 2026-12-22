@@ -574,7 +574,7 @@ def generate(root, course, mode, *, today=None, ask=None):
             return
         data['jobs'][mode] = {'id': claim, 'set_id': item['id'], 'status': 'running', 'started_at': _stamp(day),
                               'expires_at': time.time() + CLAIM_TIMEOUT, 'error': '',
-                              'run_id': os.getenv('MORROW_RUN_ID') or None, 'worker_pid': os.getpid()}
+                              'run_id': os.getenv('IDRJO_RUN_ID') or None, 'worker_pid': os.getpid()}
         claimed.append(item['id'])
     data = _transact(root, start)
     if not claimed:
@@ -676,7 +676,7 @@ def _runner_cli_group():
     its usual per-call process group. Runner also reaps this group on exit.
     """
     original = ai_cli.subprocess
-    owned = bool(os.getenv('MORROW_RUN_ID')) and os.getpgrp() == os.getpid()
+    owned = bool(os.getenv('IDRJO_RUN_ID')) and os.getpgrp() == os.getpid()
     class OwnedProcesses:
         def __getattr__(self, name):
             return getattr(original, name)

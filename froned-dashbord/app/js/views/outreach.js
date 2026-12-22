@@ -2,13 +2,15 @@ import {h} from '../dom.js';
 import {S} from '../state.js';
 import {panel} from '../components/panel.js';
 import {field,textInput,toggle,previewBox,runButton,liveRunConfirm} from '../forms.js';
+import {draftsPanel} from '../components/profile-drafts.js';
 
 export function renderLinkedinProfile(){
   return h('div',{class:'page'},h('header',{class:'page-head'},h('div',{},h('h1',{text:'LinkedIn profile'}),h('p',{class:'lead',text:'Keep your profile aligned with your experience and saved facts.'}))),
     h('div',{class:'dash'},panel('Review & update',{cls:'span-7'},
       toggle('linkedin_profile','dry_run','Preview changes','Review proposed edits without saving profile changes.'),
       previewBox('linkedin_profile'),runButton('linkedin_profile','Review profile',{confirm:()=>S.forms.linkedin_profile.dry_run?null:liveRunConfirm('This reviews and saves changes to your LinkedIn profile using your saved facts.')})),
-    panel('Before you begin',{cls:'span-5'},h('p',{text:'The profile assistant uses your saved professional facts and an existing LinkedIn browser session.'}),h('p',{class:'muted',text:'It updates profile sections; posting is controlled separately in LinkedIn writer.'}),h('div',{class:'panel-foot'},h('a',{class:'btn',href:'#/files/profile',text:'Review saved facts'}),h('a',{class:'text-link',href:'#/linkedin',text:'Open LinkedIn writer'})))));
+    panel('Before you begin',{cls:'span-5'},h('p',{text:'The profile assistant uses your saved professional facts and an existing LinkedIn browser session.'}),h('p',{class:'muted',text:'It updates profile sections; posting is controlled separately in LinkedIn writer.'}),h('div',{class:'panel-foot'},h('a',{class:'btn',href:'#/files/profile',text:'Review saved facts'}),h('a',{class:'text-link',href:'#/linkedin',text:'Open LinkedIn writer'}))),
+    h('section',{class:'span-12'},draftsPanel('linkedin'))));
 }
 
 export function renderOutreach(){

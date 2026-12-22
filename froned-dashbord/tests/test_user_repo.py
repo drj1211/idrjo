@@ -31,10 +31,10 @@ def test_status_describes_missing_and_connected_repo(tmp_path, monkeypatch):
     (user / "resume").mkdir()
     (user / "resume/base.tex").write_text("\\documentclass{article}")
     (tmp_path / "database/course").mkdir(parents=True)
-    monkeypatch.setattr(user_repo, "_remote", lambda path: "https://github.com/me/Morrow-user-me.git")
+    monkeypatch.setattr(user_repo, "_remote", lambda path: "https://github.com/me/Idrjo-user-me.git")
     after = user_repo.status(tmp_path)
     assert after["is_repo"] and after["exists"] and after["database_ready"] and after["profile_exists"]
-    assert after["remote"] == "https://github.com/me/Morrow-user-me.git" and after["resume_sources"] == ["base.tex"]
+    assert after["remote"] == "https://github.com/me/Idrjo-user-me.git" and after["resume_sources"] == ["base.tex"]
 
 
 def test_remote_strips_embedded_credentials(tmp_path, monkeypatch):
@@ -53,10 +53,10 @@ def test_connect_runs_setup_script_from_the_checkout(tmp_path, monkeypatch):
     def fake_run(command, **kwargs):
         calls.append((command, kwargs))
         make_repo(tmp_path)
-        return subprocess.CompletedProcess(command, 0, stdout="Your files live in user (me/Morrow-user-me). Fill in:\n", stderr="")
+        return subprocess.CompletedProcess(command, 0, stdout="Your files live in user (me/Idrjo-user-me). Fill in:\n", stderr="")
 
-    result = user_repo.connect(tmp_path, "me/Morrow-user-me", run=fake_run)
-    assert calls[0][0] == ["zsh", str(script.resolve()), "me/Morrow-user-me"]
+    result = user_repo.connect(tmp_path, "me/Idrjo-user-me", run=fake_run)
+    assert calls[0][0] == ["zsh", str(script.resolve()), "me/Idrjo-user-me"]
     assert calls[0][1]["cwd"] == str(tmp_path.resolve()) and calls[0][1]["env"]["GIT_TERMINAL_PROMPT"] == "0"
     assert result["is_repo"] and "Your files live in user" in result["output"]
     assert user_repo.connect(tmp_path, None, run=fake_run)["is_repo"] and calls[1][0] == ["zsh", str(script.resolve())]
@@ -125,7 +125,7 @@ def test_http_beta_owner_can_read_and_connect_but_has_no_account_to_sync(app, mo
     status, body = request(app, "GET", "/api/runner/repo")
     assert status == 200 and body["is_repo"] is False and body["user_dir"] == "user"
     monkeypatch.setattr(user_repo, "connect", lambda root, repo: {"is_repo": True, "repo": repo})
-    assert request(app, "POST", "/api/runner/repo", {"repo": "me/Morrow-user-me"}) == (200, {"is_repo": True, "repo": "me/Morrow-user-me"})
+    assert request(app, "POST", "/api/runner/repo", {"repo": "me/Idrjo-user-me"}) == (200, {"is_repo": True, "repo": "me/Idrjo-user-me"})
     assert request(app, "POST", "/api/runner/repo", {}, {"Sec-Fetch-Site": "cross-site"})[0] == 403
     assert request(app, "DELETE", "/api/runner/repo")[0] == 405
     assert request(app, "POST", "/api/runner/repo/sync", EXPECTED)[0] == 404

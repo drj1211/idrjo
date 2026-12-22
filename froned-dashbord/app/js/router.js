@@ -22,6 +22,7 @@ export const SECTIONS = [
   ["connections", "Connections", "globe"],
   ["files", "My profile & files", "folder"],
   ["records", "Applications", "file"],
+  ["jobs", "Job list", "bell"],
   ["data", "Data hub", "folder"],
   ["outreach", "Recruiter drafts", "send"],
   ["linkedin-profile", "LinkedIn profile", "person"],

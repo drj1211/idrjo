@@ -51,11 +51,11 @@ def test_account_mode_requires_matching_csrf_cookie_and_header(site, monkeypatch
     monkeypatch.setattr(server.Handler, "stream_authorized", lambda self: True)
     calls = []
     monkeypatch.setattr(site.runner, "browser_input", lambda *args, **kwargs: calls.append(args) or {"ok": True})
-    for headers in ({}, {"X-CSRF-Token": "only-header"}, {"Cookie": "morrow_csrf=only-cookie"},
-                    {"Cookie": "morrow_csrf=expected", "X-CSRF-Token": "wrong"}):
+    for headers in ({}, {"X-CSRF-Token": "only-header"}, {"Cookie": "idrjo_csrf=only-cookie"},
+                    {"Cookie": "idrjo_csrf=expected", "X-CSRF-Token": "wrong"}):
         assert post(site, headers=headers)[0] == 403
     assert calls == []
-    assert post(site, headers={"Cookie": "morrow_csrf=expected", "X-CSRF-Token": "expected"})[0] == 200
+    assert post(site, headers={"Cookie": "idrjo_csrf=expected", "X-CSRF-Token": "expected"})[0] == 200
     assert len(calls) == 1
 
 

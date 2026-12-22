@@ -4,11 +4,11 @@ import os
 from uuid import uuid4
 
 
-PREFIX = "MORROW_ANSWER_EVENT "
+PREFIX = "IDRJO_ANSWER_EVENT "
 
 
 def answer_saved(question: str, answer: str, source: str) -> None:
-    token = os.environ.get("MORROW_ANSWER_EVENT_TOKEN")
+    token = os.environ.get("IDRJO_ANSWER_EVENT_TOKEN")
     if not token:
         return
     event = dict(version=1, id=uuid4().hex, kind="answer_saved",

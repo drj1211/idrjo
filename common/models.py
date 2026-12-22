@@ -513,6 +513,14 @@ class Settings:
     # on by default, and applications per board per run.
     platforms: str = "hirist,instahyre"
     platform_limit: int = 10
+    # Safe mode (common/safe_mode.py): the app never opens or signs in to the job sites
+    # SAFE_MODE_SITES names (all six of LinkedIn, Naukri, Hirist, Instahyre, Cutshort and
+    # Wellfound when it names none), and the bots' Chrome cannot reach them.
+    # SAFE_MODE is on unless .env says false; this field's own default only serves code
+    # (and tests) that build Settings by hand.
+    safe_mode: bool = False
+    # SAFE_MODE_SITES as the loaded .env wrote it; None (built by hand) reads the repo's .env.
+    safe_mode_sites: Optional[str] = None
     # Startup jobs (python3 -m sites_bot.startup_jobs): YC posts and HN "Who is hiring?".
     startup_jobs: bool = False
     # python3 -m diagnose.autofix: apply the audit's settings and answer fixes and hand the code

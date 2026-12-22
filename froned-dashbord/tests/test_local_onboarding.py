@@ -14,6 +14,6 @@ def test_local_setup_boundary_and_persistence(app):
     assert status == 200 and saved['profile']['full_name'] == 'Test Person'
     assert request(app, 'GET', '/api/local-setup')[1]['profile'] == saved['profile']
     assert request(app, 'POST', '/api/local-setup', payload)[0] == 409
-    assert request(app, 'GET', '/api/local-health')[1]['service'] == 'morrow'
+    assert request(app, 'GET', '/api/local-health')[1]['service'] == 'idrjo'
     app[0].account_bridge = object()
     assert request(app, 'GET', '/api/local-setup')[0] == 404

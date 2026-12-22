@@ -1,9 +1,11 @@
-"""Apply to startup jobs: python3 -m startup_bot [--limit N] [--dry-run] [--no-tailor] [--headless].
+"""Apply to startup and company jobs: python3 -m startup_bot [--limit N] [--dry-run] [--boards-only] ...
 
 Its own bot, apart from Naukri and the boards. Each run:
 
 1. reads Y Combinator's job posts and this month's Hacker News "Who is hiring?"
-   thread (sites_bot.startup_jobs), keeping India and remote-for-India posts;
+   thread (sites_bot.startup_jobs), keeping India and remote-for-India posts
+   (not with --boards-only), and takes the Job list's new jobs from companies'
+   own job boards (joblist.boards, read first when the last reading is stale);
 2. ranks them with the same scorer as every other bot, skipping jobs already
    applied to, held for your answers, or possibly sent already;
 3. for a post with an apply link, opens it in this bot's own browser and
@@ -92,12 +94,18 @@ def _record_draft(ledger: Any, job: JobPosting, address: str, profile: Any, sett
 
 def choose(settings: Settings, profile: Any, ledger: Any, client: Any, limit: int,
            fetch: Any = startup_jobs.fetch_json) -> List[Tuple[StartupPost, float]]:
-    """The posts worth applying to today, best first, with their scores."""
+    """The posts worth applying to today, best first, with their scores.
+
+    fetch=None leaves the YC and Hacker News posts out: only the company boards' jobs are chosen from.
+    """
     from common import answers as answers_module, guardrails
     from naukri_bot import ranking
     from sites_bot.application_brain import blocked
 
-    posts = {post.job.job_id: post for post in startup_jobs.collect(profile, fetch)}
+    posts = {post.job.job_id: post for post in (startup_jobs.collect(profile, fetch) if fetch is not None else [])}
+    found = len(posts)
+    for post in company_posts(settings):
+        posts.setdefault(post.job.job_id, post)
     jobs = [post.job for post in posts.values()]
     for job in jobs:
         ledger.record_seen(job)
@@ -113,10 +121,38 @@ def choose(settings: Settings, profile: Any, ledger: Any, client: Any, limit: in
     selected = ranking.select_for_application(ranked, replace(settings, target_applications=limit),
                                               ledger.has_applied, source="Startup jobs")
     chosen = [(posts[s.job.job_id], s.score) for s in selected[:limit]]
-    logger.info("Startup jobs: %d found, %d ranked, %d chosen", len(posts), len(ranked), len(chosen))
+    logger.info("Startup jobs: %d found, %d from company boards, %d ranked, %d chosen", found, len(posts) - found,
+                len(ranked), len(chosen))
     choose.last = {"collected": len(posts), "ranked": len(ranked), "eligible": len(chosen),
                    "own_company": own_company}
     return chosen
+
+
+def company_posts(settings: Settings) -> List[StartupPost]:
+    """New jobs from companies' own job boards on the Job list (joblist.boards), ready to apply to."""
+    from joblist import boards
+
+    try:
+        return boards.posts_for_bot(settings)
+    except (OSError, ValueError) as exc:
+        logger.warning("Company-board jobs left out: the Job list could not be read (%s)", exc)
+        return []
+
+
+def read_company_boards(settings: Settings, profile: Any, client: Any) -> None:
+    """Read the company boards first when nobody has in the last few hours (the pipeline stage may not have yet)."""
+    from joblist import boards
+
+    if not boards.configured(settings):
+        return
+    try:
+        result = boards.refresh(settings, profile, client, force=False)
+    except Exception as exc:  # noqa: BROAD_EXCEPT_OK - the jobs already on the Job list still go ahead
+        logger.warning("Company boards were not read this time: %s", " ".join(str(exc).split())[:200])
+        return
+    if not result.get("skipped"):
+        logger.info("Company boards: %d of %d read, %d new on the Job list", result.get("read", 0),
+                    result.get("total", 0), result.get("added", 0))
 
 
 def record_pending(settings: Settings, job: JobPosting, site: str, status: str, detail: str,
@@ -124,7 +160,8 @@ def record_pending(settings: Settings, job: JobPosting, site: str, status: str, 
     """Add or replace this job's entry in user/inputs/startup_jobs.md."""
     path = Path(settings.data_dir or paths.user("inputs")) / PENDING_FILE
     header = ("# Startup applications that need you\n\n"
-              "From Y Combinator and Hacker News \"Who is hiring?\". The bot filled what it could and\n"
+              "From Y Combinator, Hacker News \"Who is hiring?\" and the companies' own job boards\n"
+              "(user/inputs/company_boards.txt). The bot filled what it could and\n"
               "stopped short. Finish each one by hand, or answer the open questions in answers.txt\n"
               "and the next `python3 -m startup_bot` run tries it again. Delete an entry once applied.\n")
     marker = "- Post: %s" % (job.url or "-")
@@ -200,6 +237,9 @@ def apply_on_site(driver: Any, settings: Settings, profile: Any, engine: Any, cl
         # A concurrent saved uncertainty must remain the latest ledger entry.
         return ApplyStatus.EXTERNAL_MANUAL
     _record_attempt(ledger, result, job, profile, settings)
+    from joblist import boards
+
+    boards.after_apply(settings, job.job_id, result.status)  # a company-board job shows as applied (or gone)
     if result.status in (ApplyStatus.APPLIED_EXTERNAL, ApplyStatus.ALREADY_APPLIED, ext.GONE):
         forget_pending(settings, job)
     else:
@@ -271,11 +311,18 @@ def _replies(settings: Settings, profile: Any, client: Any, ledger: Any, dry_run
 
 def _run(settings: Settings, profile: Any, ledger: Any, client: Any, engine: Any, limit: int, dry_run: bool,
          no_tailor: bool, open_browser: Any, fetch: Any, check_replies: bool = False) -> Dict[str, int]:
+    from common import safe_mode
+
     chosen = choose(settings, profile, ledger, client, limit, fetch)
     by_email = [post for post, _ in chosen if post.hiring_email]
     on_site = [(post, score) for post, score in chosen if not post.hiring_email and post.apply_url]
+    # Safe mode: a post that applies through LinkedIn or Wellfound goes on the Job list for the person.
+    by_hand = [(post, score) for post, score in on_site if safe_mode.blocked(settings, post.apply_url)]
+    on_site = [(post, score) for post, score in on_site if not safe_mode.blocked(settings, post.apply_url)]
     counts = {"chosen": len(chosen), "emails drafted": 0, "applied": 0, "need you": 0,
-              "no way to apply": len(chosen) - len(by_email) - len(on_site)}
+              "no way to apply": len(chosen) - len(by_email) - len(on_site) - len(by_hand)}
+    if by_hand:
+        counts["on the Job list (apply by hand)"] = list_by_hand(settings, [post for post, _ in by_hand])
     if not (on_site or by_email or check_replies):
         return counts
     from common import browser
@@ -284,7 +331,9 @@ def _run(settings: Settings, profile: Any, ledger: Any, client: Any, engine: Any
     # The same cap the Naukri and board loops keep: open applications per company, every bot counted.
     per_company = ledger.open_per_company()
     # One browser for everything: its saved Google session is the Gmail it drafts in and reads.
-    driver = (open_browser or browser.create_driver)(settings)
+    # Safe mode reads and drafts mail over IMAP only, so the browser opens just for applications.
+    needs_browser = bool(on_site) or not safe_mode.enabled(settings)
+    driver = (open_browser or browser.create_driver)(settings) if needs_browser else None
     try:
         counts["emails drafted"] = draft_emails(settings, profile, client, by_email, dry_run, driver).get("drafted", 0)
         for number, (post, score) in enumerate(on_site, 1):
@@ -315,12 +364,34 @@ def _run(settings: Settings, profile: Any, ledger: Any, client: Any, engine: Any
             counts["replies drafted"] = _replies(settings, profile, client, ledger, dry_run, driver)
     finally:
         try:
-            driver.quit()
+            if driver is not None:
+                driver.quit()
         except Exception:
             pass
     logger.info("Startup bot: %s%s", ", ".join("%s %d" % item for item in counts.items()),
                 " (dry run)" if dry_run else "")
     return counts
+
+
+def list_by_hand(settings: Settings, posts: List[StartupPost]) -> int:
+    """Put these posts on the Job list (they apply through a site Idrjo leaves to the person); how many."""
+    from common import safe_mode
+    from joblist import mail as joblist_mail
+
+    rows = [{"title": post.job.title, "company": post.job.company, "location": post.job.location,
+             "experience": post.job.experience, "salary": post.job.salary,
+             "skills": [tag for tag in post.job.tags or [] if tag], "posted": post.job.posted_label or "",
+             "url": post.apply_url, "platform": safe_mode.site_of(post.apply_url) or "startups"} for post in posts]
+    for post in posts:
+        logger.info("      -> on the Job list: %s @ %s applies on %s; apply there yourself (%s)", post.job.title,
+                    post.job.company, safe_mode.site_name(safe_mode.site_of(post.apply_url)), post.apply_url)
+    try:
+        joblist_mail.add_found(settings, rows, "Startup jobs (YC / HN)",
+                               "a startup post that applies on a site Idrjo leaves to you")
+    except (OSError, ValueError) as exc:
+        logger.warning("Could not add them to the Job list: %s", exc)
+        return 0
+    return len(rows)
 
 
 def own_browser(settings: Settings) -> Settings:
@@ -352,6 +423,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--headless", action="store_true", help="run the browser without a window")
     parser.add_argument("--no-replies", action="store_true",
                         help="skip reading employers' replies in the browser's Gmail")
+    parser.add_argument("--boards-only", action="store_true",
+                        help="apply only to the company job boards' jobs on the Job list, not to YC or HN posts")
     parser.add_argument("--env", metavar="PATH", help="path to a .env file")
     parser.add_argument("-v", "--verbose", action="store_true")
     return parser.parse_args(argv)
@@ -383,10 +456,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     ledger = ledger_module.open_ledger(settings)
     client = llm.build_client(settings)
     engine = AnswerEngine(ledger, client, profile, settings)
+    read_company_boards(settings, profile, client)
     try:
         run(settings, profile, ledger, client, engine,
             args.limit if args.limit is not None else settings.platform_limit, args.dry_run, args.no_tailor,
-            check_replies=not args.no_replies)
+            fetch=None if args.boards_only else startup_jobs.fetch_json, check_replies=not args.no_replies)
     except Exception as exc:  # noqa: BROAD_EXCEPT_OK - CLI boundary
         logger.exception("Startup bot failed: %s", exc)
         return EXIT_FAILED

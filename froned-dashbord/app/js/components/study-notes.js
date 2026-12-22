@@ -3,7 +3,7 @@ import { api, accountRequestSignal } from '../api.js';
 import { S } from '../state.js';
 
 const stores = new WeakMap();
-const PREFIX = 'morrow.study-notes.v1:';
+const PREFIX = 'idrjo.study-notes.v1:';
 const KINDS = new Set(['paper', 'dsa', 'repo', 'resource']);
 let nextId = 0;
 

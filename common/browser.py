@@ -20,6 +20,7 @@ from selenium.webdriver.remote.webelement import WebElement
 from webdriver_manager.chrome import ChromeDriverManager
 from webdriver_manager.microsoft import EdgeChromiumDriverManager
 
+from . import safe_mode
 from .models import Settings
 
 
@@ -42,7 +43,7 @@ CHROMEDRIVER_WRAPPER = Path(__file__).resolve().parents[1] / "scripts" / "chrome
 # lanes starting together each find a half-written file, discard it and go online for the
 # driver again, which has cost 15 minutes per lane; one lookup at a time keeps the file whole.
 SELENIUM_CACHE = Path(os.environ.get("SE_CACHE_PATH") or Path.home() / ".cache" / "selenium")
-DRIVER_LOOKUP_LOCK = "morrow-driver-lookup.lock"
+DRIVER_LOOKUP_LOCK = "idrjo-driver-lookup.lock"
 
 
 def find_chromedriver(options: webdriver.ChromeOptions) -> str:
@@ -68,7 +69,7 @@ def chromedriver_service(
     """chromedriver Service for `options`; path from the argument, CHROMEDRIVER, or selenium-manager."""
     path = executable_path or os.environ.get("CHROMEDRIVER") or ""
     log_output = os.environ.get("CHROMEDRIVER_LOG") or None
-    if sys.platform != "darwin" or os.environ.get("MORROW_CHROMEDRIVER_DIRECT"):
+    if sys.platform != "darwin" or os.environ.get("IDRJO_CHROMEDRIVER_DIRECT"):
         return ChromeService(path or None, log_output=log_output)
     if not path:
         path = find_chromedriver(options)
@@ -79,7 +80,7 @@ def chromedriver_service(
         except OSError as exc:
             logger.warning("Cannot make %s executable (%s); starting chromedriver directly.", wrapper, exc)
             return ChromeService(path, log_output=log_output)
-    return ChromeService(str(wrapper), log_output=log_output, env={**os.environ, "MORROW_CHROMEDRIVER": path})
+    return ChromeService(str(wrapper), log_output=log_output, env={**os.environ, "IDRJO_CHROMEDRIVER": path})
 
 
 _CHROME_USER_AGENT = (
@@ -148,6 +149,7 @@ def _chrome_options(
     if os.environ.get("CHROME_BINARY"):  # set in the Docker image: Debian's chromium
         options.binary_location = os.environ["CHROME_BINARY"]
     _add_common_options(options, settings.user_agent, settings.headless, profile, settings.background)
+    _add_safe_mode(options, settings)
     return options
 
 
@@ -156,7 +158,19 @@ def _edge_options(
 ) -> webdriver.EdgeOptions:
     options = webdriver.EdgeOptions()
     _add_common_options(options, settings.user_agent, settings.headless, profile, settings.background)
+    _add_safe_mode(options, settings)
     return options
+
+
+def _add_safe_mode(options, settings: Settings) -> None:
+    """In safe mode the job sites it keeps closed (SAFE_MODE_SITES), Gmail and Google sign-in do not
+    resolve in this browser at all.
+
+    The Playwright agent attaches to this same Chrome over CDP, so it is held too.
+    """
+    closed = safe_mode.closed_sites(settings)
+    if closed:
+        options.add_argument(safe_mode.chrome_flag(closed))
 
 
 def _configure_driver(driver: WebDriver) -> WebDriver:
@@ -373,7 +387,18 @@ def rendered_despite_timeout(driver: WebDriver, url: str) -> bool:
 
 
 def safe_get(driver: WebDriver, url: str, attempts: int = 3) -> bool:
-    """Navigate with bounded retries and exponential jittered backoff."""
+    """Navigate with bounded retries and exponential jittered backoff.
+
+    In safe mode a page on a site it keeps closed (SAFE_MODE_SITES: LinkedIn, Naukri, Hirist,
+    Instahyre, Cutshort or Wellfound), or Gmail and Google's sign-in, is refused here (False,
+    as for a page that did not open) before the browser is asked.
+    """
+    site = safe_mode.site_of(url)
+    if site and safe_mode.closes(site):
+        logger.warning(safe_mode.message("opening %s" % safe_mode.site_name(site)))
+        return False
+    if safe_mode.is_google_sign_in(url) and safe_mode.gmail_web_off(None, "opening Gmail or Google sign-in", logger):
+        return False
     for attempt in range(attempts):
         try:
             driver.get(url)

@@ -10,7 +10,7 @@ export function renderNotFound(route, context = {}) {
   // Query values can contain account action tokens. Never echo them into the page.
   const path = `#/${String(route.arg || '').split('?')[0].replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 160)}`;
   return h('div', { class: 'page not-found-page' },
-    h('div', { class: 'not-found-brand', 'aria-label': 'Morrow' }, brandMark(), h('span', { text: 'morrow' })),
+    h('div', { class: 'not-found-brand', 'aria-label': 'Idrjo' }, brandMark(), h('span', { text: 'idrjo' })),
     h('section', { class: 'not-found-card', 'aria-labelledby': 'not-found-title' },
       h('p', { class: 'eyebrow not-found-eyebrow', text: '404 · PAGE NOT FOUND' }),
       h('div', { class: 'not-found-scene', 'aria-hidden': 'true' },

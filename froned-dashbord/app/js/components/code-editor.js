@@ -31,13 +31,13 @@ const comparisons = { exact: 'Values, types and array order must match.', unorde
 const milliseconds = value => `${Math.round(value || 0)} ms`;
 const memorySize = bytes => bytes ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : 'Not measured';
 const codeColors = HighlightStyle.define([
-  { tag: tags.keyword, color: '#893817' },
+  { tag: tags.keyword, color: '#891f17' },
   { tag: [tags.string, tags.regexp], color: '#326044' },
   { tag: [tags.number, tags.bool, tags.null], color: '#713d78' },
   { tag: [tags.typeName, tags.className], color: '#345f80' },
   { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#65447c' },
-  { tag: tags.comment, color: '#6d6257', fontStyle: 'italic' },
-  { tag: tags.invalid, color: '#9b2c25' },
+  { tag: tags.comment, color: '#626262', fontStyle: 'italic' },
+  { tag: tags.invalid, color: '#9c2c24' },
 ]);
 const consoleBlock = (text, label, error = false) => h('pre', { class: 'code-console' + (error ? ' code-error' : ''), role: 'region', tabIndex: 0, 'aria-label': label, text });
 
@@ -118,7 +118,7 @@ export function codeEditor({ key, onSubmitted, readOnly = false, showProblemTitl
     const selected = capabilities.languages?.find(item => item.id === language);
     const available = capabilities?.available && selected?.available;
     runtimeMessage.hidden = !capabilities.available || Boolean(available);
-    runtimeMessage.textContent = selected?.reason || `${languages[language][0]} is not installed. Install its local runtime and restart Morrow, or choose an available language.`;
+    runtimeMessage.textContent = selected?.reason || `${languages[language][0]} is not installed. Install its local runtime and restart Idrjo, or choose an available language.`;
     runExamples.disabled = runInput.disabled = busy || !available;
     submitButton.disabled = busy || !available || readOnly;
     saveButton.disabled = busy || readOnly;

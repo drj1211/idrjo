@@ -74,7 +74,7 @@
 .code-editor-host .cm-search input[type=checkbox] { min-width: 16px; width: 16px; height: 16px; flex-basis: 16px; }
 .code-editor-host .cm-textfield { min-width: 0; max-width: 100%; border: 1px solid var(--border-strong); border-radius: 6px; padding: 7px 8px; color: var(--text-900); background: var(--canvas-raised); font: inherit; }
 .code-editor-host .cm-button { border: 1px solid var(--border-strong); border-radius: 6px; padding: 6px 8px; color: var(--text-900); background: var(--canvas-raised); font: inherit; cursor: pointer; }
-.code-editor-host .cm-tooltip { border: 1px solid var(--border-strong); border-radius: 9px; background: var(--canvas-raised); color: var(--text-900); box-shadow: 0 8px 24px #342a2320; overflow: hidden; }
+.code-editor-host .cm-tooltip { border: 1px solid var(--border-strong); border-radius: 9px; background: var(--canvas-raised); color: var(--text-900); box-shadow: 0 8px 24px #2c2c2c20; overflow: hidden; }
 .code-completion-tooltip { max-width: min(440px, calc(100vw - 40px)); font: 13px/1.6 var(--font-mono); }
 .code-editor-host .cm-tooltip.cm-tooltip-autocomplete > ul { max-height: 240px; font: inherit; }
 .code-editor-host .cm-tooltip.cm-tooltip-autocomplete > ul > li { padding: 6px 10px; min-height: 32px; }

@@ -17,7 +17,7 @@ def configure(root, provider):
     if target.is_symlink():
         raise ValueError('The settings file must be a regular file, not a symbolic link.')
     with locked_file(target):
-        original = target.read_text() if target.exists() else '# Local Morrow settings; do not commit.\nDRY_RUN=true\nANSWER_MODE=auto\n'
+        original = target.read_text() if target.exists() else '# Local Idrjo settings; do not commit.\nDRY_RUN=true\nANSWER_MODE=auto\n'
         lines = [line for line in original.splitlines() if not re.match(r'^\s*(?:export\s+)?(?:LLM_BACKEND|PIPELINE_AI_CLI)\s*=', line)]
         from dotenv import dotenv_values
         current = dotenv_values(target) if target.exists() else {}

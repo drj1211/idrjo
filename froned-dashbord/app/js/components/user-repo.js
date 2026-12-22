@@ -12,7 +12,7 @@ export function repoPanel({ sync, onChange } = {}) {
   const state = h('p', { class: 'onboarding-section-state', role: 'status', text: 'Checking this computer for your private repo…' });
   const detail = h('p', { class: 'onboarding-help' });
   const output = h('pre', { class: 'repo-output', hidden: true });
-  const input = h('input', { class: 'input', placeholder: 'owner/Morrow-user-you', 'aria-label': 'Existing private repo (optional)', maxLength: 201 });
+  const input = h('input', { class: 'input', placeholder: 'owner/Idrjo-user-you', 'aria-label': 'Existing private repo (optional)', maxLength: 201 });
   const repoField = field('Use a repo you already created (optional)', input);
   const connectButton = h('button', { class: 'btn btn-primary', type: 'button', text: 'Connect repo' });
   const syncButton = h('button', { class: 'btn', type: 'button', text: 'Copy saved details into repo' });
@@ -49,7 +49,7 @@ export function repoPanel({ sync, onChange } = {}) {
     state.textContent = connected ? `Connected: ${status.remote || status.user_dir + '/'}` : status?.exists ? `${status.user_dir}/ exists but is not a git clone yet.` : 'No private repo on this computer yet.';
     detail.textContent = connected
       ? `Your inputs, resume, memory and research live in ${status.user_dir}/ and push with scripts/sync_data.sh. ${status.database_ready ? 'The shared course is in database/.' : 'The shared course (database/) is missing; connect again to clone it.'}${status.profile_exists ? '' : ' inputs/profile.yaml is still empty.'}`
-      : `Connect creates a private GitHub repo from the Morrow-user template (or clones one you name) into ${status?.user_dir || 'user'}/ and clones the shared course into database/. ${status?.gh_available === false ? 'Install the GitHub CLI and run gh auth login on this computer first.' : 'Needs the GitHub CLI signed in on this computer.'}`;
+      : `Connect creates a private GitHub repo from the Idrjo-user template (or clones one you name) into ${status?.user_dir || 'user'}/ and clones the shared course into database/. ${status?.gh_available === false ? 'Install the GitHub CLI and run gh auth login on this computer first.' : 'Needs the GitHub CLI signed in on this computer.'}`;
     repoField.hidden = connected;
     actions.replaceChildren(connected ? null : connectButton, connected && sync ? syncButton : null, connected ? h('a', { class: 'btn', href: '#/files/profile', text: 'Open profile file' }) : null);
     actions.prepend(icon(connected ? 'check' : 'folder', 'icon icon-sm'));

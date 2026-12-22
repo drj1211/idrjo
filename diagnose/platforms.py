@@ -195,6 +195,13 @@ def read_site(site: str, settings: Settings, folder: Path, seeds: Optional[Tuple
 
 
 def read_sites(settings: Settings, sites: Tuple[str, ...] = SITES, day: Optional[date] = None) -> Dict[str, Any]:
+    from common import safe_mode
+    closed = [site for site in sites if safe_mode.closes(site, settings)]
+    if closed:
+        safe_mode.refuse(settings, "reading the %s account pages" % safe_mode.names(closed), logger)
+        sites = tuple(site for site in sites if site not in closed)
+    if not sites:
+        return {}
     folder = evidence_dir(settings, day)
     folder.mkdir(parents=True, exist_ok=True)
     results = {}

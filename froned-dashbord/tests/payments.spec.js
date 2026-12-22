@@ -46,7 +46,7 @@ async function fixture(page, { administrator = false } = {}) {
     else if (path === '/api/v1/billing/status' || path === '/api/v1/billing/refresh') value = state.billing;
     else if (path === '/api/v1/billing/checkout') {
       state.billing.subscription ||= { ...paidSubscription(), status: 'created', current_period_end: null, can_resume_checkout: true };
-      value = { provider: 'razorpay', key_id: 'rzp_test_synthetic', subscription_id: 'sub_synthetic', plan_name: 'Plus', name: 'Morrow', description: 'Plus monthly', prefill: { name: state.user.name, email: state.user.email } };
+      value = { provider: 'razorpay', key_id: 'rzp_test_synthetic', subscription_id: 'sub_synthetic', plan_name: 'Plus', name: 'Idrjo', description: 'Plus monthly', prefill: { name: state.user.name, email: state.user.email } };
     } else if (path === '/api/v1/billing/razorpay/verify') value = {};
     else if (path === '/api/v1/billing/portal') value = { provider: 'stripe', url: 'https://billing.stripe.com/p/session/synthetic' };
     else if (path === '/api/v1/billing/cancel') {

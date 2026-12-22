@@ -100,7 +100,7 @@ test('desktop alerts require an explicit click and initial history is silent',as
   await state.push([saved('old'),saved('new','15 days')]);
   expect(await page.evaluate(()=>window.__notificationRequests)).toBe(1);
   const alerts=await page.evaluate(()=>window.__desktopAlerts.map(alert=>({title:alert.title,body:alert.options.body})));
-  expect(alerts).toEqual([{title:'Answer sheet updated',body:'Your agent saved an answer. Open Morrow to review it.'}]);
+  expect(alerts).toEqual([{title:'Answer sheet updated',body:'Your agent saved an answer. Open Idrjo to review it.'}]);
 });
 
 test('an account switch clears private updates and rejects old stream messages',async({page})=>{

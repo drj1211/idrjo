@@ -1,4 +1,4 @@
-# Contributing to Morrow
+# Contributing to Idrjo
 
 Run `bash setup.sh --no-start` from the repository root. Keep personal profiles,
 resumes, answer banks, browser sessions, `.env`, and logs out of commits and issue
@@ -15,7 +15,7 @@ the public project treats those paths as ignored local storage.
 venv/bin/python -m pip install pytest
 venv/bin/python -m pytest tests/common/test_local_setup.py tests/common/test_resume_onboarding.py tests/common/test_answers_file.py
 venv/bin/python -m pytest froned-dashbord/tests/test_local_onboarding.py froned-dashbord/tests/test_server.py
-bash -n setup.sh scripts/morrow
+bash -n setup.sh scripts/idrjo
 bash setup.sh --check
 cd froned-dashbord
 npm run build

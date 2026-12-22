@@ -14,7 +14,7 @@ export function crewRunSpec(bot, forms = {}, browserMode = 'visible') {
     effect = 'Research up to 10 pending employers from saved jobs. Save public details and sources without sending messages.';
   } else if (action === 'startups') {
     options = {...pick(values, ['limit', 'no_tailor', 'headless']), dry_run: false};
-    effect = 'Find YC and Hacker News startup jobs open to India, apply on their own sites, and save email drafts for posts with a hiring address. Emails are never sent.';
+    effect = 'Apply on the companies’ own sites to YC and Hacker News startup jobs open to India and to the company-board jobs on your Job list. Posts with only a hiring address get an email draft. Emails are never sent.';
   } else if (action === 'company_outreach') {
     options = {limit:10};
     label = 'Find emails & draft';

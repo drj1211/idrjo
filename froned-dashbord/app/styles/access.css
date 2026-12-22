@@ -43,14 +43,14 @@
 .access-essential-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .access-essential{display:flex;align-items:center;gap:10px;padding:16px 14px;border:1px solid #95d6b523;border-radius:18px;background:#202e29;min-height:92px;color:var(--text-900);transition:border-color var(--fast),background var(--fast)}
 .access-essential-lavender{background:#2b2737;border-color:#b9a5ff26}
-.access-essential-peach{background:#332a27;border-color:#e6b69c24}
+.access-essential-peach{background:#2d2d2d;border-color:#e7a09b24}
 .access-essential:hover{border-color:#b9a5ff80;background:#302e3c;text-decoration:none}
 .access-essential-art{width:47px;height:50px;flex:none;border-radius:12px}
 .access-essential-copy{min-width:0;flex:1}
 .access-essential strong{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
 .access-essential small{display:block;color:#b9c8c0;font-size:12px;line-height:1.4}
 .access-essential-lavender small{color:#c1b9d5}
-.access-essential-peach small{color:#cdbab2}
+.access-essential-peach small{color:#c0c0c0}
 .access-essential>.icon{flex:none;width:14px;height:14px;color:#c4c0ce}
 .access-state[data-access-state=runtime] .access-status{color:#b4e3ca;background:#95d6b50e;border-color:#95d6b526}
 .access-state[data-access-state=runtime] .access-art-stamp{color:#b4e3ca;background:#2c3c36;border-color:#95d6b542}

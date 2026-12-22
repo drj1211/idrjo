@@ -8,12 +8,18 @@
 # login page (LOGIN_URL); pass URLs to open others instead.
 # In the all-in-one `bots` service name the site: docker/login.sh naukri [url ...]
 set -eu
+. "$(dirname "$0")/../scripts/safe_mode.sh"
 site="${SITE:-}"
 if [ $# -gt 0 ] && [ "${1#http}" = "$1" ]; then
   site="$1"
   shift
 fi
 [ -n "$site" ] || { echo "usage: docker/login.sh <naukri|linkedin|board> [url ...]" >&2; exit 2; }
+if safe_mode_closes "$site" .env; then
+  echo "Safe mode is on: Idrjo never signs in to $site (SAFE_MODE_SITES in .env)." >&2
+  echo "Leave it out of SAFE_MODE_SITES in .env (or the container's environment) to allow it." >&2
+  exit 0
+fi
 case "$site" in
   naukri) root="$BROWSER_PROFILE_DIR" ;;
   linkedin) root="$LINKEDIN_BROWSER_PROFILE_DIR" ;;

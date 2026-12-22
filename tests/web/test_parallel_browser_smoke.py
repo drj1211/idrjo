@@ -17,7 +17,7 @@ from web.runner import resources_for
 from web.state import Command
 
 
-@pytest.mark.skipif(not os.environ.get("MORROW_PREVIEW_SMOKE_CHROMEDRIVER"), reason="Opt-in local Chrome isolation test")
+@pytest.mark.skipif(not os.environ.get("IDRJO_PREVIEW_SMOKE_CHROMEDRIVER"), reason="Opt-in local Chrome isolation test")
 def test_three_real_chrome_instances_keep_independent_cookies_tabs_and_lifetimes(tmp_path, monkeypatch):
     class Page(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -44,10 +44,10 @@ def test_three_real_chrome_instances_keep_independent_cookies_tabs_and_lifetimes
 
     def launch(base):
         options = browser._chrome_options(Settings(headless=True), str(base / "chrome"))
-        options.binary_location = os.environ.get("MORROW_PREVIEW_SMOKE_CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+        options.binary_location = os.environ.get("IDRJO_PREVIEW_SMOKE_CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
         options.add_argument("--disable-background-networking")
         options.add_argument("--no-first-run")
-        return webdriver.Chrome(service=Service(os.environ["MORROW_PREVIEW_SMOKE_CHROMEDRIVER"]), options=options)
+        return webdriver.Chrome(service=Service(os.environ["IDRJO_PREVIEW_SMOKE_CHROMEDRIVER"]), options=options)
 
     seed = None
     try:
@@ -66,7 +66,7 @@ def test_three_real_chrome_instances_keep_independent_cookies_tabs_and_lifetimes
             registry = tmp_path / ("registry-" + site)
             registry.mkdir(mode=0o700)
             registries[site] = str(registry)
-            monkeypatch.setenv("MORROW_BROWSER_PREVIEW_DIR", str(registry))
+            monkeypatch.setenv("IDRJO_BROWSER_PREVIEW_DIR", str(registry))
             driver = browser._register_preview(launch(Path(environment["BROWSER_PROFILE_DIR"])))
             drivers[site] = driver
             driver.get(url)

@@ -8,6 +8,8 @@ const ROUTES = {
   overview: {},
   files: { module: 'profile' },
   records: { module: 'applications' },
+  // Read from this computer's Gmail and ledger, so it needs the local runtime like the bots.
+  jobs: { module: 'applications', runtime: true },
   companies: { module: 'research', runtime: true },
   data: { module: 'files' },
   bots: { module: 'automations', runtime: true },
@@ -35,7 +37,7 @@ const ROUTES = {
   admin: { account: true, admin: true },
 };
 const GROUPS = [
-  ['WORKSPACE', ['overview', 'bots', 'pipeline', 'todo', 'records']],
+  ['WORKSPACE', ['overview', 'bots', 'pipeline', 'todo', 'records', 'jobs']],
   ['KNOWLEDGE & DATA', ['learning', 'companies', 'data', 'analytics', 'reports', 'diagnostics']],
   ['PERSONAL', ['files', 'connections', 'onboarding', 'setup']],
   ['ACCOUNT', ['plans', 'account', 'admin']],
@@ -76,8 +78,11 @@ export function routeAccess(route, context = {}) {
   return { kind: 'allowed', module };
 }
 
+// Local-only pages: they read this computer's settings, Gmail and ledger, so hosted accounts never list them.
+const LOCAL_ONLY = new Set(['setup', 'jobs']);
+
 function visibleRoute(name, context) {
-  if (name === 'setup' && !context.legacyAccess) return false;
+  if (LOCAL_ONLY.has(name) && !context.legacyAccess) return false;
   const { kind } = routeAccess(name, context);
   return ['allowed', 'runtime'].includes(kind) || (name === 'learning' && kind === 'redirect');
 }
